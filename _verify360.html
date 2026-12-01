@@ -12,10 +12,13 @@
 </style>
 </head>
 <body>
-<div class="frame"><iframe src="./index.html?v=sky360" title="핏자 비서실 360 미리보기"></iframe></div>
+<div class="frame"><iframe id="phone" src="./index.html?v=sky360" title="핏자 비서실 360 미리보기"></iframe></div>
 <script>
+  // ?src= 로 다른 사본을 같은 틀에 띄운다 (기본은 index.html)
+  var src = new URLSearchParams(location.search).get('src');
+  var f = document.querySelector('#phone');
+  if (src) f.src = './' + src + '?v=sky360';
   // 검증 틀 전용: 폰 화면처럼 보이도록 iframe 안쪽 스크롤바만 숨긴다 (index.html은 건드리지 않음)
-  var f = document.querySelector('iframe');
   function hideBar() {
     try {
       var d = f.contentDocument;

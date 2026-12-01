@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#22c55e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="핏자 비서실">
+<title>핏자 비서실</title>
+<meta name="description" content="은빈 님의 일정·알림, 확인·대기, 경제·생활 기록을 한 장에 모은 개인 비서실 대시보드">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --bg:#F5F8F6;
+    --surface:#FFFFFF;
+    --ink:#16261C;
+    --ink-2:#465A50;
+    --muted:#8B9C93;
+    --line:#EEF4F0;
+    --green:#34C759;
+    --green-mid:#4ADE80;
+    --green-deep:#16803D;
+    --green-soft:#E9F9EE;
+    --radius-xl:32px;
+    --radius-lg:22px;
+    --shadow:0 6px 20px rgba(20,58,36,.05);
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    letter-spacing:-.01em;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  a{color:inherit}
+
+  .app{
+    width:100%;
+    max-width:460px;
+    margin:0 auto;
+    padding:14px 16px calc(30px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- header ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 12px}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .brand-icon{
+    flex:0 0 auto;
+    width:38px;height:38px;
+    display:grid;place-items:center;
+    background:none;
+    filter:drop-shadow(0 3px 5px rgba(14,165,233,.20));
+  }
+  .brand-icon svg{display:block;width:100%;height:100%;overflow:visible}
+  .brand-name{margin:0;font-size:18.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .date-pill{
+    flex:0 0 auto;
+    background:var(--surface);
+    border-radius:999px;
+    padding:8px 13px;
+    font-size:12px;font-weight:650;color:#3C4E44;
+    box-shadow:0 3px 10px rgba(20,58,36,.06);
+    white-space:nowrap;
+  }
+
+  /* ---------- 시트 동기화 상태 칩 ---------- */
+  .syncrow{display:flex;justify-content:flex-end;align-items:center;margin:-7px 2px 8px;min-height:22px}
+  .sync-chip{
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--surface);border-radius:999px;
+    padding:5px 10px 5px 9px;
+    font-size:10.6px;font-weight:750;color:#6B7F73;letter-spacing:-.01em;
+    box-shadow:0 2px 8px rgba(20,58,36,.05);
+  }
+  .sync-chip .sc-dot{width:6px;height:6px;border-radius:50%;background:#C9D6CE;flex:0 0 auto;transition:background .2s ease}
+  .sync-chip.on{color:#16803D;background:var(--green-soft)}
+  .sync-chip.on .sc-dot{background:#34C759;box-shadow:0 0 0 2.5px rgba(52,199,89,.16)}
+  .sync-chip.act{color:#16803D;background:var(--green-soft);box-shadow:0 3px 10px rgba(20,58,36,.08)}
+  .sync-chip.act .sc-dot{background:#34C759}
+  .sync-chip.warn{color:#A86412;background:#FFF6E6}
+  .sync-chip.warn .sc-dot{background:#EBA33C}
+  .sync-chip.busy .sc-dot{background:#34C759;animation:scPulse 1s ease-in-out infinite}
+  @keyframes scPulse{0%,100%{opacity:1}50%{opacity:.32}}
+
+  /* ---------- tabs & search ---------- */
+  .tabs-wrap{
+    position:sticky;top:0;z-index:20;
+    padding:2px 0 8px;
+    margin-top:0;
+    background:var(--bg);
+  }
+  .tabs{
+    display:flex;align-items:center;gap:2px;
+    background:var(--surface);
+    border-radius:999px;
+    padding:4px;
+    box-shadow:var(--shadow);
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:1 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    white-space:nowrap;
+    padding:9px 8px;
+    border-radius:999px;
+    font-size:11.9px;font-weight:700;color:#7A8D82;letter-spacing:-.02em;
+    transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+  }
+  .tab .cnt{font-size:10.4px;font-weight:800;color:#A2B2A8}
+  .tab[aria-selected="true"]{
+    background:#12281D;color:#fff;
+    box-shadow:0 5px 14px rgba(16,36,25,.22);
+  }
+  .tab[aria-selected="true"] .cnt{color:#9BE7B9}
+
+  .search{
+    display:flex;align-items:center;gap:9px;
+    background:var(--surface);
+    border-radius:999px;
+    padding:12px 16px;
+    box-shadow:var(--shadow);
+  }
+  .search svg{flex:0 0 auto;color:#A8B8AE}
+  .search input{
+    flex:1;min-width:0;border:0;outline:0;background:none;
+    font:inherit;font-size:13.4px;color:var(--ink);
+  }
+  .search input::placeholder{color:#A8B8AE;font-weight:500}
+  .search input::-webkit-search-cancel-button,
+  .search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+  .search-clear{
+    display:none;flex:0 0 auto;width:22px;height:22px;border-radius:50%;
+    background:#EDF3EF;color:#7A8E83;font-size:12px;font-weight:700;
+    place-items:center;
+  }
+  .search.has-text .search-clear{display:grid}
+  .search-note{
+    display:none;
+    margin:10px 4px 0;
+    font-size:11.5px;color:#8B9C93;font-weight:600;
+  }
+  .search-note.on{display:block}
+
+  /* ---------- sections ---------- */
+  .sections{margin-top:14px}
+  .group{margin-bottom:20px}
+  .group[hidden]{display:none}
+  .group-head{display:flex;align-items:center;gap:7px;margin:0 4px 7px}
+  .group-emoji{font-size:15px;line-height:1}
+  .group-name{font-size:16px;font-weight:800;letter-spacing:-.03em}
+  .group-count{
+    margin-left:auto;flex:0 0 auto;
+    background:#fff;border-radius:999px;
+    padding:5px 11px;
+    font-size:10.5px;font-weight:700;color:#84978C;
+    box-shadow:0 2px 7px rgba(20,58,36,.05);
+    white-space:nowrap;
+  }
+
+  .list{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  .item + .item{border-top:1px solid #F2F6F3}
+  .item[hidden]{display:none}
+  .item-head{
+    display:flex;align-items:center;gap:6px;
+    width:100%;
+    padding:10px 8px 10px 14px;
+    cursor:pointer;
+    text-align:left;
+    transition:background .15s ease;
+  }
+  .item-head:hover{background:#FCFEFC}
+  .item-main{flex:1;min-width:0;padding-right:2px}
+  .item-title{
+    display:flex;align-items:flex-start;gap:6px;
+    font-size:14.6px;font-weight:750;letter-spacing:-.035em;line-height:1.36;
+    color:#17251C;
+  }
+  .item-title .em{flex:0 0 auto;font-size:14px;line-height:1.42}
+  .item-title .tx{
+    min-width:0;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+    overflow-wrap:anywhere;
+  }
+  .item-meta{display:flex;align-items:center;gap:7px;margin-top:6px;padding-left:20px;min-width:0}
+  /* 체크(○)는 행 오른쪽 끝, 아코디언 화살표 왼쪽에 나란히 */
+  .item-head .tick{order:3;margin-left:-2px}
+  .item-head .chev{order:2}
+  .item-date{
+    min-width:0;
+    font-size:11.8px;font-weight:600;color:#8B9D93;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .status-pill{
+    flex:0 0 auto;
+    font-size:10.7px;font-weight:800;letter-spacing:-.01em;
+    padding:4px 9px;border-radius:999px;
+  }
+  .s-today{background:#E7F0FF;color:#2158C9}
+  .s-urgent{background:#FFEEDF;color:#BB4A0B}
+  .s-plan{background:#F0F2F5;color:#556774}
+  .s-progress{background:#E7F0FF;color:#2158C9}
+  .s-wait{background:#FEF3C7;color:#B45309}
+  .s-check{background:#FFF3D6;color:#8A6000}
+  .s-done{background:#F0F4F1;color:#5B7264}
+  .s-link{background:#E9F9EE;color:#16803D}
+
+  .tick{
+    flex:0 0 auto;
+    width:40px;height:40px;
+    display:grid;place-items:center;
+    border-radius:50%;
+  }
+  .tick .ring{
+    width:25px;height:25px;border-radius:50%;
+    box-shadow:inset 0 0 0 1.7px #D7DFDA;
+    transition:box-shadow .16s ease,background .16s ease,transform .12s ease;
+  }
+  .tick:hover .ring{box-shadow:inset 0 0 0 1.7px #9AD8AF;background:#F1FBF4}
+  .tick:active .ring{transform:scale(.9);box-shadow:inset 0 0 0 1.7px #34C759;background:#E9F9EE}
+
+  .chev{
+    flex:0 0 auto;
+    display:grid;place-items:center;
+    width:26px;height:26px;
+    color:#AEBDB5;font-size:12.5px;
+    transition:transform .22s ease,color .22s ease;
+  }
+  .item.open .chev{transform:rotate(180deg);color:#16803D}
+
+  .item-detail{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1);
+  }
+  .detail-inner{
+    padding:1px 18px 16px 38px;
+    font-size:12.3px;line-height:1.72;color:#5A6E63;
+  }
+  .detail-inner p{margin:0 0 6px;padding-left:11px;position:relative}
+  .detail-inner p:last-child{margin-bottom:0}
+  .detail-inner p::before{
+    content:"";position:absolute;left:0;top:9px;
+    width:4px;height:4px;border-radius:50%;background:#C6D8CD;
+  }
+  .detail-inner .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .detail-inner .links a{
+    display:inline-flex;align-items:center;gap:4px;
+    background:#F2FAF5;color:#17703D;
+    border-radius:8px;padding:6px 9px;
+    font-size:11.3px;font-weight:700;text-decoration:none;
+  }
+  .detail-inner .links a:hover{background:#E4F7EB}
+
+  .empty{
+    display:none;
+    background:var(--surface);border-radius:var(--radius-lg);
+    padding:34px 20px;text-align:center;box-shadow:var(--shadow);
+  }
+  .empty.on{display:block}
+  .empty .em{font-size:26px}
+  .empty p{margin:8px 0 0;font-size:12.8px;color:#8B9C93;font-weight:600}
+
+  /* ---------- footer ---------- */
+  .foot{margin:22px 6px 0;text-align:center}
+  .foot-links{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .foot-links a{
+    display:inline-flex;align-items:center;gap:5px;
+    background:#fff;border-radius:999px;padding:8px 13px;
+    font-size:11.5px;font-weight:700;color:#4A6055;text-decoration:none;
+    box-shadow:0 2px 8px rgba(20,58,36,.05);
+  }
+  .foot-note{font-size:10.8px;line-height:1.7;color:#A3B2A9;font-weight:600}
+
+  .restore{margin-top:14px}
+  .restore-btn{
+    font-size:10.8px;font-weight:700;color:#A3B2A9;
+    padding:6px 11px;border-radius:999px;
+  }
+  .restore-btn:hover{color:#5C7166;background:#EDF4EF}
+  .restore-list{
+    display:none;margin-top:8px;text-align:left;
+    background:var(--surface);border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .restore-list.on{display:block}
+  .r-row{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px}
+  .r-row + .r-row{border-top:1px solid var(--line)}
+  .r-title{
+    flex:1;min-width:0;font-size:12px;font-weight:650;color:#3C4E44;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .r-back{
+    flex:0 0 auto;font-size:11px;font-weight:800;color:#16803D;
+    background:#E9F9EE;border-radius:8px;padding:6px 9px;
+  }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:10px;
+    max-width:calc(100vw - 30px);
+    background:#17392A;color:#fff;
+    border-radius:14px;padding:11px 10px 11px 15px;
+    box-shadow:0 10px 26px rgba(16,44,30,.24);
+    font-size:12.3px;font-weight:650;letter-spacing:-.02em;
+    opacity:0;pointer-events:none;
+    transform:translate(-50%,14px);
+    transition:opacity .2s ease,transform .2s ease;
+    z-index:60;
+  }
+  .toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  .toast .t-msg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toast .t-undo{
+    flex:0 0 auto;color:#8CF0B4;font-weight:800;font-size:12px;
+    padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.1);
+  }
+
+  @media (max-width:360px){
+    .app{padding-left:13px;padding-right:13px}
+    .brand-name{font-size:17.5px}
+    .date-pill{padding:7px 11px;font-size:11.4px}
+    .tab{padding:9px 6px;font-size:11.2px}
+    .item-title{font-size:14.2px}
+    .item-head{padding-left:12px;padding-right:6px}
+    .tick{width:34px;height:34px}
+    .detail-inner{padding-left:36px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<main class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 64 64" role="presentation" focusable="false"><defs><linearGradient id="pitjaBody" x1="0.35" y1="0" x2="0.62" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset=".52" stop-color="#38BDF8"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs><path fill="url(#pitjaBody)" d="M51.42 32C51.42 33.32 53.44 34.41 54.46 35.96C55.48 37.51 56.91 39.43 57.55 41.3C58.2 43.17 58.52 45.33 58.33 47.2C58.15 49.07 57.47 51.03 56.45 52.52C55.43 54 53.87 55.3 52.23 56.11C50.59 56.92 48.51 57.25 46.64 57.35C44.76 57.45 42.76 57.13 40.99 56.7C39.22 56.28 37.52 55.53 36.02 54.8C34.52 54.06 33.34 52.29 32 52.29C30.66 52.29 29.48 54.06 27.98 54.8C26.48 55.53 24.78 56.28 23.01 56.7C21.24 57.13 19.24 57.45 17.36 57.35C15.49 57.25 13.41 56.92 11.77 56.11C10.13 55.3 8.57 54 7.55 52.52C6.53 51.03 5.85 49.07 5.67 47.2C5.48 45.33 5.8 43.17 6.45 41.3C7.09 39.43 8.52 37.51 9.54 35.96C10.56 34.41 12.58 33.32 12.58 32C12.58 30.68 10.56 29.59 9.54 28.04C8.52 26.49 7.09 24.57 6.45 22.7C5.8 20.83 5.48 18.67 5.67 16.8C5.85 14.93 6.53 12.97 7.55 11.48C8.57 10 10.13 8.7 11.77 7.89C13.41 7.08 15.49 6.75 17.36 6.65C19.24 6.55 21.24 6.87 23.01 7.3C24.78 7.72 26.48 8.47 27.98 9.2C29.48 9.94 30.66 11.71 32 11.71C33.34 11.71 34.52 9.94 36.02 9.2C37.52 8.47 39.22 7.72 40.99 7.3C42.76 6.87 44.76 6.55 46.64 6.65C48.51 6.75 50.59 7.08 52.23 7.89C53.87 8.7 55.43 10 56.45 11.48C57.47 12.97 58.15 14.93 58.33 16.8C58.52 18.67 58.2 20.83 57.55 22.7C56.91 24.57 55.48 26.49 54.46 28.04C53.44 29.59 51.42 30.68 51.42 32Z"/><g fill="#101317"><ellipse cx="23.59" cy="31.23" rx="4.33" ry="8.08" transform="rotate(-2 23.59 31.23)"/><ellipse cx="40.16" cy="31.23" rx="4.33" ry="8.08" transform="rotate(2 40.16 31.23)"/></g><g fill="#fff"><circle cx="25.12" cy="25.11" r="1.19"/><circle cx="41.69" cy="25.11" r="1.19"/></g><path d="M28.7 41.5Q32 44.6 35.3 41.5" fill="none" stroke="#101317" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <h1 class="brand-name">핏자 비서실</h1>
+    </div>
+    <span class="date-pill">12월 1일 화요일</span>
+  </header>
+
+  <div class="syncrow">
+    <button class="sync-chip" id="syncChip" type="button">
+      <span class="sc-dot" aria-hidden="true"></span><span class="sc-tx">시트 확인 중…</span>
+    </button>
+  </div>
+
+  <div class="tabs-wrap">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="카테고리 필터"></nav>
+  </div>
+
+  <div class="search" id="searchBox">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+    <input id="q" type="search" placeholder="일정·할 일·메모 검색" autocomplete="off" aria-label="일정·할 일·메모 검색">
+    <button class="search-clear" id="qClear" aria-label="검색어 지우기">✕</button>
+  </div>
+  <div class="search-note" id="searchNote"></div>
+
+  <div class="sections" id="sections"></div>
+
+  <div class="empty" id="empty">
+    <div class="em">🍃</div>
+    <p>찾는 항목이 없어요. 다른 낱말로 검색해 보세요.</p>
+  </div>
+
+  <footer class="foot">
+    <div class="foot-links">
+      <a href="https://eblovekk-blip.github.io/bina/" target="_blank" rel="noopener">🧾 가계부 bina</a>
+      <a href="https://apply.gh.or.kr/sb/sr/sr7155/selectPbancDetailView.do?pbancNo=855" target="_blank" rel="noopener">🏠 GH 매입임대 공고</a>
+    </div>
+    <p class="foot-note">핏자 비서실 · 2026년 12월 1일 기준<br>일정 배지의 날짜는 열어 본 날 기준으로 자동 계산돼요.<br>계좌·연락처 같은 민감한 정보는 담지 않았어요.</p>
+    <div class="restore" id="restore"></div>
+  </footer>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var GROUPS = [
+    { key: "schedule", emoji: "⏰", name: "일정·알림", badge: "남은 알림" },
+    { key: "todo",     emoji: "✅", name: "확인·대기", badge: "대기" },
+    { key: "record",   emoji: "📈", name: "경제·기록", badge: "남긴 기록" }
+  ];
+
+  var CAT_LABEL = { schedule: "일정", todo: "확인", record: "기록" };
+
+  /* ---------- 날짜 배지 ----------
+     status는 배포한 날의 표기(오늘·내일·모레 …)를 그대로 두고,
+     targetDate(YYYY-MM-DD)가 있으면 화면에서는 그 대신 오늘 날짜 기준으로
+     다시 계산한 값을 쓴다. 그래서 아침에 페이지를 새로 올리지 않아도
+     열어 본 날 기준으로 오늘·내일·모레 … 가 알아서 바뀐다.
+     (대기 계열은 무엇을 기다리는지 구체적으로(`반영 대기`·`확인 대기`·`본인 확인`·
+     `결정 대기`·`답변 대기`) 쓰고 배지는 앰버색, 일정 계열은 status에 `오늘·내일·
+     모레·이번 주·다음주…` 같은 상대 날짜만 쓴다. `진행 중` 같은 표현은 쓰지 않는다.) */
+  var DAY_MS = 24 * 60 * 60 * 1000;
+
+  function ymdOf(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function parseYmd(s) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s || ""));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+
+  // 월요일로 시작하는 주 기준으로 몇 주 차이인지
+  function weekGap(from, to) {
+    var a = (from.getDay() + 6) % 7;
+    var b = (to.getDay() + 6) % 7;
+    var x = new Date(from.getTime() - a * DAY_MS);
+    var y = new Date(to.getTime() - b * DAY_MS);
+    return Math.round((y.getTime() - x.getTime()) / (7 * DAY_MS));
+  }
+
+  function relLabel(targetDate) {
+    var t = parseYmd(targetDate);
+    if (!t) return "";
+    var today = ymdOf(new Date());
+    var d = Math.round((t.getTime() - today.getTime()) / DAY_MS);
+    if (d === 0) return "오늘";
+    if (d === 1) return "내일";
+    if (d === 2) return "모레";
+    if (d === -1) return "어제";
+    if (d < 0) return Math.abs(d) + "일 전";
+    var w = weekGap(today, t);
+    if (w <= 0) return "이번 주";
+    if (w === 1) return "다음주";
+    if (w === 2) return "2주 후";
+    if (w === 3) return "3주 후";
+    var m = Math.round(d / 30);
+    return m <= 1 ? "한달 후" : m + "개월 후";
+  }
+
+  // 화면에 보이는 배지. targetDate가 없으면 ITEMS의 status 그대로.
+  function statusOf(item) {
+    return (item.targetDate && relLabel(item.targetDate)) || item.status;
+  }
+
+  function toneOf(item) {
+    if (item.targetDate && relLabel(item.targetDate) === "오늘") return "today";
+    return item.tone;
+  }
+
+  var ITEMS = [
+    {
+      id: "kb-evening", cat: "schedule", emoji: "📊", date: "18:05", status: "오늘", tone: "today",
+      title: "KB 모닝코멘트 저녁 재확인",
+      detail: [
+        "오늘 아침 8:10에는 KB 리서치 모닝코멘트가 아직 발행 전이라, 매일경제 2건(뉴욕 AI 반등 · 코스피 급등)으로 대신 전달했어요.",
+        "18:05에 네이버 증권 리서치 데일리에서 오늘자 리포트가 올라왔는지 다시 확인해요.",
+        "올라오면 호호주주 프레임(연결고리 · 수요 vs 수급 · 시나리오)으로 정리해 보내드리고, 끝내 미발행이면 짧게 알려드려요."
+      ]
+    },
+    {
+      id: "award", cat: "schedule", emoji: "🏅", date: "12/2 (수) 11:00", status: "내일", targetDate: "2026-12-02", tone: "plan",
+      title: "친절공무원 표창장 수여",
+      detail: [
+        "11:00까지 도착 → 11:20 표창장 수여예요. 장소는 본관 3층 총무과 서고.",
+        "달력의 11:00–12:00은 표시용이고, 행사 종료 시각은 아직 미정이에요.",
+        "전날 저녁에 한 번 더 알려드릴게요."
+      ]
+    },
+    {
+      id: "wallet-point", cat: "schedule", emoji: "🪙", date: "12/2 (수) 18:00", status: "내일", targetDate: "2026-12-02", tone: "plan",
+      title: "삼성월렛머니 15,000P 지급 확인",
+      detail: [
+        "통장 개설과 첫 충전 5,000P는 끝났고, 이벤트 페이지의 ‘히든 포인트 받기’ 15,000P가 내일(12/2) 들어와요.",
+        "12/2 18:00에 잘 들어왔는지 확인해서 알려드릴게요. 유효기간이 3년이라 2만 원어치를 천천히 써도 돼요."
+      ]
+    },
+    {
+      id: "birthday", cat: "schedule", emoji: "🎂", date: "12/3 (목) 19:30", status: "모레", targetDate: "2026-12-03", tone: "plan",
+      title: "오빠·남자친구 생일 & 스시이찌 잠실점 디너",
+      detail: [
+        "12/3은 오빠와 남자친구 생일이 겹치는 날이에요.",
+        "19:30 스시이찌 잠실점 2인 디너(78,000원)로 확정 — 11/30 광화문점에서 잠실점으로 옮겼고 시간은 그대로예요. 리뷰 쿠폰 단새우 안키모 1pc도 유효해요.",
+        "잠실시그마타워 지하1층(잠실역 8·9번 출구 도보 1분)이라, 롯데백화점 잠실점 선물 픽업(20:00 마감)을 먼저 묶으면 동선이 편해요.",
+        "오빠의 17:30 조정 가능 여부 답이 오면, 잠실점에 시간 변경이 되는지만 확인해서 알려드릴게요."
+      ]
+    },
+    {
+      id: "gh-housing", cat: "schedule", emoji: "🏠", date: "12/10 10:00 – 12/11 17:00", status: "다음주", targetDate: "2026-12-10", tone: "plan",
+      title: "GH 26년 2차 청년 매입임대 신청",
+      detail: [
+        "경기주택도시공사 공고 제2026-0587호, 예비입주자 모집이에요. 접수는 GH청약센터에서 PC로만 되고 모바일은 안 돼요.",
+        "신청 동은 1곳만 고를 수 있어요 — 고양 원흥동 15명 / 고양 주교동 10명 / 의정부 신곡동 15명(중복 신청하면 전부 무효).",
+        "12/8 20:00에 준비 알림이 가고, 서류 7종은 공고일(11/27) 이후 발급분만 유효해요. 12/29에 서류제출 대상자가 발표돼요."
+      ],
+      links: [{ label: "GH 공고 보기 ↗", url: "https://apply.gh.or.kr/sb/sr/sr7155/selectPbancDetailView.do?pbancNo=855" }]
+    },
+
+    {
+      id: "banksalad-sync", cat: "todo", emoji: "📥", date: "11/30 도착", status: "반영 대기", tone: "wait",
+      title: "뱅크샐러드 엑셀 가계부 반영",
+      detail: [
+        "11/30 14:26에 도착한 뱅크샐러드 내보내기(최근 1년)를 아직 시트에 반영하지 않았어요. 그래서 11/15 이후 거래가 비어 있어요.",
+        "반영하면서 교보생명 환수금 15,600원 출금이 같이 잡혔는지 대조할게요.",
+        "파일은 네이버메일(tuze0)과 지메일 양쪽에 있으니, 반영해 달라고만 하시면 제가 정리해 둘게요."
+      ]
+    },
+    {
+      id: "gmail", cat: "todo", emoji: "📮", date: "저장공간 2%", status: "확인 필요", tone: "wait",
+      title: "Gmail 휴지통 비우기",
+      detail: [
+        "휴지통으로 옮겨둔 4,465통은 앱에서 ‘지금 휴지통 비우기’를 눌러야 실제로 회수돼요.",
+        "지난 확인 때 저장공간이 328MB(2%)까지 줄어 있었어요. 다 차면 메일 수신이 반송되고, 가계부가 쓰는 구글 시트 저장도 막혀요.",
+        "1MB가 넘는 메일 17통도 같이 정리하면 한 번에 끝나요."
+      ]
+    },
+    {
+      id: "security-check", cat: "todo", emoji: "🔐", date: "11/28–11/30", status: "본인 확인", tone: "wait",
+      title: "구글 새 로그인 · 네이버 비밀번호 변경",
+      detail: [
+        "11/30 17:19에 구글 ‘Windows에서 새로 로그인함’ 보안 알림이 왔어요. 직접 로그인한 게 맞으면 조치할 건 없어요.",
+        "11/28 18:12·21:21 네이버 비밀번호 변경 알림 2건은 ‘본인휴대폰 인증’으로 바뀐 것으로 적혀 있지만, 3시간 간격 2건이라 정크함에 묻혀 있었어요.",
+        "둘 다 본인이 한 일인지만 확인해 주세요. 아니라면 비밀번호 변경과 기기 로그아웃을 바로 도와드릴게요."
+      ]
+    },
+    {
+      id: "wallet-setup", cat: "todo", emoji: "💳", date: "12월 초", status: "확인 대기", tone: "wait",
+      title: "삼성월렛머니 주 사용계좌·히든포인트, Npay 통장 해지",
+      detail: [
+        "‘연결된 계좌’에서 새 통장이 주 계좌로 체크돼 있는지만 보면 돼요 — 주 계좌면 결제할 때 자동충전이 기본으로 걸려요.",
+        "메뉴의 ‘소득공제’도 등록해두면 연말정산 30% 공제에 들어가요. 히든 포인트 15,000P가 들어온 뒤에 확인하면 돼요.",
+        "더 쓰지 않을 Npay 통장은 이번 주에 해지해 정리할지 정해 주세요.",
+        "12/31까지 삼성월렛 머니·포인트로 약 33만 원 결제하면 신규 6%(최대 2만P)가 붙어 기본 1.5%와 합쳐 7.5%가 돼요. 통장은 200만 원까지 연 3.5%예요."
+      ]
+    },
+    {
+      id: "hanbok", cat: "todo", emoji: "👘", date: "12월 중", status: "결정 대기", tone: "wait",
+      title: "종로 실크루트 혼주한복 — 12월 제휴 예약 여부",
+      detail: [
+        "12월까지 제휴 예약하면 평일 10%·주말 5% 할인이 붙어요.",
+        "12/19 제이웨딩 박람회는 스튜디오 촬영일과 겹쳐서 불참으로 정리했어요.",
+        "12월 중 플래너와 방문 예약을 잡을지, 내년에 비제휴로 진행할지 정하면 돼요."
+      ]
+    },
+    {
+      id: "kyobo", cat: "todo", emoji: "🩺", date: "11/15 접수", status: "답변 대기", tone: "wait",
+      title: "교보생명 티눈 환수·추가 청구 결과",
+      detail: [
+        "9/3 지급분 15,600원은 티눈 면책·착오지급으로 환수 통보가 왔어요.",
+        "11/15에 접수한 3건(93,400원) 심사 결과를 기다리는 중이에요.",
+        "오늘 아침까지 교보 메일은 네이버 정크함까지 봐도 0건이었어요. 메일 감시는 하루 1회로 돌고 있어요."
+      ]
+    },
+
+    {
+      id: "briefing", cat: "record", emoji: "📰", date: "12/1", status: "오늘", tone: "today",
+      title: "매일경제 2선 브리핑 — 미국 AI 반등 & 코스피 급등",
+      detail: [
+        "① 뉴욕증시 AI 반등: 나스닥 +1.45%, 앤트로픽 15.86% 급등(상장 후 최고가), 필라델피아 반도체 +2.74%. 다만 11월 한 달은 3대 지수가 모두 하락했어요.",
+        "② 코스피 6.21% 급등 5,221.17: 증안펀드 증액 합의에 약정액의 10% 납입까지 시작(6년 만)됐고, 외국인이 2.9조 원을 순매수했어요. 다만 납입은 실제 주식 매수 집행과는 달라요.",
+        "이번 주 변수는 12/1 젠슨 황 하원 비공개 면담 · 12/3 상원 청문회, 12/4 미국 고용보고서예요."
+      ],
+      links: [
+        { label: "① 뉴욕증시 AI 반등 ↗", url: "https://stock.mk.co.kr/news/view/1208641" },
+        { label: "② 증안펀드 실탄 장전 ↗", url: "https://www.mk.co.kr/news/stock/12221978" }
+      ]
+    },
+    {
+      id: "bina", cat: "record", emoji: "🧾", date: "상시", status: "바로가기", tone: "link",
+      title: "가계부 bina — 이번 달 실적·고정비",
+      detail: [
+        "구글 시트와 실시간으로 연동되는 가계부예요. 카드별 실적 게이지와 고정비 68,045원이 세팅돼 있어요.",
+        "시트에는 11/15 이후 뱅크샐러드 내역이 아직 비어 있어요. 반영하면 교보 환수금 15,600원 출금 여부까지 같이 맞춰둘게요."
+      ],
+      links: [{ label: "가계부 열기 ↗", url: "https://eblovekk-blip.github.io/bina/" }]
+    }
+  ];
+
+  var FILTERS = [
+    { key: "all", label: "전체" },
+    { key: "schedule", label: "일정·알림" },
+    { key: "todo", label: "확인·대기" },
+    { key: "record", label: "경제·기록" }
+  ];
+
+  var state = { filter: "all", query: "" };
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+
+  /* ---------- 사용자가 직접 지운(완료한) 항목 ---------- */
+  // 항목 id + 제목·날짜·상태를 묶은 지문으로 저장한다.
+  // 아침에 새 HTML이 배포되어도 같은 지문이면 다시 뜨지 않고,
+  // 내용이 새로 바뀐 항목은 새 항목으로 보고 다시 보여 준다.
+  var DISMISS_KEY = "pitja.office.dismissed.v1";
+  // 되돌린 항목의 시각. 시트와 맞출 때 "지웠다"와 "되돌렸다" 중 나중 것을 따른다.
+  var RESTORE_KEY = "pitja.office.restored.v1";
+
+  function sigOf(item) {
+    return item.id + "|" + item.title + "|" + item.date + "|" + (item.status || "");
+  }
+
+  function loadDismissed() {
+    try {
+      var raw = localStorage.getItem(DISMISS_KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveDismissed() {
+    try { localStorage.setItem(DISMISS_KEY, JSON.stringify(DISMISSED)); } catch (e) {}
+  }
+
+  function loadRestored() {
+    try {
+      var raw = localStorage.getItem(RESTORE_KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveRestored() {
+    try { localStorage.setItem(RESTORE_KEY, JSON.stringify(RESTORED)); } catch (e) {}
+  }
+
+  var DISMISSED = loadDismissed();
+  var RESTORED = loadRestored();
+  var restoreOpen = false;
+
+  function isDismissed(item) {
+    return Object.prototype.hasOwnProperty.call(DISMISSED, sigOf(item));
+  }
+
+  function visibleItems(cat) {
+    return ITEMS.filter(function (i) {
+      return (cat ? i.cat === cat : true) && !isDismissed(i);
+    });
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function countOf(cat) {
+    return visibleItems(cat).length;
+  }
+
+  /* ---------- tabs ---------- */
+  function renderTabs() {
+    var host = $("#tabs");
+    host.innerHTML = "";
+    FILTERS.forEach(function (f) {
+      var n = f.key === "all" ? visibleItems().length : countOf(f.key);
+      var b = document.createElement("button");
+      b.className = "tab";
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(state.filter === f.key));
+      b.setAttribute("data-key", f.key);
+      b.innerHTML = f.label + '<span class="cnt">' + n + "</span>";
+      b.addEventListener("click", function () { setFilter(f.key); });
+      host.appendChild(b);
+    });
+  }
+
+  /* ---------- sections ---------- */
+  function renderSections() {
+    var host = $("#sections");
+    host.innerHTML = "";
+
+    GROUPS.forEach(function (g) {
+      var list = visibleItems(g.key);
+      var group = document.createElement("section");
+      group.className = "group";
+      group.setAttribute("data-group", g.key);
+      group.setAttribute("data-badge", g.badge);
+
+      var head = document.createElement("div");
+      head.className = "group-head";
+      head.innerHTML =
+        '<span class="group-emoji" aria-hidden="true">' + g.emoji + "</span>" +
+        '<span class="group-name">' + g.name + "</span>" +
+        '<span class="group-count">' + g.badge + " " + list.length + "건</span>";
+      group.appendChild(head);
+
+      var listEl = document.createElement("div");
+      listEl.className = "list";
+
+      list.forEach(function (item) {
+        listEl.appendChild(renderItem(item));
+      });
+
+      group.appendChild(listEl);
+      host.appendChild(group);
+    });
+  }
+
+  function renderItem(item) {
+    var wrap = document.createElement("article");
+    wrap.className = "item";
+    wrap.id = item.id;
+    wrap.setAttribute("data-item-id", item.id);
+    wrap.setAttribute("data-cat", item.cat);
+
+    var head = document.createElement("div");
+    head.className = "item-head";
+    head.setAttribute("role", "button");
+    head.setAttribute("tabindex", "0");
+    head.setAttribute("aria-expanded", "false");
+    head.setAttribute("aria-controls", item.id + "-detail");
+
+    head.innerHTML =
+      '<div class="item-main">' +
+        '<div class="item-title">' +
+          '<span class="em" aria-hidden="true">' + (item.emoji || "•") + "</span>" +
+          '<span class="tx">' + item.title + "</span>" +
+        "</div>" +
+        '<div class="item-meta">' +
+          '<span class="status-pill s-' + toneOf(item) + '">' + statusOf(item) + "</span>" +
+          '<span class="item-date">' + item.date + "</span>" +
+        "</div>" +
+      "</div>" +
+      '<span class="chev" aria-hidden="true">⌄</span>' +
+      '<button class="tick" type="button" aria-label="완료로 지우기 — 목록에서 숨기기" title="완료 · 지우기">' +
+        '<span class="ring" aria-hidden="true"></span>' +
+      "</button>";
+
+    var detail = document.createElement("div");
+    detail.className = "item-detail";
+    detail.id = item.id + "-detail";
+    detail.setAttribute("aria-hidden", "true");
+
+    var inner = '<div class="detail-inner">';
+    item.detail.forEach(function (line) { inner += "<p>" + line + "</p>"; });
+    if (item.links && item.links.length) {
+      inner += '<div class="links">';
+      item.links.forEach(function (l) {
+        inner += '<a href="' + l.url + '" target="_blank" rel="noopener">' + l.label + "</a>";
+      });
+      inner += "</div>";
+    }
+    inner += "</div>";
+    detail.innerHTML = inner;
+
+    head.addEventListener("click", function (e) {
+      if (e.target.closest("a") || e.target.closest(".tick")) return; // 링크·체크 버튼은 그대로
+      toggle(item.id);
+    });
+    head.addEventListener("keydown", function (e) {
+      if (e.target.closest(".tick")) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle(item.id);
+      }
+    });
+
+    var tickBtn = $(".tick", head);
+    if (tickBtn) {
+      tickBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dismiss(item);
+      });
+    }
+
+    wrap.appendChild(head);
+    wrap.appendChild(detail);
+    return wrap;
+  }
+
+  function toggle(id, forceOpen) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var open = typeof forceOpen === "boolean" ? forceOpen : !el.classList.contains("open");
+    el.classList.toggle("open", open);
+    var head = $(".item-head", el);
+    head.setAttribute("aria-expanded", String(open));
+    var body = $(".item-detail", el);
+    if (body) {
+      body.setAttribute("aria-hidden", String(!open));
+      body.style.maxHeight = open ? body.scrollHeight + "px" : "";
+    }
+    if (open) {
+      // 다른 열린 항목은 접어서 한 번에 하나만
+      document.querySelectorAll(".item.open").forEach(function (other) {
+        if (other === el) return;
+        other.classList.remove("open");
+        var oh = $(".item-head", other);
+        if (oh) oh.setAttribute("aria-expanded", "false");
+        var ob = $(".item-detail", other);
+        if (ob) {
+          ob.setAttribute("aria-hidden", "true");
+          ob.style.maxHeight = "";
+        }
+      });
+    }
+  }
+
+  /* ---------- filter / search ---------- */
+  function setFilter(key) {
+    state.filter = key;
+    renderTabs();
+    applyView();
+    scrollTabIntoView(key);
+    var tabsTop = $(".tabs-wrap").getBoundingClientRect().top + window.scrollY - 8;
+    if (window.scrollY > tabsTop) window.scrollTo({ top: tabsTop, behavior: "smooth" });
+  }
+
+  // 활성 탭이 탭바 가운데로 오게 가로 스크롤
+  function scrollTabIntoView(key) {
+    var tabs = $("#tabs");
+    if (!tabs) return;
+    var act = $('.tab[data-key="' + key + '"]', tabs);
+    if (!act) return;
+    var tr = tabs.getBoundingClientRect();
+    var ar = act.getBoundingClientRect();
+    var delta = (ar.left - tr.left) - (tr.width - ar.width) / 2;
+    var left = Math.max(0, Math.min(tabs.scrollLeft + delta, tabs.scrollWidth - tabs.clientWidth));
+    try {
+      tabs.scrollTo({ left: left, behavior: "smooth" });
+    } catch (e) {
+      tabs.scrollLeft = left;
+    }
+  }
+
+  // 탭 순서대로 한 칸 이동(스와이프) — 경계에서는 그대로 둔다
+  function stepFilter(dir) {
+    var keys = FILTERS.map(function (f) { return f.key; });
+    var i = keys.indexOf(state.filter);
+    if (i === -1) i = 0;
+    var next = i + dir;
+    if (next < 0 || next >= keys.length) return;
+    if (keys[next] === state.filter) return;
+    setFilter(keys[next]);
+  }
+
+  function applyView() {
+    var q = state.query.trim().toLowerCase();
+
+    document.querySelectorAll(".group").forEach(function (groupEl) {
+      var cat = groupEl.getAttribute("data-group");
+      var visible = 0;
+      var list = ITEMS.filter(function (i) { return i.cat === cat && !isDismissed(i); });
+
+      list.forEach(function (item) {
+        var el = document.getElementById(item.id);
+        if (!el) return;
+        var inFilter = state.filter === "all" || state.filter === item.cat;
+        var hay = (item.title + " " + item.date + " " + statusOf(item) + " " + CAT_LABEL[item.cat] + " " +
+          item.detail.join(" ")).toLowerCase();
+        var inQuery = !q || hay.indexOf(q) !== -1;
+        var show = inFilter && inQuery;
+        el.hidden = !show;
+        if (show) visible++;
+      });
+
+      groupEl.hidden = visible === 0;
+      var counter = $(".group-count", groupEl);
+      if (counter) counter.textContent = (groupEl.getAttribute("data-badge") || "") + " " + visible + "건";
+    });
+
+    var any = Array.prototype.some.call(document.querySelectorAll(".item"), function (el) { return !el.hidden; });
+    var emptyEl = $("#empty");
+    emptyEl.classList.toggle("on", !any);
+    if (!any) {
+      $("p", emptyEl).textContent = q
+        ? "찾는 항목이 없어요. 다른 낱말로 검색해 보세요."
+        : "여긴 다 정리됐어요. 새 항목은 내일 아침 브리핑에 올라와요.";
+    }
+
+    var note = $("#searchNote");
+    if (q) {
+      var n = Array.prototype.filter.call(document.querySelectorAll(".item"), function (el) { return !el.hidden; }).length;
+      note.textContent = "‘" + state.query.trim() + "’ 검색 결과 " + n + "건";
+      note.classList.add("on");
+    } else {
+      note.classList.remove("on");
+    }
+  }
+
+  /* ---------- 지우기 · 되돌리기 ---------- */
+  var toastTimer = null;
+
+  function hideToast() {
+    var el = $("#toast");
+    if (el) el.classList.remove("on");
+    clearTimeout(toastTimer);
+  }
+
+  function showToast(msg, onUndo) {
+    var el = $("#toast");
+    if (!el) return;
+    el.innerHTML = "";
+    var span = document.createElement("span");
+    span.className = "t-msg";
+    span.textContent = msg;
+    el.appendChild(span);
+    if (onUndo) {
+      var b = document.createElement("button");
+      b.className = "t-undo";
+      b.type = "button";
+      b.textContent = "되돌리기";
+      b.addEventListener("click", function () { hideToast(); onUndo(); });
+      el.appendChild(b);
+    }
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 5200);
+  }
+
+  function refreshAll() {
+    renderTabs();
+    renderSections();
+    applyView();
+    renderRestore();
+  }
+
+  function dismiss(item) {
+    var sig = sigOf(item);
+    DISMISSED[sig] = {
+      ts: Date.now(), title: item.title, cat: item.cat, date: item.date, status: item.status || ""
+    };
+    delete RESTORED[sig];
+    saveDismissed();
+    saveRestored();
+    refreshAll();
+    gsQueueSync();
+    showToast("완료 처리했어요 · " + item.title, function () {
+      restoreSig(sig);
+      refreshAll();
+      showToast("다시 올렸어요");
+    });
+  }
+
+  /* 되돌리기: 이 기기에서 지운 표시를 지우고, 되돌린 시각을 남겨 시트에도 같이 반영한다 */
+  function restoreSig(sig) {
+    delete DISMISSED[sig];
+    RESTORED[sig] = Date.now();
+    saveDismissed();
+    saveRestored();
+    gsQueueSync();
+  }
+
+  function renderRestore() {
+    var host = $("#restore");
+    if (!host) return;
+    var recs = Object.keys(DISMISSED).map(function (k) {
+      return { sig: k, rec: DISMISSED[k] || {} };
+    }).sort(function (a, b) { return (b.rec.ts || 0) - (a.rec.ts || 0); });
+
+    if (!recs.length) {
+      restoreOpen = false;
+      host.innerHTML = "";
+      return;
+    }
+
+    var html = '<button class="restore-btn" type="button" aria-expanded="' + restoreOpen + '">' +
+      "완료·삭제한 항목 " + recs.length + '개</button>' +
+      '<div class="restore-list' + (restoreOpen ? " on" : "") + '">';
+    recs.forEach(function (r, i) {
+      html += '<div class="r-row"><span class="r-title">' + esc(r.rec.title || "(제목 없음)") + "</span>" +
+        '<button class="r-back" type="button" data-restore="' + i + '">되돌리기</button></div>';
+    });
+    html += "</div>";
+    host.innerHTML = html;
+
+    var toggleBtn = $(".restore-btn", host);
+    toggleBtn.addEventListener("click", function () {
+      restoreOpen = !restoreOpen;
+      $(".restore-list", host).classList.toggle("on", restoreOpen);
+      toggleBtn.setAttribute("aria-expanded", String(restoreOpen));
+    });
+
+    Array.prototype.forEach.call(host.querySelectorAll("[data-restore]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var r = recs[Number(btn.getAttribute("data-restore"))];
+        if (!r) return;
+        restoreSig(r.sig);
+        restoreOpen = true;
+        refreshAll();
+        showToast("다시 올렸어요 · " + (r.rec.title || ""));
+      });
+    });
+  }
+
+  /* =========================================================
+     Google 시트 동기화 — 가계부 bina와 같은 OAuth·같은 스프레드시트
+       · 로그인 전이나 오프라인일 때도 이 기기의 localStorage로 그대로 동작한다
+       · 로그인되면 office_dismissed 탭과 양방향으로 병합한다:
+         항목마다 지운 시각(dismissed_at)과 되돌린 시각(restored_at)을 남겨,
+         어느 기기·브라우저에서 지우거나 되돌려도 같은 결과가 모든 곳에 적용된다
+  ========================================================= */
+  var DEFAULT_GOOGLE_CLIENT_ID = "77594730795-59gjsnevseiubedp1pecppfn6tegeufl.apps.googleusercontent.com";
+  var DEFAULT_SHEET_ID = "18IFbYx1RO857pWrbkCj55bzyf2vREPz4QOuO_QN84og";
+  var OAUTH_CLIENT_KEY = "household_book_oauth_client_id_v1";
+  var SHEET_ID_KEY = "household_book_sheet_id_v1";
+  var OAUTH_TOKEN_KEY = "household_book_oauth_token_v1";
+  var EVER_CONNECTED_KEY = "household_book_ever_connected_v1";
+  var LOGIN_HINT_KEY = "household_book_oauth_email_v1";
+  var DEFAULT_LOGIN_HINT = "eblovekk@gmail.com";
+  var SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+  var SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets/";
+  var SYNC_TAB = "office_dismissed";
+  var SYNC_HEADER = ["sig", "id", "title", "dismissed_at", "restored_at"];
+  var AUTH_LOCK_MS = 180000;
+  var SILENT_TIMEOUT = 4000;
+
+  var gs = {
+    clientId: "", sheetId: "", token: "", tokenExpiresAt: 0,
+    everConnected: false, loginHint: "",
+    authPendingAt: 0, busy: false, queued: false, online: true,
+    lastError: "", lastSync: 0,
+    tokenClient: null, tokenClientId: "",
+    silentClient: null, silentClientId: "", silentPromise: null, silentLastAt: 0
+  };
+
+  function gsTrim(v) { return String(v == null ? "" : v).trim(); }
+
+  function gsLoadPrefs() {
+    try { gs.clientId = gsTrim(localStorage.getItem(OAUTH_CLIENT_KEY)) || DEFAULT_GOOGLE_CLIENT_ID; }
+    catch (e) { gs.clientId = DEFAULT_GOOGLE_CLIENT_ID; }
+    try { gs.sheetId = gsTrim(localStorage.getItem(SHEET_ID_KEY)) || DEFAULT_SHEET_ID; }
+    catch (e) { gs.sheetId = DEFAULT_SHEET_ID; }
+    try { gs.loginHint = gsTrim(localStorage.getItem(LOGIN_HINT_KEY)) || DEFAULT_LOGIN_HINT; }
+    catch (e) { gs.loginHint = DEFAULT_LOGIN_HINT; }
+    try { gs.everConnected = localStorage.getItem(EVER_CONNECTED_KEY) === "1"; }
+    catch (e) { gs.everConnected = false; }
+    try {
+      var raw = localStorage.getItem(OAUTH_TOKEN_KEY);
+      var tok = raw ? JSON.parse(raw) : null;
+      if (tok && tok.access_token && Number(tok.expiresAt) > Date.now()) {
+        gs.token = String(tok.access_token);
+        gs.tokenExpiresAt = Number(tok.expiresAt);
+        gs.everConnected = true;
+      }
+    } catch (e) { gs.token = ""; gs.tokenExpiresAt = 0; }
+    try { gs.online = !(typeof navigator !== "undefined" && navigator && navigator.onLine === false); }
+    catch (e) { gs.online = true; }
+  }
+
+  function gsHasToken() { return !!(gs.token && gs.tokenExpiresAt > Date.now() + 20000); }
+
+  function gsSaveToken(resp) {
+    gs.token = String(resp.access_token || "");
+    var ttl = Number(resp.expires_in) || 3600;
+    gs.tokenExpiresAt = Date.now() + ttl * 1000;
+    gs.everConnected = true;
+    try { localStorage.setItem(EVER_CONNECTED_KEY, "1"); } catch (e) {}
+    try {
+      localStorage.setItem(OAUTH_TOKEN_KEY, JSON.stringify({
+        access_token: gs.token, expiresAt: gs.tokenExpiresAt, savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function gsClearToken() {
+    gs.token = "";
+    gs.tokenExpiresAt = 0;
+    try { localStorage.removeItem(OAUTH_TOKEN_KEY); } catch (e) {}
+  }
+
+  function gsRequestOpts(extra) {
+    var o = {};
+    if (gs.loginHint) o.login_hint = gs.loginHint;
+    if (extra) for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; }
+    return o;
+  }
+
+  function gsAuthBusy() { return !!(gs.authPendingAt && (Date.now() - gs.authPendingAt) < AUTH_LOCK_MS); }
+  function gsAuthLock(on) { gs.authPendingAt = on ? Date.now() : 0; }
+
+  /* 만료된 토큰을 팝업 없이 한 번 조용히 갱신한다(가계부와 같은 방식) */
+  function gsEnsureToken() {
+    if (gsHasToken()) return Promise.resolve(true);
+    if (!gs.clientId || !gs.sheetId) return Promise.resolve(false);
+    if (gsAuthBusy()) return Promise.resolve(false);
+    if (!gs.everConnected) return Promise.resolve(false);
+    if (gs.silentPromise) return gs.silentPromise;
+    if (gs.silentLastAt && Date.now() - gs.silentLastAt < 15000) return Promise.resolve(false);
+    var g = window.google;
+    if (!(g && g.accounts && g.accounts.oauth2 && g.accounts.oauth2.initTokenClient)) return Promise.resolve(false);
+    gs.silentPromise = new Promise(function (resolve) {
+      var done = false, timer = null;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        if (timer) clearTimeout(timer);
+        gs.silentPromise = null;
+        gs.silentLastAt = Date.now();
+        resolve(!!ok);
+      }
+      timer = setTimeout(function () { finish(false); }, SILENT_TIMEOUT);
+      try {
+        if (!gs.silentClient || gs.silentClientId !== gs.clientId) {
+          gs.silentClient = g.accounts.oauth2.initTokenClient({
+            client_id: gs.clientId,
+            scope: SHEETS_SCOPE,
+            ux_mode: "popup",
+            callback: function (resp) {
+              if (!resp || resp.error || !resp.access_token) { finish(false); return; }
+              gsSaveToken(resp);
+              gs.lastError = "";
+              gsRender();
+              finish(true);
+            },
+            error_callback: function () { finish(false); }
+          });
+          gs.silentClientId = gs.clientId;
+        }
+        gs.silentClient.requestAccessToken(gsRequestOpts({ prompt: "none" }));
+      } catch (e) { finish(false); }
+    });
+    return gs.silentPromise;
+  }
+
+  /* 로그인 버튼: 이 한 번만 누르면 계정 선택 창이 뜨고, 그 뒤로는 조용히 갱신된다 */
+  function gsLogin() {
+    if (!(window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.initTokenClient)) {
+      showToast("구글 로그인을 아직 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요");
+      return false;
+    }
+    if (gsAuthBusy()) { showToast("로그인 창이 이미 열려 있어요 · 그 창에서 계속해 주세요"); return false; }
+    try {
+      if (!gs.tokenClient || gs.tokenClientId !== gs.clientId) {
+        gs.tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: gs.clientId,
+          scope: SHEETS_SCOPE,
+          ux_mode: "popup",
+          callback: gsOnToken,
+          error_callback: gsOnTokenError
+        });
+        gs.tokenClientId = gs.clientId;
+      }
+      gsAuthLock(true);
+      gs.tokenClient.requestAccessToken(gsRequestOpts());
+      return true;
+    } catch (e) {
+      gsAuthLock(false);
+      showToast("구글 로그인 창을 열지 못했어요 · 팝업 차단을 확인해 주세요");
+      return false;
+    }
+  }
+
+  function gsOnToken(resp) {
+    gsAuthLock(false);
+    if (!resp || resp.error || !resp.access_token) { gsOnTokenError(resp); return; }
+    gsSaveToken(resp);
+    gs.lastError = "";
+    gsRender();
+    showToast("구글 계정에 연결했어요 · 시트와 맞추는 중");
+    gsSync({ silent: true }).then(function (ok) {
+      if (ok) showToast("구글 연결됨 · 시트와 맞췄어요");
+    });
+  }
+
+  function gsOnTokenError(resp) {
+    gsAuthLock(false);
+    var code = String((resp && (resp.error || resp.type || resp.message)) || "");
+    var msg = /access_denied/.test(code) ? "권한 승인이 취소됐어요"
+      : /popup_closed/.test(code) ? "로그인 창이 닫혔어요"
+      : /invalid_client/.test(code) ? "클라이언트 ID가 올바르지 않아요"
+      : (code || "로그인하지 못했어요");
+    if (!/취소|닫혔|popup_closed|access_denied/.test(msg + code)) gs.lastError = msg;
+    gsRender();
+    showToast("구글 로그인에 실패했어요 · " + msg);
+  }
+
+  /* ---- Google Sheets API v4 ---- */
+  function gsApiUrl(path) { return SHEETS_API + encodeURIComponent(gs.sheetId) + path; }
+  function gsRange(r) { return encodeURIComponent(r).replace(/%3A/gi, ":").replace(/%21/gi, "!"); }
+
+  function gsApiFetch(url, opts) {
+    opts = opts || {};
+    var headers = { Authorization: "Bearer " + gs.token };
+    if (opts.body) headers["Content-Type"] = "application/json;charset=utf-8";
+    opts.headers = headers;
+    opts.cache = "no-store";
+    return fetch(url, opts).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        if (text) { try { data = JSON.parse(text); } catch (e) {} }
+        if (!res.ok) {
+          var msg = (data && data.error && data.error.message) ? String(data.error.message) : ("HTTP " + res.status);
+          var err = new Error(msg);
+          err.status = res.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function gsErrText(err) {
+    var m = String((err && err.message) ? err.message : err);
+    if (err && err.status === 429) return "잠깐 요청이 많았어요 · 잠시 뒤 다시";
+    if (/Failed to fetch|NetworkError|Load failed|Network error|aborted/i.test(m)) return "시트에 연결하지 못했어요";
+    if (err && err.status === 403) return "이 시트를 쓸 권한이 없어요";
+    if (err && err.status === 404) return "시트를 찾지 못했어요";
+    return m || "알 수 없는 오류";
+  }
+
+  function gsIsMissingTab(err) {
+    var m = String((err && err.message) ? err.message : "");
+    return !!err && (err.status === 400 || err.status === 404) && /Unable to parse range|not found|찾을 수 없/i.test(m);
+  }
+
+  function gsCreateTab() {
+    return gsApiFetch(gsApiUrl(":batchUpdate"), {
+      method: "POST",
+      body: JSON.stringify({ requests: [{ addSheet: { properties: { title: SYNC_TAB, gridProperties: { frozenRowCount: 1 } } } }] })
+    }).catch(function (err) {
+      if (/already exists/i.test(String(err && err.message))) return null;
+      throw err;
+    });
+  }
+
+  function gsReadRows(retried) {
+    var url = gsApiUrl("/values/" + gsRange(SYNC_TAB + "!A1:E") +
+      "?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE");
+    return gsApiFetch(url, { method: "GET" }).then(function (data) {
+      return (data && data.values) || [];
+    }).catch(function (err) {
+      if (gsIsMissingTab(err) && !retried) {
+        return gsCreateTab().then(function () { return gsReadRows(true); });
+      }
+      throw err;
+    });
+  }
+
+  function gsTs(v) {
+    if (v === null || v === undefined || v === "") return 0;
+    if (typeof v === "number") return v > 1e11 ? Math.round(v) : 0;
+    var t = Date.parse(String(v));
+    return isFinite(t) ? t : 0;
+  }
+  function gsText(v) { return v === null || v === undefined ? "" : String(v).trim(); }
+
+  function gsParseRows(rows) {
+    var map = {}, hasHeader = false;
+    (rows || []).forEach(function (row, i) {
+      if (!row || !row.length) return;
+      var first = gsText(row[0]);
+      if (!first) return;
+      if (i === 0 && first.toLowerCase() === "sig") { hasHeader = true; return; }
+      map[first] = { sig: first, id: gsText(row[1]), title: gsText(row[2]), d: gsTs(row[3]), r: gsTs(row[4]), row: i + 1 };
+    });
+    return { map: map, hasHeader: hasHeader };
+  }
+
+  /* 시트 행과 이 기기 기록을 항목별로 맞춘다(지운 시각·되돌린 시각 중 나중 것을 따름)
+     순수 함수라서 단위 확인(selftest)에 그대로 쓸 수 있다. */
+  function coreReconcile(localD, localR, sheetMap) {
+    localD = localD || {};
+    localR = localR || {};
+    sheetMap = sheetMap || {};
+    var keys = {}, changes = [], nextD = {}, nextR = {}, localChanged = false;
+
+    Object.keys(localD).forEach(function (k) { keys[k] = 1; });
+    Object.keys(localR).forEach(function (k) { keys[k] = 1; });
+    Object.keys(sheetMap).forEach(function (k) { keys[k] = 1; });
+
+    Object.keys(keys).forEach(function (sig) {
+      var rec = localD[sig] || null;
+      var s = sheetMap[sig] || null;
+      var Ld = rec && Number(rec.ts) > 0 ? Number(rec.ts) : 0;
+      var Lr = Number(localR[sig]) || 0;
+      var Sd = s ? s.d : 0;
+      var Sr = s ? s.r : 0;
+      var Md = Math.max(Ld, Sd);
+      var Mr = Math.max(Lr, Sr);
+      var keep = Md > Mr && Md > 0;
+      var title = (rec && rec.title) || (s && s.title) || "";
+      var id = (s && s.id) || String(sig).split("|")[0];
+
+      if (keep) {
+        nextD[sig] = {
+          ts: Md, title: title,
+          cat: (rec && rec.cat) || "", date: (rec && rec.date) || "", status: (rec && rec.status) || ""
+        };
+        if (!rec || Number(rec.ts) !== Md || rec.title !== title) localChanged = true;
+      } else if (Mr > 0) {
+        nextR[sig] = Mr;
+        if (Lr !== Mr || rec) localChanged = true;
+      }
+
+      if (keep) {
+        if (!s || Sd !== Md || Sr !== Mr || s.title !== title) {
+          changes.push({ sig: sig, id: id, title: title, d: Md, r: Mr, row: s ? s.row : 0 });
+        }
+      } else if (Mr > 0 && s && (Sd !== Md || Sr !== Mr)) {
+        changes.push({ sig: sig, id: id, title: title, d: Md, r: Mr, row: s.row });
+      }
+    });
+
+    return { dismissed: nextD, restored: nextR, changes: changes, localChanged: localChanged };
+  }
+
+  function gsMerge(rows) {
+    var parsed = gsParseRows(rows);
+    var res = coreReconcile(DISMISSED, RESTORED, parsed.map);
+    if (res.localChanged) {
+      DISMISSED = res.dismissed;
+      RESTORED = res.restored;
+    }
+    return { changes: res.changes, localChanged: res.localChanged, hasHeader: parsed.hasHeader };
+  }
+
+  function gsIso(ts) { return ts > 0 ? new Date(ts).toISOString() : ""; }
+  function gsRowValues(c) { return [c.sig, c.id, c.title, gsIso(c.d), gsIso(c.r)]; }
+
+  function gsWriteChanges(res) {
+    var changes = res.changes || [];
+    var chain = Promise.resolve();
+    if (!res.hasHeader) {
+      chain = chain.then(function () {
+        return gsApiFetch(gsApiUrl("/values/" + gsRange(SYNC_TAB + "!A1:E1") + "?valueInputOption=RAW"), {
+          method: "PUT",
+          body: JSON.stringify({ values: [SYNC_HEADER] })
+        });
+      });
+    }
+    if (!changes.length) return chain;
+
+    var upd = changes.filter(function (c) { return c.row > 0; });
+    var add = changes.filter(function (c) { return !c.row; });
+
+    if (upd.length) {
+      chain = chain.then(function () {
+        var data = upd.map(function (c) {
+          return { range: SYNC_TAB + "!A" + c.row + ":E" + c.row, values: [gsRowValues(c)] };
+        });
+        return gsApiFetch(gsApiUrl("/values:batchUpdate"), {
+          method: "POST",
+          body: JSON.stringify({ valueInputOption: "RAW", data: data })
+        });
+      });
+    }
+    if (add.length) {
+      chain = chain.then(function () {
+        return gsApiFetch(gsApiUrl("/values/" + gsRange(SYNC_TAB + "!A1") +
+          ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS"), {
+          method: "POST",
+          body: JSON.stringify({ values: add.map(gsRowValues) })
+        });
+      });
+    }
+    return chain;
+  }
+
+  function gsRunSync(attempt) {
+    return gsEnsureToken().then(function (ok) {
+      if (!ok) return { ok: false, needLogin: true };
+      return gsReadRows(false).then(function (rows) {
+        var res = gsMerge(rows);
+        if (res.localChanged) { saveDismissed(); saveRestored(); refreshAll(); }
+        return gsWriteChanges(res).then(function () { return { ok: true }; });
+      }).catch(function (err) {
+        if (err && err.status === 401 && attempt < 1) {
+          gsClearToken();
+          return gsRunSync(attempt + 1);
+        }
+        gs.lastError = gsErrText(err);
+        return { ok: false, error: gs.lastError };
+      });
+    });
+  }
+
+  function gsSync(opts) {
+    opts = opts || {};
+    if (!gs.clientId || !gs.sheetId) return Promise.resolve(false);
+    if (gs.busy) { gs.queued = true; return Promise.resolve(false); }
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+      gs.online = false;
+      gsRender();
+      return Promise.resolve(false);
+    }
+    gs.online = true;
+    gs.busy = true;
+    gs.lastError = "";
+    gsRender();
+    return gsRunSync(0).then(function (res) {
+      gs.busy = false;
+      if (res.ok) { gs.lastSync = Date.now(); gs.lastError = ""; }
+      gsRender();
+      if (gs.queued) { gs.queued = false; gsQueueSync(1500); }
+      if (!opts.silent) {
+        if (res.ok) showToast("시트와 맞췄어요");
+        else if (res.needLogin) { gsLogin(); }
+        else showToast("시트 연결 실패 · " + (gs.lastError || "잠시 뒤 다시"));
+      }
+      return !!res.ok;
+    });
+  }
+
+  var syncTimer = null;
+  function gsQueueSync(delay) {
+    if (!gs.clientId || !gs.sheetId) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () { gsSync({ silent: true }); }, typeof delay === "number" ? delay : 900);
+  }
+
+  /* ---- 상태 칩 ---- */
+  function gsStateName() {
+    if (gs.busy) return "busy";
+    if (gs.online === false) return "offline";
+    if (gs.lastError) return "error";
+    if (!gsHasToken()) return gs.everConnected ? "expired" : "connect";
+    return "saved";
+  }
+
+  function gsClock(ts) {
+    var d = new Date(ts);
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function gsRender() {
+    var chip = $("#syncChip");
+    if (!chip) return;
+    var st = gsStateName();
+    var cls = "sync-chip", tx = "";
+
+    if (st === "busy") { cls += " busy"; tx = "시트 맞추는 중…"; }
+    else if (st === "saved") { cls += " on"; tx = "시트 동기화됨"; }
+    else if (st === "connect") { cls += " act"; tx = "구글 연결"; }
+    else if (st === "expired") { cls += " act"; tx = "구글 연결"; }
+    else if (st === "offline") { cls += " warn"; tx = "오프라인 · 이 기기에만"; }
+    else { cls += " warn"; tx = "시트 연결 실패 · 다시"; }
+
+    chip.className = cls;
+    var t = $(".sc-tx", chip);
+    if (t && t.textContent !== tx) t.textContent = tx;
+
+    var tip;
+    if (st === "saved") tip = "Google 시트와 동기화됨" + (gs.lastSync ? " · " + gsClock(gs.lastSync) : "") + " · 누르면 다시 맞춰요";
+    else if (st === "connect") tip = "눌러서 Google 계정 연결 · 지운 항목이 모든 기기에서 같이 지워져요";
+    else if (st === "expired") tip = "연결이 만료됐어요 · 눌러서 다시 연결";
+    else if (st === "offline") tip = "인터넷이 없어 이 기기에만 저장 중이에요";
+    else if (st === "error") tip = "연결 문제 · " + (gs.lastError || "눌러서 다시 시도");
+    else tip = "시트와 맞추는 중";
+    chip.setAttribute("title", tip);
+    chip.setAttribute("aria-label", tx + " — " + tip);
+  }
+
+  function gsChipClick() {
+    if (!gsHasToken()) { gsLogin(); return; }
+    gsSync({ silent: false });
+  }
+
+  function gsBoot() {
+    gsLoadPrefs();
+    gsRender();
+    // 앱을 열 때 토큰이 있으면 그대로, 만료됐으면 팝업 없이 조용히 한 번 갱신한다
+    setTimeout(function () {
+      if (gsHasToken()) { gsSync({ silent: true }); return; }
+      gsEnsureToken().then(function (ok) {
+        if (ok) { gsSync({ silent: true }); return; }
+        gsRender();
+        // 구글 로그인 스크립트가 늦게 도착했을 수 있어 한 번 더
+        setTimeout(function () {
+          if (gsHasToken()) return;
+          gsEnsureToken().then(function (ok2) {
+            if (ok2) gsSync({ silent: true }); else gsRender();
+          });
+        }, 2500);
+      });
+    }, 700);
+  }
+
+  /* ---------- init ---------- */
+  renderTabs();
+  renderSections();
+  renderRestore();
+  var input = $("#q");
+  var box = $("#searchBox");
+  input.addEventListener("input", function () {
+    state.query = input.value;
+    box.classList.toggle("has-text", input.value.length > 0);
+    applyView();
+  });
+  $("#qClear").addEventListener("click", function () {
+    input.value = "";
+    state.query = "";
+    box.classList.remove("has-text");
+    applyView();
+    input.focus();
+  });
+
+  applyView();
+
+  /* ---------- 좌우 스와이프로 탭 전환 ----------
+     세로 스크롤과 겹치지 않게 가로 이동 55px 이상 + |dx| > |dy| × 1.4 일 때만 동작한다.
+     왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭. */
+  (function () {
+    var host = $("#sections");
+    if (!host) return;
+    var SWIPE_MIN = 55, SWIPE_RATIO = 1.4, SWIPE_MS = 1000;
+    var sx = 0, sy = 0, st = 0, tracking = false;
+
+    host.addEventListener("touchstart", function (e) {
+      tracking = false;
+      if (e.touches.length !== 1) return;
+      var t = e.touches[0];
+      sx = t.clientX;
+      sy = t.clientY;
+      st = Date.now();
+      tracking = true;
+    }, { passive: true });
+
+    host.addEventListener("touchend", function (e) {
+      if (!tracking) return;
+      tracking = false;
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      if (Date.now() - st > SWIPE_MS) return;
+      var dx = t.clientX - sx;
+      var dy = t.clientY - sy;
+      if (Math.abs(dx) < SWIPE_MIN) return;
+      if (Math.abs(dx) <= Math.abs(dy) * SWIPE_RATIO) return;
+      stepFilter(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    host.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
+  })();
+
+  /* ---------- 시트 동기화 시작 ---------- */
+  var chip = $("#syncChip");
+  if (chip) chip.addEventListener("click", gsChipClick);
+  window.addEventListener("online", function () { gs.online = true; gsRender(); gsSync({ silent: true }); });
+  window.addEventListener("offline", function () { gs.online = false; gsRender(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible") return;
+    if (gs.lastSync && Date.now() - gs.lastSync < 30000) return;
+    if (gsHasToken()) gsSync({ silent: true });
+    else gsEnsureToken().then(function (ok) { if (ok) gsSync({ silent: true }); });
+  });
+  gsBoot();
+
+  // 확인용 (페이지 동작에는 영향 없음) — 병합 규칙을 그대로 불러 볼 수 있게 둔다
+  window.__pitjaOffice = {
+    reconcile: coreReconcile,
+    parseRows: gsParseRows,
+    sigOf: sigOf,
+    apiUrl: gsApiUrl,
+    range: gsRange,
+    tab: SYNC_TAB,
+    header: SYNC_HEADER,
+    dismissed: function () { return DISMISSED; },
+    restored: function () { return RESTORED; }
+  };
+})();
+</script>
+<script>
+  /* ---------- PWA: 홈 화면에 단독 앱으로 설치되게 하는 최소 서비스워커 ---------- */
+  (function () {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: '/office/' }).catch(function (err) {
+        console.warn('service worker 등록 실패', err);
+      });
+    });
+  })();
+</script>
+</body>
+</html>
