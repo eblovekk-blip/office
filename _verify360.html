@@ -14,8 +14,8 @@
 </style>
 </head>
 <body>
-<div class="phone"><iframe id="fr" src="./index.html?verify=1"></iframe></div>
-<div class="phone"><iframe id="fr2" src="./index.html?verify=2"></iframe></div>
+<div class="phone"><iframe id="fr" src="./index.html?verify=1" data-fresh="1"></iframe></div>
+<div class="phone"><iframe id="fr2" src="./index.html?verify=2" data-fresh="1"></iframe></div>
 <pre id="out">검증 준비 중…</pre>
 <script>
 (function () {
@@ -25,6 +25,8 @@
 
   function ready(id, cb) {
     var fr = document.getElementById(id);
+    // HTTP 캐시(깃허브 Pages max-age=600)를 피해 항상 새 문서를 받는다
+    if (fr.getAttribute("data-fresh")) fr.src = fr.getAttribute("src").split("?")[0] + "?t=" + Date.now();
     fr.addEventListener("load", function () {
       var W = fr.contentWindow, D = fr.contentDocument, n = 0;
       (function wait() {
