@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>핏자 비서실 360 검증 틀 (임시)</title>
+<style>
+  body{margin:0;background:#0f172a;color:#e2e8f0;font:13px/1.6 "Malgun Gothic",system-ui,sans-serif;display:flex;gap:18px;padding:14px;align-items:flex-start}
+  .phone{width:360px;height:780px;flex:0 0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 0 0 6px #1e293b}
+  iframe{display:block;width:360px;height:780px;border:0}
+  pre{flex:1;margin:0;white-space:pre-wrap;font:12px/1.55 ui-monospace,Menlo,monospace;color:#cbd5e1}
+  .pass{color:#4ade80}
+</style>
+</head>
+<body>
+<div class="phone"><iframe id="fr" src="./index.html?verify=1"></iframe></div>
+<pre id="out">검증 준비 중…</pre>
+<script>
+(function () {
+  var lines = [];
+  function log(s) { lines.push(s); document.getElementById('out').textContent = lines.join("\n"); }
+  function ok(name, cond, detail) { log((cond ? "PASS " : "FAIL ") + name + (detail ? " — " + detail : "")); return cond; }
+
+  var fr = document.getElementById('fr');
+  var W, D;
+
+  function mk(x, y) {
+    var t = new W.Touch({ identifier: 1, target: D.getElementById('sections'), clientX: x, clientY: y });
+    var ev1 = new W.TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] });
+    D.getElementById('sections').dispatchEvent(ev1);
+  }
+  function swipe(x1, y1, x2, y2) {
+    var host = D.getElementById('sections');
+    var t1 = new W.Touch({ identifier: 1, target: host, clientX: x1, clientY: y1 });
+    host.dispatchEvent(new W.TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t1], targetTouches: [t1], changedTouches: [t1] }));
+    for (var i = 1; i <= 6; i++) {
+      var x = x1 + (x2 - x1) * i / 6, y = y1 + (y2 - y1) * i / 6;
+      var tm = new W.Touch({ identifier: 1, target: host, clientX: x, clientY: y });
+      host.dispatchEvent(new W.TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [tm], targetTouches: [tm], changedTouches: [tm] }));
+    }
+    var t2 = new W.Touch({ identifier: 1, target: host, clientX: x2, clientY: y2 });
+    host.dispatchEvent(new W.TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [t2] }));
+  }
+  function active() { var t = D.querySelector('.tab[aria-selected="true"]'); return t && t.getAttribute('data-key'); }
+
+  fr.addEventListener('load', function () {
+    W = fr.contentWindow; D = fr.contentDocument;
+    var tries = 0;
+    (function wait() {
+      if (!D.querySelector('.item .item-head') && tries++ < 60) return setTimeout(wait, 100);
+      setTimeout(run, 300);
+    })();
+  });
+
+  function run() {
+    try {
+      log("뷰포트(iframe): " + W.innerWidth + "×" + W.innerHeight);
+      var head = D.querySelector('.item .item-head');
+      var rect = function (el) { var b = el.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), w: Math.round(b.width) }; };
+      var order = [].map.call(head.children, function (el) { return el.className; });
+      ok("head 자식 순서 = item-main, chev, tick", order.join(",") === "item-main,chev,tick", order.join(" > "));
+      var hr = rect(head), tr = rect(head.querySelector('.tick')), cr = rect(head.querySelector('.chev'));
+      ok("체크가 행 오른쪽 끝", tr.r > cr.r && tr.r >= hr.r - 8, "tick right " + tr.r + " / head right " + hr.r);
+      ok("화살표·체크가 나란히(간격 2~8px)", Math.abs(tr.l - cr.r) <= 8, "chev right " + cr.r + " / tick left " + tr.l);
+      ok("체크 터치 영역 34px 이상", tr.w >= 34, tr.w + "px");
+
+      var wait = D.querySelector('.s-wait');
+      var cs = W.getComputedStyle(wait);
+      ok("대기 배지 연회색 배경", cs.backgroundColor === "rgb(241, 245, 249)", cs.backgroundColor);
+      ok("대기 배지 회색 글씨", cs.color === "rgb(100, 116, 139)", cs.color);
+
+      var wp = D.getElementById('wallet-point').querySelector('.status-pill');
+      ok("삼성월렛 배지 = 내일", wp.textContent === "내일", wp.textContent + " (" + wp.className + ")");
+      var sched = [].map.call(D.querySelectorAll('[data-group="schedule"] .status-pill'), function (e) { return e.textContent; });
+      var allowed = ["오늘", "내일", "모레", "이번 주", "다음주", "2주 후", "3주 후", "한달 후", "어제"];
+      var bad = sched.filter(function (s) { return allowed.indexOf(s) === -1 && !/일 전$/.test(s) && !/개월 후$/.test(s); });
+      ok("일정 배지가 모두 상대 날짜", bad.length === 0, sched.join(" / "));
+
+      var det = D.querySelector('.item .detail-inner');
+      var titleLeft = Math.round(head.querySelector('.item-title .tx').getBoundingClientRect().left);
+      var detLeft = Math.round(det.getBoundingClientRect().left + parseFloat(W.getComputedStyle(det).paddingLeft));
+      ok("펼침 본문이 제목 글자와 정렬(±2px)", Math.abs(detLeft - titleLeft) <= 2, "title " + titleLeft + " / detail " + detLeft);
+      ok("가로 스크롤 없음", D.documentElement.scrollWidth <= 360, "scrollWidth " + D.documentElement.scrollWidth);
+      var clippedT = [].filter.call(D.querySelectorAll('.item-title .tx'), function (t) { return t.scrollHeight - t.clientHeight > 3; });
+      ok("제목이 잘리지 않음(2줄 이내)", clippedT.length === 0, clippedT.length + "개 잘림");
+      var tabs = D.getElementById('tabs');
+      log("탭바: scrollWidth " + tabs.scrollWidth + " / clientWidth " + tabs.clientWidth + " (넘치면 스와이프 시 자동 스크롤)");
+
+      // ---- 스와이프 ----
+      var seq = [];
+      function step(label, x1, y1, x2, y2, expectKey, note) {
+        swipe(x1, y1, x2, y2);
+        var got = active();
+        seq.push([label, got]);
+        ok("스와이프 " + label + " → " + (expectKey || "그대로"), expectKey ? got === expectKey : true,
+           "결과 " + got + (note ? " (" + note + ")" : ""));
+      }
+      ok("시작 탭 = all", active() === "all", active());
+      step("왼쪽 180px", 330, 480, 150, 486, "schedule");
+      step("왼쪽 180px 한 번 더", 330, 480, 150, 478, "todo");
+      step("오른쪽 190px", 60, 480, 250, 476, "schedule");
+      step("짧은 왼쪽 45px(무시)", 330, 480, 285, 480, "schedule", "55px 미만");
+      step("대각선 dx120 dy110(무시)", 330, 430, 210, 540, "schedule", "|dx| <= |dy|×1.4");
+      step("세로 dx20 dy220(무시)", 300, 300, 280, 520, "schedule", "세로 스크롤");
+      step("첫 탭에서 오른쪽(경계 유지)", 60, 480, 260, 480, "all");
+      step("마지막까지 왼쪽 1", 330, 480, 90, 480, "todo");
+      step("마지막까지 왼쪽 2", 330, 480, 90, 480, "record");
+      step("마지막 탭에서 왼쪽(경계 유지)", 330, 480, 90, 480, "record");
+      log("스와이프 순서: " + seq.map(function (s) { return s[0] + "=" + s[1]; }).join(", "));
+      log("마지막 탭바 scrollLeft " + tabs.scrollLeft + " (overflow " + (tabs.scrollWidth - tabs.clientWidth) + "px)");
+
+      // 탭 클릭도 여전히 동작하는지
+      D.querySelector('.tab[data-key="schedule"]').click();
+      ok("탭 버튼 클릭 정상", active() === "schedule", active());
+
+      // 아코디언·체크 분리 (체크는 되돌리기로 원상복구)
+      var first = D.querySelector('.item');
+      var firstId = first.id;
+      var wasOpen = first.classList.contains('open');
+      first.querySelector('.tick').click();
+      var goneNow = !D.getElementById(firstId);
+      var stillOpen = D.getElementById(firstId) ? D.getElementById(firstId).classList.contains('open') : false;
+      ok("체크 클릭 시 아코디언 안 열림", stillOpen === wasOpen, "open=" + stillOpen + " / 지워짐=" + goneNow);
+      var undo = D.querySelector('#toast .t-undo');
+      if (undo) { undo.click(); }
+      ok("되돌리기로 항목 복구", !!D.getElementById(firstId) && !D.getElementById(firstId).hidden, firstId);
+      log("DONE");
+    } catch (e) {
+      log("ERROR " + (e && e.stack ? e.stack : e));
+    }
+  }
+})();
+</script>
+</body>
+</html>
