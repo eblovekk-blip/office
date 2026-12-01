@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>icon render</title>
+<style>body{margin:0;background:#e2e8f0;font:13px sans-serif;padding:10px}
+canvas{display:block;background:transparent}
+button{font:13px sans-serif;padding:6px 10px;margin:6px 4px 0 0}</style></head><body>
+<canvas id="c" width="1536" height="1536"></canvas>
+<div>
+  <button id="save">PNG 저장 (1536)</button>
+  <span id="st">대기</span>
+</div>
+<script>
+var src = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLtlY/snpAiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0icGl0amFCb2R5IiB4MT0iMC4zNSIgeTE9IjAiIHgyPSIwLjYyIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN0REM0ZDIi8+PHN0b3Agb2Zmc2V0PSIuNTIiIHN0b3AtY29sb3I9IiMzOEJERjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRUE1RTkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cGF0aCBmaWxsPSJ1cmwoI3BpdGphQm9keSkiIGQ9Ik01MS40MiAzMkM1MS40MiAzMy4zMiA1My40NCAzNC40MSA1NC40NiAzNS45NkM1NS40OCAzNy41MSA1Ni45MSAzOS40MyA1Ny41NSA0MS4zQzU4LjIgNDMuMTcgNTguNTIgNDUuMzMgNTguMzMgNDcuMkM1OC4xNSA0OS4wNyA1Ny40NyA1MS4wMyA1Ni40NSA1Mi41MkM1NS40MyA1NCA1My44NyA1NS4zIDUyLjIzIDU2LjExQzUwLjU5IDU2LjkyIDQ4LjUxIDU3LjI1IDQ2LjY0IDU3LjM1QzQ0Ljc2IDU3LjQ1IDQyLjc2IDU3LjEzIDQwLjk5IDU2LjdDMzkuMjIgNTYuMjggMzcuNTIgNTUuNTMgMzYuMDIgNTQuOEMzNC41MiA1NC4wNiAzMy4zNCA1Mi4yOSAzMiA1Mi4yOUMzMC42NiA1Mi4yOSAyOS40OCA1NC4wNiAyNy45OCA1NC44QzI2LjQ4IDU1LjUzIDI0Ljc4IDU2LjI4IDIzLjAxIDU2LjdDMjEuMjQgNTcuMTMgMTkuMjQgNTcuNDUgMTcuMzYgNTcuMzVDMTUuNDkgNTcuMjUgMTMuNDEgNTYuOTIgMTEuNzcgNTYuMTFDMTAuMTMgNTUuMyA4LjU3IDU0IDcuNTUgNTIuNTJDNi41MyA1MS4wMyA1Ljg1IDQ5LjA3IDUuNjcgNDcuMkM1LjQ4IDQ1LjMzIDUuOCA0My4xNyA2LjQ1IDQxLjNDNy4wOSAzOS40MyA4LjUyIDM3LjUxIDkuNTQgMzUuOTZDMTAuNTYgMzQuNDEgMTIuNTggMzMuMzIgMTIuNTggMzJDMTIuNTggMzAuNjggMTAuNTYgMjkuNTkgOS41NCAyOC4wNEM4LjUyIDI2LjQ5IDcuMDkgMjQuNTcgNi40NSAyMi43QzUuOCAyMC44MyA1LjQ4IDE4LjY3IDUuNjcgMTYuOEM1Ljg1IDE0LjkzIDYuNTMgMTIuOTcgNy41NSAxMS40OEM4LjU3IDEwIDEwLjEzIDguNyAxMS43NyA3Ljg5QzEzLjQxIDcuMDggMTUuNDkgNi43NSAxNy4zNiA2LjY1QzE5LjI0IDYuNTUgMjEuMjQgNi44NyAyMy4wMSA3LjNDMjQuNzggNy43MiAyNi40OCA4LjQ3IDI3Ljk4IDkuMkMyOS40OCA5Ljk0IDMwLjY2IDExLjcxIDMyIDExLjcxQzMzLjM0IDExLjcxIDM0LjUyIDkuOTQgMzYuMDIgOS4yQzM3LjUyIDguNDcgMzkuMjIgNy43MiA0MC45OSA3LjNDNDIuNzYgNi44NyA0NC43NiA2LjU1IDQ2LjY0IDYuNjVDNDguNTEgNi43NSA1MC41OSA3LjA4IDUyLjIzIDcuODlDNTMuODcgOC43IDU1LjQzIDEwIDU2LjQ1IDExLjQ4QzU3LjQ3IDEyLjk3IDU4LjE1IDE0LjkzIDU4LjMzIDE2LjhDNTguNTIgMTguNjcgNTguMiAyMC44MyA1Ny41NSAyMi43QzU2LjkxIDI0LjU3IDU1LjQ4IDI2LjQ5IDU0LjQ2IDI4LjA0QzUzLjQ0IDI5LjU5IDUxLjQyIDMwLjY4IDUxLjQyIDMyWiIvPjxnIGZpbGw9IiMxMDEzMTciPjxlbGxpcHNlIGN4PSIyMy41OSIgY3k9IjMxLjIzIiByeD0iNC4zMyIgcnk9IjguMDgiIHRyYW5zZm9ybT0icm90YXRlKC0yIDIzLjU5IDMxLjIzKSIvPjxlbGxpcHNlIGN4PSI0MC4xNiIgY3k9IjMxLjIzIiByeD0iNC4zMyIgcnk9IjguMDgiIHRyYW5zZm9ybT0icm90YXRlKDIgNDAuMTYgMzEuMjMpIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjI1LjEyIiBjeT0iMjUuMTEiIHI9IjEuMTkiLz48Y2lyY2xlIGN4PSI0MS42OSIgY3k9IjI1LjExIiByPSIxLjE5Ii8+PC9nPjxwYXRoIGQ9Ik0yOC43IDQxLjVRMzIgNDQuNiAzNS4zIDQxLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEwMTMxNyIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPgo=";
+var img = new Image();
+var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+img.onload = function () { ctx.clearRect(0,0,1536,1536); ctx.drawImage(img, 0, 0, 1536, 1536); document.getElementById('st').textContent = 'rendered 1536x1536'; };
+img.src = src;
+document.getElementById('save').addEventListener('click', function () {
+  var a = document.createElement('a');
+  a.href = cv.toDataURL('image/png');
+  a.download = 'icon-master-1536.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  document.getElementById('st').textContent = 'saved';
+});
+</script></body></html>
