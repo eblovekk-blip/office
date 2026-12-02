@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
-<meta http-equiv="Content-Language" content="ko">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#38BDF8">
@@ -400,10 +399,13 @@
 (function () {
   "use strict";
 
+  /* 날짜·시급도 순으로 묶는다: 오늘 → 내일·이번 주 → 다가오는 일정 → 대기 → 매일·바로가기 */
   var GROUPS = [
-    { key: "schedule", emoji: "⏰", name: "일정·알림", badge: "남은 알림" },
-    { key: "todo",     emoji: "✅", name: "확인·대기", badge: "대기" },
-    { key: "record",   emoji: "📈", name: "경제·기록", badge: "남긴 기록" }
+    { key: "today", emoji: "🔥", name: "오늘", badge: "" },
+    { key: "week",  emoji: "📌", name: "내일 · 이번 주", badge: "" },
+    { key: "later", emoji: "🗓", name: "다가오는 일정", badge: "" },
+    { key: "wait",  emoji: "⏳", name: "답변·확인 대기", badge: "" },
+    { key: "daily", emoji: "🔁", name: "매일 루틴 · 바로가기", badge: "" }
   ];
 
   var CAT_LABEL = { schedule: "일정", todo: "확인", record: "기록" };
@@ -787,9 +789,76 @@
     return Object.prototype.hasOwnProperty.call(DISMISSED, sigOf(item));
   }
 
+
+  /* ---------- 날짜 묶음 · 중복 합치기 ---------- */
+  var TONE_RANK = { today: 0, wait: 1, plan: 2, link: 3 };
+
+  function daysTo(item) {
+    if (item.targetDate) {
+      var t = parseYmd(item.targetDate);
+      if (t) return Math.round((t.getTime() - ymdOf(new Date()).getTime()) / DAY_MS);
+    }
+    var d = String(item.date || "");
+    if (/^오늘/.test(d)) return 0;
+    if (/^내일/.test(d)) return 1;
+    if (/^이번 주/.test(d)) return 5;
+    var md = d.match(/(\d{1,2})\/(\d{1,2})/);   // "12/2" 처럼 날짜만 있는 경우 (이미 지난 날짜는 무시)
+    if (md) {
+      var now = ymdOf(new Date());
+      var dt = new Date(now.getFullYear(), Number(md[1]) - 1, Number(md[2]));
+      var diff = Math.round((dt.getTime() - now.getTime()) / DAY_MS);
+      if (diff >= 0) return diff;
+    }
+    return null;
+  }
+
+  function bucketOf(item) {
+    if (item.status === "매일" || item.date === "상시") return "daily";
+    var d = daysTo(item);
+    if (d !== null) {
+      if (d <= 0) return "today";
+      if (d <= 7) return "week";
+      return "later";
+    }
+    if (item.cat === "todo" && !/12월|다음|주 후|한달/.test(String(item.date || ""))) return "wait";
+    return "later";
+  }
+
+  function sortKey(item) {
+    var d = daysTo(item);
+    return [TONE_RANK[toneOf(item)] === undefined ? 9 : TONE_RANK[toneOf(item)], d === null ? 999 : d, item.title];
+  }
+
+  function cmpItems(a, b) {
+    var x = sortKey(a), y = sortKey(b);
+    if (x[0] !== y[0]) return x[0] - y[0];
+    if (x[1] !== y[1]) return x[1] - y[1];
+    return x[2] < y[2] ? -1 : x[2] > y[2] ? 1 : 0;
+  }
+
+  // 화면용 목록: 지운 항목은 빼고, 같은 종류(실손 미청구 N건)는 카드 하나로 합친다
+  function viewItems() {
+    var live = ITEMS.filter(function (i) { return !isDismissed(i); });
+    var claims = live.filter(function (i) { return /^claim-/.test(i.id); });
+    var out = live.filter(function (i) { return !/^claim-/.test(i.id) || claims.length < 2; });
+    if (claims.length >= 2) {
+      var detail = claims.map(function (c) {
+        return "· " + c.title.replace(/^실손 미청구\s*·\s*/, "") + " — " + c.date;
+      });
+      claims.forEach(function (c) { (c.detail || []).forEach(function (l) { detail.push(l); }); });
+      out.push({
+        id: "claim-group", cat: "todo", tone: "wait", emoji: "🧾",
+        title: "실손 미청구 " + claims.length + "건 — 청구·확인 대기",
+        status: "청구 대기", date: "건별 만료·면책 확인",
+        detail: detail, links: [], members: claims
+      });
+    }
+    return out.sort(cmpItems);
+  }
+
   function visibleItems(cat) {
-    return ITEMS.filter(function (i) {
-      return (cat ? i.cat === cat : true) && !isDismissed(i);
+    return viewItems().filter(function (i) {
+      return cat ? i.cat === cat : true;
     });
   }
 
@@ -827,7 +896,7 @@
     host.innerHTML = "";
 
     GROUPS.forEach(function (g) {
-      var list = visibleItems(g.key);
+      var list = viewItems().filter(function (i) { return bucketOf(i) === g.key; });
       var group = document.createElement("section");
       group.className = "group";
       group.setAttribute("data-group", g.key);
@@ -998,7 +1067,7 @@
     document.querySelectorAll(".group").forEach(function (groupEl) {
       var cat = groupEl.getAttribute("data-group");
       var visible = 0;
-      var list = ITEMS.filter(function (i) { return i.cat === cat && !isDismissed(i); });
+      var list = viewItems().filter(function (i) { return bucketOf(i) === cat; });
 
       list.forEach(function (item) {
         var el = document.getElementById(item.id);
@@ -1075,16 +1144,19 @@
 
   function dismiss(item) {
     var sig = sigOf(item);
-    DISMISSED[sig] = {
-      ts: Date.now(), title: item.title, cat: item.cat, date: item.date, status: item.status || ""
-    };
-    delete RESTORED[sig];
+    (item.members || [item]).forEach(function (m) {
+      var ms = sigOf(m);
+      DISMISSED[ms] = {
+        ts: Date.now(), title: m.title, cat: m.cat, date: m.date, status: m.status || ""
+      };
+      delete RESTORED[ms];
+    });
     saveDismissed();
     saveRestored();
     refreshAll();
     gsQueueSync();
     showToast("완료 처리했어요 · " + item.title, function () {
-      restoreSig(sig);
+      (item.members || [item]).forEach(function (m) { restoreSig(sigOf(m)); });
       refreshAll();
       showToast("다시 올렸어요");
     });
@@ -1860,3 +1932,4 @@
 </script>
 </body>
 </html>
+
