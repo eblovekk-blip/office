@@ -158,8 +158,13 @@
   }
   .card .note b{color:#42566A;font-weight:800}
 
-  .spots{margin:10px 0 0;padding:0;list-style:none;max-height:132px;overflow:hidden;position:relative}
-  .spots.open{max-height:none}
+  .spots{margin:10px 0 0;padding:0;list-style:none}
+  .spots:not(.open) li:nth-child(n+5){display:none}
+  .ovl{
+    display:inline-block;margin:7px 0 0;
+    font-size:10.9px;font-weight:750;color:#9A6B1E;
+    background:#FDF6E7;border-radius:7px;padding:3px 7px;
+  }
   .spots li{
     position:relative;padding-left:11px;margin:0 0 5px;
     font-size:12.2px;line-height:1.66;color:#3F5163;
@@ -1123,10 +1128,10 @@
     h += '<span class="badge' + (state.tab === 'date' ? ' rose' : '') + '">' + esc(item.region) + '</span>';
     if(item.time && item.time !== '—') h += '<span class="badge gray">' + esc(item.time) + '</span>';
     if(item.doneAt) h += '<span class="badge green">' + esc(item.doneAt) + ' 다녀옴</span>';
-    if(item.overlap) h += '<span class="badge amber">🔁 ' + esc(item.overlap) + '</span>';
     h += '</div>';
     h += '<h2>' + esc(item.title) + '</h2>';
     if(item.summary) h += '<p class="sum">' + esc(item.summary) + '</p>';
+    if(item.overlap) h += '<span class="ovl">🔁 ' + esc(item.overlap) + '</span>';
 
     if(item.steps && item.steps.length){
       h += '<ol class="steps">';
