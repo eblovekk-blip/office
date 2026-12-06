@@ -83,7 +83,7 @@
     overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   }
   .pillrow::-webkit-scrollbar{display:none}
-  .weekend-pill,.food-pill,.cycle-pill{
+  .weekend-pill,.food-pill,.cycle-pill,.wedding-pill{
     flex:0 0 auto;
     display:inline-flex;align-items:center;gap:4px;
     padding:6px 11px 6px 9px;border-radius:999px;
@@ -94,16 +94,22 @@
     transition:transform .12s ease,box-shadow .16s ease;
   }
   /* 링크 밑줄은 어떤 상태에서도 나오지 않게 한다 */
-  .weekend-pill,.food-pill,.cycle-pill,
-  .weekend-pill:link,.food-pill:link,.cycle-pill:link,
-  .weekend-pill:visited,.food-pill:visited,.cycle-pill:visited,
-  .weekend-pill:hover,.food-pill:hover,.cycle-pill:hover,
-  .weekend-pill:focus,.food-pill:focus,.cycle-pill:focus,
-  .weekend-pill:active,.food-pill:active,.cycle-pill:active{
+  .weekend-pill,.food-pill,.cycle-pill,.wedding-pill,
+  .weekend-pill:link,.food-pill:link,.cycle-pill:link,.wedding-pill:link,
+  .weekend-pill:visited,.food-pill:visited,.cycle-pill:visited,.wedding-pill:visited,
+  .weekend-pill:hover,.food-pill:hover,.cycle-pill:hover,.wedding-pill:hover,
+  .weekend-pill:focus,.food-pill:focus,.cycle-pill:focus,.wedding-pill:focus,
+  .weekend-pill:active,.food-pill:active,.cycle-pill:active,.wedding-pill:active{
     text-decoration:none;border-bottom:0;
   }
-  .weekend-pill .wp-ico,.food-pill .wp-ico,.cycle-pill .wp-ico{font-size:11.5px;line-height:1}
-  .weekend-pill:active,.food-pill:active,.cycle-pill:active{transform:scale(.96)}
+  .weekend-pill .wp-ico,.food-pill .wp-ico,.cycle-pill .wp-ico,.wedding-pill .wp-ico{font-size:11.5px;line-height:1}
+  .weekend-pill:active,.food-pill:active,.cycle-pill:active,.wedding-pill:active{transform:scale(.96)}
+  /* 결혼만 은은한 로즈 — 크기·간격·모서리·폰트는 위 공통 규칙 그대로 */
+  .wedding-pill{
+    background:linear-gradient(135deg,#FCE9EF 0%,#FFF6F9 100%);
+    box-shadow:0 2px 8px rgba(198,74,110,.06),inset 0 0 0 1px rgba(214,90,125,.20);
+    color:#C04A6E;
+  }
   .sync-chip{
     display:inline-flex;align-items:center;gap:5px;
     background:var(--surface);border-radius:999px;
@@ -457,8 +463,8 @@
     .date-pill{padding:7px 11px;font-size:11.4px}
     .syncrow{gap:6px}
     .pillrow{gap:5px}
-    .weekend-pill,.food-pill,.cycle-pill{padding:5px 9px 5px 8px;font-size:10.4px}
-    .weekend-pill .wp-ico,.food-pill .wp-ico,.cycle-pill .wp-ico{font-size:10.5px}
+    .weekend-pill,.food-pill,.cycle-pill,.wedding-pill{padding:5px 9px 5px 8px;font-size:10.4px}
+    .weekend-pill .wp-ico,.food-pill .wp-ico,.cycle-pill .wp-ico,.wedding-pill .wp-ico{font-size:10.5px}
     .sync-chip{padding:4px 8px 4px 7px;font-size:10px}
     .tab{padding:9px 6px;font-size:11.2px}
     .item-title{font-size:14.2px}
@@ -487,6 +493,7 @@
       <a class="weekend-pill" href="./weekend/" aria-label="주말 — 지역별 여행지와 데이트 코스 보기"><span class="wp-ico" aria-hidden="true">🗺️</span>주말</a>
       <a class="food-pill" href="./food/" aria-label="맛집 — 노션 맛집·카페를 지역과 종류로 보기"><span class="wp-ico" aria-hidden="true">🍽️</span>맛집</a>
       <a class="cycle-pill" href="./cycle/" aria-label="여성 — 생리주기 달력으로 예정일·가임기·배란일 보기"><span class="wp-ico" aria-hidden="true">🌸</span>여성</a>
+      <a class="wedding-pill" href="./wedding/" aria-label="결혼 — 2027년 6월 5일 본식까지 준비 현황과 예산 보기"><span class="wp-ico" aria-hidden="true">💍</span>결혼</a>
     </div>
     <button class="sync-chip" id="syncChip" type="button">
       <span class="sc-dot" aria-hidden="true"></span><span class="sc-tx">시트 확인 중…</span>
