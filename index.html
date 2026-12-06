@@ -2411,19 +2411,27 @@
     ITEMS.unshift(it);
     saveItemsCache(ITEMS);
     refreshAll();
-    var sec = sectionEl(it.cat);
-    if (sec) {
-      foldState[it.cat] = true;
-      saveFold(it.cat, true);
+    focusItem(it);
+  }
+
+  /* 섹션이 접혀 있으면 펴고, 그 항목 카드로 스크롤해 펼쳐 둔다.
+     같은 항목이 '기한 지난'에도 있으면 화면 위쪽 복사본을 연다. */
+  function focusItem(item) {
+    var sec = sectionEl(item.cat);
+    if (sec && sec.classList.contains("closed")) {
+      foldState[item.cat] = true;
+      foldTouched[item.cat] = 1;
+      saveFold(item.cat, true);
       setSectionOpen(sec, true);
       foldAllLabel();
     }
-    var el = document.getElementById(it.id);
-    if (el) {
-      var top = el.getBoundingClientRect().top + window.scrollY - 96;
-      try { window.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } catch (e) {}
-      toggle(it.id, true);
-    }
+    var el = Array.prototype.filter.call(document.querySelectorAll(".item"), function (x) {
+      return x.getAttribute("data-item-id") === item.id;
+    })[0];
+    if (!el) return;
+    var top = el.getBoundingClientRect().top + window.scrollY - 96;
+    try { window.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } catch (e) {}
+    toggle(el.id, true);
   }
 
   function saveNewItem(it) {
@@ -2675,13 +2683,8 @@
 
     refreshAll();
 
-    // 날짜에 따라 묶음이 바뀌었을 수 있으니 그 항목으로 따라가 펼쳐 둔다
-    var el = document.getElementById(item.id);
-    if (el) {
-      var top = el.getBoundingClientRect().top + window.scrollY - 96;
-      try { window.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } catch (e) {}
-      toggle(item.id, true);
-    }
+    // 섹션·날짜가 바뀌었을 수 있으니 그 항목으로 따라가 펼쳐 둔다
+    focusItem(item);
 
     showToast(ymd ? "날짜를 " + ymdShort(ymd) + "로 바꿨어요" : "날짜를 비웠어요 · 상시");
     pushItemDate();
