@@ -776,11 +776,9 @@
   sync.token = readToken();
   if (sync.token) {
     connect(true);
-  } else if (storedToken()) {
-    /* 비서실·가계부에서 한 번 연결해 둔 기록이 있으면 조용히 토큰을 갱신해 온다.
-       연결한 적이 없으면 팝업을 띄우지 않고 기본값으로 두고, 탭했을 때만 연결한다. */
-    setTimeout(function () { connect(true); }, 400);
   } else {
+    /* 유효한 토큰이 없으면 팝업을 띄우지 않는다. 비서실·가계부에서 연결한 기록이 있으면
+       칩을 눌러 바로 연결되고, 그 전까지는 시트에서 확인한 기본값으로 보여 준다. */
     cloudLabel("기본값 표시", false);
   }
 })();
