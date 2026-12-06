@@ -127,38 +127,18 @@
   .sync-chip.busy .sc-dot{background:#0EA5E9;animation:scPulse 1s ease-in-out infinite}
   @keyframes scPulse{0%,100%{opacity:1}50%{opacity:.32}}
 
-  /* ---------- tabs & search ---------- */
-  .tabs-wrap{
-    position:sticky;top:0;z-index:20;
-    padding:2px 0 8px;
-    margin-top:0;
-    background:var(--bg);
+  /* ---------- 전체 펴기/접기 · 검색 ---------- */
+  .foldbar{display:flex;justify-content:flex-end;margin:0 2px 2px}
+  .fold-all{
+    display:inline-flex;align-items:center;
+    background:var(--surface);border-radius:999px;
+    padding:7px 12px;
+    font-size:10.8px;font-weight:800;color:#6B8398;letter-spacing:-.02em;
+    box-shadow:0 2px 8px rgba(13,58,88,.05);
+    transition:background .15s ease,color .15s ease,transform .12s ease;
   }
-  .tabs{
-    display:flex;align-items:center;gap:2px;
-    background:var(--surface);
-    border-radius:999px;
-    padding:4px;
-    box-shadow:var(--shadow);
-    overflow-x:auto;
-    scrollbar-width:none;
-  }
-  .tabs::-webkit-scrollbar{display:none}
-  .tab{
-    flex:1 0 auto;
-    display:inline-flex;align-items:center;justify-content:center;gap:5px;
-    white-space:nowrap;
-    padding:9px 8px;
-    border-radius:999px;
-    font-size:11.9px;font-weight:700;color:#7A8C9A;letter-spacing:-.02em;
-    transition:background .18s ease,color .18s ease,box-shadow .18s ease;
-  }
-  .tab .cnt{font-size:10.4px;font-weight:800;color:#A2B2BF}
-  .tab[aria-selected="true"]{
-    background:#0F2A41;color:#fff;
-    box-shadow:0 5px 14px rgba(12,42,65,.22);
-  }
-  .tab[aria-selected="true"] .cnt{color:#7DD3FC}
+  .fold-all:hover{background:#F2FAFF;color:var(--sky-deep)}
+  .fold-all:active{transform:scale(.96)}
 
   .search{
     display:flex;align-items:center;gap:9px;
@@ -189,20 +169,40 @@
   .search-note.on{display:block}
 
   /* ---------- sections ---------- */
-  .sections{margin-top:14px}
-  .group{margin-bottom:20px}
+  .sections{margin-top:10px}
+  .group{margin-bottom:12px}
   .group[hidden]{display:none}
-  .group-head{display:flex;align-items:center;gap:7px;margin:0 4px 7px}
-  .group-emoji{font-size:15px;line-height:1}
-  .group-name{font-size:16px;font-weight:800;letter-spacing:-.03em}
+  /* 섹션 제목 줄이 곧 접기·펴기 버튼이다 */
+  .group-head{
+    display:flex;align-items:center;gap:8px;
+    width:100%;text-align:left;
+    padding:12px 12px 12px 13px;
+    background:var(--surface);border-radius:16px;
+    box-shadow:var(--shadow);
+    transition:background .15s ease;
+  }
+  .group-head:hover{background:#FBFDFF}
+  .group-head:active{background:#F2FAFF}
+  .group-emoji{flex:0 0 auto;font-size:15px;line-height:1}
+  .group-name{font-size:15px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
   .group-count{
     margin-left:auto;flex:0 0 auto;
-    background:#fff;border-radius:999px;
-    padding:5px 11px;
-    font-size:10.5px;font-weight:700;color:#8497A6;
-    box-shadow:0 2px 7px rgba(13,58,88,.05);
+    background:#F4F8FC;border-radius:999px;
+    padding:4px 9px;
+    font-size:10.4px;font-weight:800;color:#7E93A4;
     white-space:nowrap;
   }
+  .group[data-section="overdue"] .group-count{background:#FFF3D6;color:#8A6000}
+  .fold-chev{
+    flex:0 0 auto;display:grid;place-items:center;
+    width:18px;height:18px;
+    color:#B4C4D1;font-size:12.5px;line-height:1;
+    transform:rotate(-90deg);
+    transition:transform .22s ease,color .22s ease;
+  }
+  .group:not(.closed) .fold-chev{transform:rotate(0);color:#0284C7}
+  .group-list{margin-top:7px}
+  .group.closed .group-list{display:none}
 
   .list{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
   .item + .item{border-top:1px solid #F1F6FB}
@@ -269,6 +269,14 @@
   .s-check{background:#FFF3D6;color:#8A6000}
   .s-done{background:#F1F4F9;color:#5B6E7A}
   .s-link{background:#E0F2FE;color:#0284C7}
+  /* 기한 지난 카드에만 붙는 경과 일수 */
+  .od-tag{
+    flex:0 0 auto;
+    font-size:10.2px;font-weight:800;letter-spacing:-.01em;
+    padding:2px 6px;border-radius:6px;
+    background:#FFF3D6;color:#8A6000;
+    white-space:nowrap;
+  }
 
   .tick{
     flex:0 0 auto;
@@ -466,7 +474,8 @@
     .weekend-pill,.food-pill,.cycle-pill,.wedding-pill{padding:5px 9px 5px 8px;font-size:10.4px}
     .weekend-pill .wp-ico,.food-pill .wp-ico,.cycle-pill .wp-ico,.wedding-pill .wp-ico{font-size:10.5px}
     .sync-chip{padding:4px 8px 4px 7px;font-size:10px}
-    .tab{padding:9px 6px;font-size:11.2px}
+    .group-name{font-size:14.4px}
+    .group-head{padding:11px 10px 11px 11px}
     .item-title{font-size:14.2px}
     .item-head{padding-left:12px;padding-right:6px}
     .tick{width:34px;height:34px}
@@ -485,7 +494,7 @@
       <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 64 64" role="presentation" focusable="false"><defs><linearGradient id="pitjaBody" x1="0.35" y1="0" x2="0.62" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset=".52" stop-color="#38BDF8"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs><path fill="url(#pitjaBody)" d="M51.42 32C51.42 33.32 53.44 34.41 54.46 35.96C55.48 37.51 56.91 39.43 57.55 41.3C58.2 43.17 58.52 45.33 58.33 47.2C58.15 49.07 57.47 51.03 56.45 52.52C55.43 54 53.87 55.3 52.23 56.11C50.59 56.92 48.51 57.25 46.64 57.35C44.76 57.45 42.76 57.13 40.99 56.7C39.22 56.28 37.52 55.53 36.02 54.8C34.52 54.06 33.34 52.29 32 52.29C30.66 52.29 29.48 54.06 27.98 54.8C26.48 55.53 24.78 56.28 23.01 56.7C21.24 57.13 19.24 57.45 17.36 57.35C15.49 57.25 13.41 56.92 11.77 56.11C10.13 55.3 8.57 54 7.55 52.52C6.53 51.03 5.85 49.07 5.67 47.2C5.48 45.33 5.8 43.17 6.45 41.3C7.09 39.43 8.52 37.51 9.54 35.96C10.56 34.41 12.58 33.32 12.58 32C12.58 30.68 10.56 29.59 9.54 28.04C8.52 26.49 7.09 24.57 6.45 22.7C5.8 20.83 5.48 18.67 5.67 16.8C5.85 14.93 6.53 12.97 7.55 11.48C8.57 10 10.13 8.7 11.77 7.89C13.41 7.08 15.49 6.75 17.36 6.65C19.24 6.55 21.24 6.87 23.01 7.3C24.78 7.72 26.48 8.47 27.98 9.2C29.48 9.94 30.66 11.71 32 11.71C33.34 11.71 34.52 9.94 36.02 9.2C37.52 8.47 39.22 7.72 40.99 7.3C42.76 6.87 44.76 6.55 46.64 6.65C48.51 6.75 50.59 7.08 52.23 7.89C53.87 8.7 55.43 10 56.45 11.48C57.47 12.97 58.15 14.93 58.33 16.8C58.52 18.67 58.2 20.83 57.55 22.7C56.91 24.57 55.48 26.49 54.46 28.04C53.44 29.59 51.42 30.68 51.42 32Z"/><g fill="#101317"><ellipse cx="23.59" cy="31.23" rx="4.33" ry="8.08" transform="rotate(-2 23.59 31.23)"/><ellipse cx="40.16" cy="31.23" rx="4.33" ry="8.08" transform="rotate(2 40.16 31.23)"/></g><g fill="#fff"><circle cx="25.12" cy="25.11" r="1.19"/><circle cx="41.69" cy="25.11" r="1.19"/></g><path d="M28.7 41.5Q32 44.6 35.3 41.5" fill="none" stroke="#101317" stroke-width="1.8" stroke-linecap="round"/></svg></span>
       <h1 class="brand-name">핏자 비서실</h1>
     </div>
-    <span class="date-pill">12월 6일 일요일</span>
+    <span class="date-pill">12월 7일 월요일</span>
   </header>
 
   <div class="syncrow">
@@ -500,10 +509,6 @@
     </button>
   </div>
 
-  <div class="tabs-wrap">
-    <nav class="tabs" id="tabs" role="tablist" aria-label="카테고리 필터"></nav>
-  </div>
-
   <div class="searchrow">
     <div class="search" id="searchBox">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
@@ -515,6 +520,10 @@
     </button>
   </div>
   <div class="search-note" id="searchNote"></div>
+
+  <div class="foldbar">
+    <button class="fold-all" id="foldAll" type="button">전체 접기</button>
+  </div>
 
   <div class="sections" id="sections"></div>
 
@@ -528,7 +537,7 @@
       <a href="https://eblovekk-blip.github.io/bina/" target="_blank" rel="noopener">🧾 가계부 bina</a>
       <a href="https://apply.gh.or.kr/sb/sr/sr7155/selectPbancDetailView.do?pbancNo=855" target="_blank" rel="noopener">🏠 GH 매입임대 공고</a>
     </div>
-    <p class="foot-note">핏자 비서실 · 2026년 12월 6일 기준<br>일정 배지의 날짜는 열어 본 날 기준으로 자동 계산돼요.<br>계좌·연락처 같은 민감한 정보는 담지 않았어요.</p>
+    <p class="foot-note">핏자 비서실 · 2026년 12월 7일 기준<br>일정 배지의 날짜는 열어 본 날 기준으로 자동 계산돼요.<br>계좌·연락처 같은 민감한 정보는 담지 않았어요.</p>
     <div class="restore" id="restore"></div>
   </footer>
 
@@ -586,13 +595,14 @@
 (function () {
   "use strict";
 
-  /* 날짜·시급도 순으로 묶는다: 오늘 → 내일·이번 주 → 다가오는 일정 → 대기 → 매일·바로가기 */
-  var GROUPS = [
-    { key: "today", emoji: "🔥", name: "오늘", badge: "" },
-    { key: "week",  emoji: "📌", name: "내일 · 이번 주", badge: "" },
-    { key: "later", emoji: "🗓", name: "다가오는 일정", badge: "" },
-    { key: "wait",  emoji: "⏳", name: "답변·확인 대기", badge: "" },
-    { key: "daily", emoji: "🔁", name: "매일 루틴 · 바로가기", badge: "" }
+  /* 위에서부터 차례로 쌓이는 접이식 섹션. 제목 줄을 누른 섹션만 접히고,
+     여러 섹션을 함께 펴 둘 수 있다. '기한 지난'은 원래 분류 섹션과 별개로
+     같은 항목을 한 번 더 모아 보여 주는 자리다(원래 분류에 섞인 항목은 그대로 둔다). */
+  var SECTIONS = [
+    { key: "overdue",  emoji: "⏰", name: "기한 지난" },
+    { key: "schedule", emoji: "📅", name: "일정·알림" },
+    { key: "todo",     emoji: "✅", name: "확인·대기" },
+    { key: "record",   emoji: "📈", name: "경제·기록" }
   ];
 
   var CAT_LABEL = { schedule: "일정", todo: "확인", record: "기록" };
@@ -1032,14 +1042,7 @@
 
   var ITEMS = loadItemsCache() || DEFAULT_ITEMS;
 
-  var FILTERS = [
-    { key: "all", label: "전체" },
-    { key: "schedule", label: "일정·알림" },
-    { key: "todo", label: "확인·대기" },
-    { key: "record", label: "경제·기록" }
-  ];
-
-  var state = { filter: "all", query: "" };
+  var state = { query: "" };
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
 
@@ -1233,54 +1236,154 @@
     return visibleItems(cat).length;
   }
 
-  /* ---------- tabs ---------- */
-  function renderTabs() {
-    var host = $("#tabs");
-    host.innerHTML = "";
-    FILTERS.forEach(function (f) {
-      var n = f.key === "all" ? visibleItems().length : countOf(f.key);
-      var b = document.createElement("button");
-      b.className = "tab";
-      b.type = "button";
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", String(state.filter === f.key));
-      b.setAttribute("data-key", f.key);
-      b.innerHTML = f.label + '<span class="cnt">' + n + "</span>";
-      b.addEventListener("click", function () { setFilter(f.key); });
-      host.appendChild(b);
+  /* ---------- 기한 지난 ----------
+     target_date가 오늘보다 앞선 항목. 날짜만 있어서 그날 23:59까지로 보고,
+     오늘 날짜 항목은 넣지 않는다.
+     지운 항목·완료 표시 항목은 원래부터 빠진다(viewItems). */
+  function overdueDaysOf(item) {
+    if (toneOf(item) === "done" || /완료/.test(String(item.status || ""))) return 0;
+    var t = parseYmd(item.targetDate);
+    // target_date가 비어 있는 일정은 날짜 글자(12/5 …)로 보충한다. 매일·바로가기는 제외
+    if (!t && item.cat === "schedule" && !/매일|바로가기/.test(String(item.status || ""))) {
+      var m = /(\d{1,2})\/(\d{1,2})/.exec(String(item.date || ""));
+      if (m) {
+        var now = ymdOf(new Date());
+        t = new Date(now.getFullYear(), Number(m[1]) - 1, Number(m[2]));
+      }
+    }
+    if (!t) return 0;
+    var diff = Math.round((ymdOf(new Date()).getTime() - t.getTime()) / DAY_MS);
+    return diff > 0 ? diff : 0;
+  }
+
+  function overdueItems() {
+    return viewItems()
+      .filter(function (i) { return overdueDaysOf(i) > 0; })
+      .sort(function (a, b) { return overdueDaysOf(b) - overdueDaysOf(a); });   // 오래 지난 것부터
+  }
+
+  function itemsOfSection(key) {
+    if (key === "overdue") return overdueItems();
+    return viewItems().filter(function (i) { return i.cat === key; });
+  }
+
+  /* ---------- 접기·펴기 ----------
+     섹션마다 localStorage 키를 하나씩 둔다: pitja.office.fold.<섹션>.v1 ("1" 펼침 · "0" 접힘) */
+  var FOLD_KEY = "pitja.office.fold.";
+  var foldState = {};
+  var foldTouched = {};   // 이번 화면에서 직접 열고 닫은 섹션은 기본값으로 되돌리지 않는다
+
+  function foldKeyOf(key) { return FOLD_KEY + key + ".v1"; }
+
+  function loadFold(key) {
+    try {
+      var v = localStorage.getItem(foldKeyOf(key));
+      return v === null ? null : v === "1";
+    } catch (e) { return null; }
+  }
+
+  function saveFold(key, open) {
+    try { localStorage.setItem(foldKeyOf(key), open ? "1" : "0"); } catch (e) {}
+  }
+
+  /* 이 기기에서 처음 열 때만 기본값을 정한다:
+     기한 지난 항목이 있으면 그것만, 없으면 일정·알림만 펴 두고 나머지는 접는다. */
+  function initFold(hasOverdue) {
+    SECTIONS.forEach(function (s) {
+      var saved = loadFold(s.key);
+      if (saved !== null) { foldState[s.key] = saved; foldTouched[s.key] = 1; return; }
+      if (foldTouched[s.key]) return;   // 이번에 직접 열고 닫았으면 그대로 둔다
+      foldState[s.key] = (s.key === "overdue") ? hasOverdue : (s.key === "schedule" && !hasOverdue);
     });
   }
 
+  function sectionEl(key) {
+    return document.querySelector('.group[data-section="' + key + '"]');
+  }
+
+  function setSectionOpen(el, open) {
+    if (!el) return;
+    el.classList.toggle("closed", !open);
+    var head = $(".group-head", el);
+    if (head) head.setAttribute("aria-expanded", String(open));
+  }
+
+  function foldAllLabel() {
+    var btn = $("#foldAll");
+    if (!btn) return;
+    var groups = Array.prototype.filter.call(document.querySelectorAll(".group"), function (g) { return !g.hidden; });
+    var anyClosed = groups.some(function (g) { return g.classList.contains("closed"); });
+    btn.textContent = anyClosed ? "전체 펴기" : "전체 접기";
+  }
+
+  function toggleSection(key) {
+    var el = sectionEl(key);
+    if (!el) return;
+    var open = el.classList.contains("closed");   // 접혀 있었으면 펼친다
+    foldState[key] = open;
+    foldTouched[key] = 1;
+    saveFold(key, open);
+    setSectionOpen(el, open);
+    foldAllLabel();
+  }
+
+  /* 전체 펴기/접기: 하나라도 접혀 있으면 모두 펼친다 */
+  function foldEverySection() {
+    var groups = Array.prototype.filter.call(document.querySelectorAll(".group"), function (g) { return !g.hidden; });
+    if (!groups.length) return;
+    var open = groups.some(function (g) { return g.classList.contains("closed"); });
+    groups.forEach(function (g) {
+      var key = g.getAttribute("data-section");
+      foldState[key] = open;
+      foldTouched[key] = 1;
+      saveFold(key, open);
+      setSectionOpen(g, open);
+    });
+    foldAllLabel();
+  }
+
   /* ---------- sections ---------- */
+  var ITEM_AT = {};   // 화면요소 id → 항목. 기한 지난 사본은 id 뒤에 __od 를 붙인다
+
   function renderSections() {
     var host = $("#sections");
     host.innerHTML = "";
+    ITEM_AT = {};
 
-    GROUPS.forEach(function (g) {
-      var list = viewItems().filter(function (i) { return bucketOf(i) === g.key; });
+    SECTIONS.forEach(function (s) {
+      var list = itemsOfSection(s.key);
       var group = document.createElement("section");
-      group.className = "group";
-      group.setAttribute("data-group", g.key);
-      group.setAttribute("data-badge", g.badge);
+      group.className = "group" + (foldState[s.key] === false ? " closed" : "");
+      group.setAttribute("data-section", s.key);
 
-      var head = document.createElement("div");
+      var head = document.createElement("button");
       head.className = "group-head";
+      head.type = "button";
+      head.setAttribute("aria-expanded", String(foldState[s.key] !== false));
+      head.setAttribute("aria-controls", "sec-" + s.key);
       head.innerHTML =
-        '<span class="group-emoji" aria-hidden="true">' + g.emoji + "</span>" +
-        '<span class="group-name">' + g.name + "</span>" +
-        '<span class="group-count">' + g.badge + " " + list.length + "건</span>";
+        '<span class="group-emoji" aria-hidden="true">' + s.emoji + "</span>" +
+        '<span class="group-name">' + s.name + "</span>" +
+        '<span class="group-count">' + list.length + "건</span>" +
+        '<span class="fold-chev" aria-hidden="true">⌄</span>';
+      head.addEventListener("click", function () { toggleSection(s.key); });
       group.appendChild(head);
 
       var listEl = document.createElement("div");
-      listEl.className = "list";
+      listEl.className = "list group-list";
+      listEl.id = "sec-" + s.key;
 
       list.forEach(function (item) {
-        listEl.appendChild(renderItem(item));
+        listEl.appendChild(s.key === "overdue"
+          ? renderItem(item, { key: item.id + "__od", overdue: overdueDaysOf(item) })
+          : renderItem(item));
       });
 
       group.appendChild(listEl);
       host.appendChild(group);
     });
+
+    foldAllLabel();
   }
 
   /* 날짜 글자 + 작은 달력 아이콘. 문을 누르면 날짜 피커가 열린다.
@@ -1298,10 +1401,14 @@
       "</button>";
   }
 
-  function renderItem(item) {
+  function renderItem(item, opts) {
+    opts = opts || {};
+    var domId = opts.key || item.id;   // 기한 지난 사본은 __od 를 붙여 화면 id가 겹치지 않게 한다
+    ITEM_AT[domId] = item;
+
     var wrap = document.createElement("article");
     wrap.className = "item";
-    wrap.id = item.id;
+    wrap.id = domId;
     wrap.setAttribute("data-item-id", item.id);
     wrap.setAttribute("data-cat", item.cat);
 
@@ -1310,7 +1417,7 @@
     head.setAttribute("role", "button");
     head.setAttribute("tabindex", "0");
     head.setAttribute("aria-expanded", "false");
-    head.setAttribute("aria-controls", item.id + "-detail");
+    head.setAttribute("aria-controls", domId + "-detail");
 
     head.innerHTML =
       '<div class="item-main">' +
@@ -1321,6 +1428,7 @@
         '<div class="item-meta">' +
           '<span class="status-pill s-' + toneOf(item) + '">' + esc(statusOf(item)) + "</span>" +
           dateEditHtml(item) +
+          (opts.overdue ? '<span class="od-tag">D+' + opts.overdue + " 지남</span>" : "") +
         "</div>" +
       "</div>" +
       '<span class="chev" aria-hidden="true">⌄</span>' +
@@ -1330,7 +1438,7 @@
 
     var detail = document.createElement("div");
     detail.className = "item-detail";
-    detail.id = item.id + "-detail";
+    detail.id = domId + "-detail";
     detail.setAttribute("aria-hidden", "true");
 
     var inner = '<div class="detail-inner">';
@@ -1347,13 +1455,13 @@
 
     head.addEventListener("click", function (e) {
       if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit")) return; // 링크·체크·날짜 버튼은 그대로
-      toggle(item.id);
+      toggle(domId);
     });
     head.addEventListener("keydown", function (e) {
       if (e.target.closest(".tick") || e.target.closest(".date-edit")) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        toggle(item.id);
+        toggle(domId);
       }
     });
 
@@ -1409,70 +1517,40 @@
     }
   }
 
-  /* ---------- filter / search ---------- */
-  function setFilter(key) {
-    state.filter = key;
-    renderTabs();
-    applyView();
-    scrollTabIntoView(key);
-    var tabsTop = $(".tabs-wrap").getBoundingClientRect().top + window.scrollY - 8;
-    if (window.scrollY > tabsTop) window.scrollTo({ top: tabsTop, behavior: "smooth" });
-  }
-
-  // 활성 탭이 탭바 가운데로 오게 가로 스크롤
-  function scrollTabIntoView(key) {
-    var tabs = $("#tabs");
-    if (!tabs) return;
-    var act = $('.tab[data-key="' + key + '"]', tabs);
-    if (!act) return;
-    var tr = tabs.getBoundingClientRect();
-    var ar = act.getBoundingClientRect();
-    var delta = (ar.left - tr.left) - (tr.width - ar.width) / 2;
-    var left = Math.max(0, Math.min(tabs.scrollLeft + delta, tabs.scrollWidth - tabs.clientWidth));
-    try {
-      tabs.scrollTo({ left: left, behavior: "smooth" });
-    } catch (e) {
-      tabs.scrollLeft = left;
-    }
-  }
-
-  // 탭 순서대로 한 칸 이동(스와이프) — 경계에서는 그대로 둔다
-  function stepFilter(dir) {
-    var keys = FILTERS.map(function (f) { return f.key; });
-    var i = keys.indexOf(state.filter);
-    if (i === -1) i = 0;
-    var next = i + dir;
-    if (next < 0 || next >= keys.length) return;
-    if (keys[next] === state.filter) return;
-    setFilter(keys[next]);
-  }
-
+  /* ---------- search ---------- */
   function applyView() {
     var q = state.query.trim().toLowerCase();
 
     document.querySelectorAll(".group").forEach(function (groupEl) {
-      var cat = groupEl.getAttribute("data-group");
       var visible = 0;
-      var list = viewItems().filter(function (i) { return bucketOf(i) === cat; });
 
-      list.forEach(function (item) {
-        var el = document.getElementById(item.id);
-        if (!el) return;
-        var inFilter = state.filter === "all" || state.filter === item.cat;
+      Array.prototype.forEach.call(groupEl.querySelectorAll(".item"), function (el) {
+        var item = ITEM_AT[el.id];
+        if (!item) return;
         var hay = (item.title + " " + item.date + " " + statusOf(item) + " " + CAT_LABEL[item.cat] + " " +
           item.detail.join(" ")).toLowerCase();
-        var inQuery = !q || hay.indexOf(q) !== -1;
-        var show = inFilter && inQuery;
+        var show = !q || hay.indexOf(q) !== -1;
         el.hidden = !show;
         if (show) visible++;
       });
 
       groupEl.hidden = visible === 0;
       var counter = $(".group-count", groupEl);
-      if (counter) counter.textContent = (groupEl.getAttribute("data-badge") || "") + " " + visible + "건";
+      if (counter) counter.textContent = visible + "건";
+
+      // 검색 중에는 결과가 있는 섹션을 저절로 펼쳐 보여 준다(저장된 접힘 상태는 그대로 둔다)
+      if (q) setSectionOpen(groupEl, visible > 0);
+      else setSectionOpen(groupEl, foldState[groupEl.getAttribute("data-section")] !== false);
     });
 
-    var any = Array.prototype.some.call(document.querySelectorAll(".item"), function (el) { return !el.hidden; });
+    var seen = {};
+    var any = false;
+    Array.prototype.forEach.call(document.querySelectorAll(".item"), function (el) {
+      if (el.hidden) return;
+      any = true;
+      seen[el.getAttribute("data-item-id")] = 1;   // 기한 지난·원래 분류의 같은 항목은 한 건으로 센다
+    });
+
     var emptyEl = $("#empty");
     emptyEl.classList.toggle("on", !any);
     if (!any) {
@@ -1483,12 +1561,13 @@
 
     var note = $("#searchNote");
     if (q) {
-      var n = Array.prototype.filter.call(document.querySelectorAll(".item"), function (el) { return !el.hidden; }).length;
-      note.textContent = "‘" + state.query.trim() + "’ 검색 결과 " + n + "건";
+      note.textContent = "‘" + state.query.trim() + "’ 검색 결과 " + Object.keys(seen).length + "건";
       note.classList.add("on");
     } else {
       note.classList.remove("on");
     }
+
+    foldAllLabel();
   }
 
   /* ---------- 지우기 · 되돌리기 ---------- */
@@ -1522,7 +1601,6 @@
   }
 
   function refreshAll() {
-    renderTabs();
     renderSections();
     applyView();
     renderRestore();
@@ -1993,6 +2071,7 @@
     if (JSON.stringify(parsed) === JSON.stringify(ITEMS)) return false;
     ITEMS = parsed;
     saveItemsCache(ITEMS);
+    initFold(overdueItems().length > 0);   // 처음 받은 목록에 기한 지난 항목이 있으면 그 섹션을 펴 둔다
     refreshAll();
     return true;
   }
@@ -2331,8 +2410,14 @@
     savePending();
     ITEMS.unshift(it);
     saveItemsCache(ITEMS);
-    if (state.filter !== "all" && state.filter !== it.cat) state.filter = it.cat;
     refreshAll();
+    var sec = sectionEl(it.cat);
+    if (sec) {
+      foldState[it.cat] = true;
+      saveFold(it.cat, true);
+      setSectionOpen(sec, true);
+      foldAllLabel();
+    }
     var el = document.getElementById(it.id);
     if (el) {
       var top = el.getBoundingClientRect().top + window.scrollY - 96;
@@ -2685,7 +2770,7 @@
   })();
 
   /* ---------- init ---------- */
-  renderTabs();
+  initFold(overdueItems().length > 0);
   renderSections();
   renderRestore();
   var input = $("#q");
@@ -2705,40 +2790,7 @@
 
   applyView();
 
-  /* ---------- 좌우 스와이프로 탭 전환 ----------
-     세로 스크롤과 겹치지 않게 가로 이동 55px 이상 + |dx| > |dy| × 1.4 일 때만 동작한다.
-     왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭. */
-  (function () {
-    var host = $("#sections");
-    if (!host) return;
-    var SWIPE_MIN = 55, SWIPE_RATIO = 1.4, SWIPE_MS = 1000;
-    var sx = 0, sy = 0, st = 0, tracking = false;
-
-    host.addEventListener("touchstart", function (e) {
-      tracking = false;
-      if (e.touches.length !== 1) return;
-      var t = e.touches[0];
-      sx = t.clientX;
-      sy = t.clientY;
-      st = Date.now();
-      tracking = true;
-    }, { passive: true });
-
-    host.addEventListener("touchend", function (e) {
-      if (!tracking) return;
-      tracking = false;
-      var t = e.changedTouches && e.changedTouches[0];
-      if (!t) return;
-      if (Date.now() - st > SWIPE_MS) return;
-      var dx = t.clientX - sx;
-      var dy = t.clientY - sy;
-      if (Math.abs(dx) < SWIPE_MIN) return;
-      if (Math.abs(dx) <= Math.abs(dy) * SWIPE_RATIO) return;
-      stepFilter(dx < 0 ? 1 : -1);
-    }, { passive: true });
-
-    host.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
-  })();
+  $("#foldAll").addEventListener("click", foldEverySection);
 
   /* ---------- 시트 동기화 시작 ---------- */
   var chip = $("#syncChip");
