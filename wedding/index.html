@@ -256,7 +256,7 @@
   <section class="sum">
     <span class="sum-lab">본식까지</span>
     <div class="sum-main">
-      <div class="sum-date">2027년 6월 5일 (토)<span id="whenTx">오후 2시 · D-180</span></div>
+      <div class="sum-date">2027년 6월 5일 (토)<span id="whenTx">오후 2시</span></div>
       <div class="sum-dday" id="dday">D-180</div>
     </div>
     <div class="sum-grid">
@@ -464,7 +464,7 @@
     var d = new Date(WED); d.setHours(0, 0, 0, 0);
     var diff = Math.round((d - t) / DAY_MS);
     $("dday").textContent = ddayLabel(diff);
-    $("whenTx").textContent = "오후 2시 · " + ddayLabel(diff);
+    $("whenTx").textContent = "오후 2시";
 
     var up = EVENTS.map(function (e) { return { e: e, diff: daysUntil(e.d) }; })
       .filter(function (x) { return x.diff !== null && x.diff >= 0; })
@@ -626,7 +626,7 @@
         var box = document.createElement("span");
         box.className = "box";
         box.setAttribute("aria-hidden", "true");
-        box.textContent = "✓";
+        box.textContent = t.done ? "✓" : "";
         var tx = document.createElement("div");
         tx.className = "task-tx";
         var b = document.createElement("b");
@@ -655,13 +655,18 @@
     try { return localStorage.getItem(SHEET_ID_KEY) || SHEET_ID_DEFAULT; } catch (e) { return SHEET_ID_DEFAULT; }
   }
 
-  function readToken() {
+  function storedToken() {
     try {
       var raw = localStorage.getItem(TOKEN_KEY);
-      if (!raw) return "";
+      if (!raw) return null;
       var t = JSON.parse(raw);
-      if (t && t.access_token && Number(t.expiresAt) > Date.now() + 30000) return String(t.access_token);
-    } catch (e) {}
+      return t && t.access_token ? t : null;
+    } catch (e) { return null; }
+  }
+
+  function readToken() {
+    var t = storedToken();
+    if (t && Number(t.expiresAt) > Date.now() + 30000) return String(t.access_token);
     return "";
   }
 
@@ -771,9 +776,12 @@
   sync.token = readToken();
   if (sync.token) {
     connect(true);
-  } else {
-    /* 비서실에서 한 번 연결해 둔 적이 있으면 조용히 토큰을 받아 온다 */
+  } else if (storedToken()) {
+    /* 비서실·가계부에서 한 번 연결해 둔 기록이 있으면 조용히 토큰을 갱신해 온다.
+       연결한 적이 없으면 팝업을 띄우지 않고 기본값으로 두고, 탭했을 때만 연결한다. */
     setTimeout(function () { connect(true); }, 400);
+  } else {
+    cloudLabel("기본값 표시", false);
   }
 })();
 </script>
