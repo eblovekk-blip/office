@@ -1284,9 +1284,14 @@
       .sort(function (a, b) { return overdueDaysOf(b) - overdueDaysOf(a); });   // 오래 지난 것부터
   }
 
+  /* 한 항목은 한 곳에만 보인다.
+     기한 지난 항목은 '기한 지난'에만 두고, 원래 분류(일정·알림 / 확인·대기 / 경제·기록)에서는 뺀다.
+     매일 루틴은 기한 지난으로 가지 않으므로 원래 분류에 그대로 남는다(2026-12-08 “중복빼”). */
+  function shownInOverdueOnly(item) { return overdueDaysOf(item) > 0; }
+
   function itemsOfSection(key) {
     if (key === "overdue") return overdueItems();
-    return viewItems().filter(function (i) { return i.cat === key; });
+    return viewItems().filter(function (i) { return i.cat === key && !shownInOverdueOnly(i); });
   }
 
   /* ---------- 접기·펴기 ----------
@@ -2437,13 +2442,14 @@
   }
 
   /* 섹션이 접혀 있으면 펴고, 그 항목 카드로 스크롤해 펼쳐 둔다.
-     같은 항목이 '기한 지난'에도 있으면 화면 위쪽 복사본을 연다. */
+     기한 지난 항목은 '기한 지난' 섹션에만 있으므로 그 섹션을 편다. */
   function focusItem(item) {
-    var sec = sectionEl(item.cat);
+    var secKey = shownInOverdueOnly(item) ? "overdue" : item.cat;
+    var sec = sectionEl(secKey);
     if (sec && sec.classList.contains("closed")) {
-      foldState[item.cat] = true;
-      foldTouched[item.cat] = 1;
-      saveFold(item.cat, true);
+      foldState[secKey] = true;
+      foldTouched[secKey] = 1;
+      saveFold(secKey, true);
       setSectionOpen(sec, true);
       foldAllLabel();
     }
