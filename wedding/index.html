@@ -99,10 +99,9 @@
     box-shadow:0 5px 14px rgba(198,74,110,.2);
     font-variant-numeric:tabular-nums;
   }
-  .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-  .sum-cell{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-  .c-lab{display:block;font-size:13px;font-weight:400;color:#86767D;letter-spacing:-.01em}
-  .sum-cell b{display:block;margin-top:3px;font-size:15px;font-weight:500;color:#2A2024;letter-spacing:-.02em}
+  .sum-next{display:flex;align-items:baseline;gap:10px;margin-top:14px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px}
+  .c-lab{display:block;flex:0 0 auto;font-size:13px;font-weight:400;color:#86767D;letter-spacing:-.01em}
+  .sum-next b{margin-left:auto;text-align:right;font-size:15px;font-weight:500;color:#2A2024;letter-spacing:-.02em;line-height:1.45}
 
   /* ---------- 카드 공통 ---------- */
   .card{
@@ -110,10 +109,44 @@
     background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);
     box-shadow:var(--shadow);
   }
-  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:1px 2px 2px}
-  .sec-head h2{margin:0;font-size:17px;font-weight:500;letter-spacing:-.03em}
-  .sec-head .hint{font-size:13px;font-weight:400;color:var(--muted)}
   .sec-note{margin:13px 2px 0;font-size:13px;line-height:1.6;color:var(--muted);font-weight:400}
+
+  /* ---------- 접기 · 펴기 ---------- */
+  .foldbar{display:flex;justify-content:flex-end;margin:14px 2px 0}
+  .fold-all{
+    display:inline-flex;align-items:center;
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:7px 13px;font:inherit;
+    font-size:13px;font-weight:500;color:#7E6C74;letter-spacing:-.02em;
+    transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease;
+  }
+  .fold-all:hover{background:#FFF7FA;color:var(--rose-deep);border-color:var(--rose-line)}
+  .fold-all:active{transform:scale(.96)}
+
+  /* 카드의 제목 줄 전체가 접기·펴기 버튼이다 */
+  .card.sec{padding:0;overflow:hidden}
+  .card.sec .sec-head{
+    display:flex;align-items:center;gap:9px;width:100%;
+    margin:0;padding:15px 14px;
+    background:none;border:0;font:inherit;color:inherit;text-align:left;
+    transition:background .15s ease;
+  }
+  .card.sec .sec-head:hover{background:#FDFBFB}
+  .card.sec .sec-head:active{background:#FFF7FA}
+  .card.sec .sec-title{font-size:17px;font-weight:500;letter-spacing:-.03em;white-space:nowrap}
+  .card.sec .sec-head .hint{
+    margin-left:auto;min-width:0;
+    font-size:13px;font-weight:400;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .fold-chev{
+    flex:0 0 auto;display:grid;place-items:center;width:18px;height:18px;
+    color:#C6B6BD;font-size:13px;line-height:1;
+    transform:rotate(-90deg);transition:transform .22s ease,color .22s ease;
+  }
+  .card.sec:not(.closed) .fold-chev{transform:rotate(0);color:var(--rose-deep)}
+  .sec-body{padding:0 14px 15px}
+  .card.sec.closed .sec-body{display:none}
 
   /* ---------- 예산 ---------- */
   .bstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:11px 1px 0}
@@ -261,47 +294,57 @@
       <div class="sum-date">2027년 6월 5일 (토)<span id="whenTx">오후 2시</span></div>
       <div class="sum-dday" id="dday">D-180</div>
     </div>
-    <div class="sum-grid">
-      <div class="sum-cell"><span class="c-lab">신부</span><b>이은빈</b></div>
-      <div class="sum-cell"><span class="c-lab">신랑</span><b>임성택</b></div>
-      <div class="sum-cell"><span class="c-lab">예식 · 플래너</span><b>제이웨딩 · 강호연</b></div>
-      <div class="sum-cell"><span class="c-lab">다음 일정</span><b id="nextEv">—</b></div>
+    <div class="sum-next">
+      <span class="c-lab">다음 일정</span>
+      <b id="nextEv">—</b>
     </div>
   </section>
 
-  <section class="card" id="budgetCard">
-    <div class="sec-head">
-      <h2>예산 현황</h2>
+  <div class="foldbar">
+    <button class="fold-all" id="foldAll" type="button">전체 접기</button>
+  </div>
+
+  <section class="card sec" data-sec="events">
+    <button class="sec-head" type="button" aria-expanded="true" aria-controls="body-events">
+      <span class="sec-title">📅 다가오는 일정</span>
+      <span class="hint" id="evHint">—</span>
+      <span class="fold-chev" aria-hidden="true">⌄</span>
+    </button>
+    <div class="sec-body" id="body-events">
+      <ul class="evs" id="evs"></ul>
+    </div>
+  </section>
+
+  <section class="card sec" data-sec="budget" id="budgetCard">
+    <button class="sec-head" type="button" aria-expanded="false" aria-controls="body-budget">
+      <span class="sec-title">💰 예산 현황</span>
       <span class="hint" id="budgetHint">가계부 wedding</span>
+      <span class="fold-chev" aria-hidden="true">⌄</span>
+    </button>
+    <div class="sec-body" id="body-budget">
+      <div class="bstats">
+        <div class="bstat"><span>총 예산</span><b id="sumBudget">—</b></div>
+        <div class="bstat paid"><span>납부 완료</span><b id="sumPaid">—</b></div>
+        <div class="bstat left"><span>남은 금액</span><b id="sumLeft">—</b></div>
+      </div>
+      <div class="bbar"><i id="allBar" style="width:0%"></i></div>
+      <div class="bbar-tx"><span id="allPct">납부 0%</span><span id="allLeft">—</span></div>
+
+      <div id="cats"></div>
+
+      <p class="sec-note">가계부 시트 <b>wedding</b> 기준 · 매일 밤 자동 동기화</p>
     </div>
-
-    <div class="bstats">
-      <div class="bstat"><span>총 예산</span><b id="sumBudget">—</b></div>
-      <div class="bstat paid"><span>납부 완료</span><b id="sumPaid">—</b></div>
-      <div class="bstat left"><span>남은 금액</span><b id="sumLeft">—</b></div>
-    </div>
-    <div class="bbar"><i id="allBar" style="width:0%"></i></div>
-    <div class="bbar-tx"><span id="allPct">납부 0%</span><span id="allLeft">—</span></div>
-
-    <div id="cats"></div>
-
-    <p class="sec-note">가계부 시트 <b>wedding</b> 기준 · 매일 밤 자동 동기화</p>
   </section>
 
-  <section class="card">
-    <div class="sec-head">
-      <h2>다가오는 일정</h2>
-      <span class="hint">지난 일정은 자동으로 숨겨요</span>
-    </div>
-    <ul class="evs" id="evs"></ul>
-  </section>
-
-  <section class="card">
-    <div class="sec-head">
-      <h2>준비 체크리스트</h2>
+  <section class="card sec" data-sec="tasks">
+    <button class="sec-head" type="button" aria-expanded="false" aria-controls="body-tasks">
+      <span class="sec-title">✅ 준비 체크리스트</span>
       <span class="hint" id="taskPct">—</span>
+      <span class="fold-chev" aria-hidden="true">⌄</span>
+    </button>
+    <div class="sec-body" id="body-tasks">
+      <div id="stages"></div>
     </div>
-    <div id="stages"></div>
   </section>
 
   <section class="chk-box">
@@ -477,10 +520,10 @@
   function renderEvents() {
     var ul = $("evs");
     ul.innerHTML = "";
-    EVENTS.map(function (e) { return { e: e, diff: daysUntil(e.d) }; })
+    var up = EVENTS.map(function (e) { return { e: e, diff: daysUntil(e.d) }; })
       .filter(function (x) { return x.diff !== null && x.diff >= 0; })
-      .sort(function (a, b) { return a.diff - b.diff; })
-      .forEach(function (x) {
+      .sort(function (a, b) { return a.diff - b.diff; });
+    up.forEach(function (x) {
         var d = ymdToDate(x.e.d);
         var li = document.createElement("li");
         li.className = "ev";
@@ -506,6 +549,7 @@
       li.innerHTML = '<div class="ev-main"><b>남은 일정이 없어요</b><span>모든 일정이 지났어요.</span></div>';
       ul.appendChild(li);
     }
+    $("evHint").textContent = up.length ? (up.length + "개 · " + ddayLabel(up[0].diff)) : "남은 일정 없음";
   }
 
   /* ================= 예산 ================= */
@@ -648,6 +692,74 @@
     $("taskPct").textContent = done + " / " + all + " 완료";
   }
 
+  /* ================= 접기 · 펴기 =================
+     섹션마다 localStorage 키를 하나씩 둔다: pitja.wedding.fold.<섹션>.v1 ("1" 펼침 · "0" 접힘)
+     이 기기에서 처음 열면 다가오는 일정만 펼치고 예산·체크리스트는 접어 둔다. */
+  var FOLD_KEY = "pitja.wedding.fold.";
+  var SEC_KEYS = ["events", "budget", "tasks"];
+  var SEC_DEFAULT = { events: true, budget: false, tasks: false };
+  var foldState = {};
+
+  function loadFold(key) {
+    try {
+      var v = localStorage.getItem(FOLD_KEY + key + ".v1");
+      return v === null ? null : v === "1";
+    } catch (e) { return null; }
+  }
+
+  function saveFold(key, open) {
+    try { localStorage.setItem(FOLD_KEY + key + ".v1", open ? "1" : "0"); } catch (e) {}
+  }
+
+  function initFold() {
+    SEC_KEYS.forEach(function (key) {
+      var saved = loadFold(key);
+      foldState[key] = (saved === null) ? SEC_DEFAULT[key] : saved;
+    });
+  }
+
+  function secEl(key) {
+    return document.querySelector('.card.sec[data-sec="' + key + '"]');
+  }
+
+  function setSecOpen(key, open, persist) {
+    var el = secEl(key);
+    if (!el) return;
+    foldState[key] = open;
+    el.classList.toggle("closed", !open);
+    var head = el.querySelector(".sec-head");
+    if (head) head.setAttribute("aria-expanded", String(open));
+    if (persist) saveFold(key, open);
+    foldAllLabel();
+  }
+
+  function toggleSection(key) {
+    setSecOpen(key, !foldState[key], true);
+  }
+
+  /* 전체 펴기/접기: 하나라도 접혀 있으면 모두 펼친다 */
+  function foldEverySection() {
+    var open = SEC_KEYS.some(function (key) { return !foldState[key]; });
+    SEC_KEYS.forEach(function (key) { setSecOpen(key, open, true); });
+  }
+
+  function foldAllLabel() {
+    var btn = $("foldAll");
+    if (!btn) return;
+    var anyClosed = SEC_KEYS.some(function (key) { return !foldState[key]; });
+    btn.textContent = anyClosed ? "전체 펴기" : "전체 접기";
+  }
+
+  function bindFold() {
+    SEC_KEYS.forEach(function (key) {
+      var el = secEl(key);
+      var head = el && el.querySelector(".sec-head");
+      if (head) head.addEventListener("click", function () { toggleSection(key); });
+    });
+    var all = $("foldAll");
+    if (all) all.addEventListener("click", foldEverySection);
+  }
+
   /* ================= 구글 시트(선택) =================
      비서실과 같은 시트의 wedding 탭만 읽는다. 토큰이 없거나 실패하면
      위 기본값 그대로 표시하고, 성공하면 시트 값으로 덮어쓴다. */
@@ -771,6 +883,9 @@
   renderEvents();
   renderBudget(DEFAULT_ITEMS);
   renderStages();
+  initFold();
+  bindFold();
+  SEC_KEYS.forEach(function (key) { setSecOpen(key, foldState[key], false); });
   cloudLabel("시트 확인 중…", false);
 
   $("cloudBtn").addEventListener("click", function () { connect(false); });
