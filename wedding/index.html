@@ -752,7 +752,7 @@
     deletedIds[id] = true;
     saveDeleted();
     renderStages();
-    toastUndo("\u2018" + t.t + "\u2019 숨겼어요", "되돌리기", function () {
+    toastUndo("항목을 숨겼어요", "되돌리기", function () {
       restoreTask(id);
       toast("다시 넣었어요");
     });
