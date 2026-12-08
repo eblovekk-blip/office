@@ -88,7 +88,7 @@
   }
   .sum-lab{display:block;font-size:13.5px;font-weight:500;color:#B4587A;letter-spacing:-.01em}
   .sum-main{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:6px}
-  .sum-date{font-size:22px;font-weight:500;line-height:1.35;letter-spacing:-.035em;color:#2A2024}
+  .sum-date{font-size:19px;font-weight:500;line-height:1.35;letter-spacing:-.035em;color:#2A2024}
   .sum-date span{display:block;margin-top:3px;font-size:15px;font-weight:400;color:#8C6473;letter-spacing:-.02em}
   .sum-dday{
     flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
@@ -133,7 +133,7 @@
   }
   .card.sec .sec-head:hover{background:#FDFBFB}
   .card.sec .sec-head:active{background:#FFF7FA}
-  .card.sec .sec-title{font-size:17px;font-weight:500;letter-spacing:-.03em;white-space:nowrap}
+  .card.sec .sec-title{font-size:17px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
   .card.sec .sec-head .hint{
     margin-left:auto;min-width:0;
     font-size:13px;font-weight:400;color:var(--muted);
@@ -317,7 +317,7 @@
   @media (max-width:360px){
     .wrap{padding-left:12px;padding-right:12px}
     .hd h1{font-size:25px}
-    .sum-date{font-size:20px}
+    .sum-date{font-size:17px}
     .sum-dday{min-width:80px;padding:7px 13px 8px;font-size:23px}
     .bstat b{font-size:13px}
     .bi-name{font-size:14px}
@@ -336,13 +336,13 @@
       <a class="back" href="../">‹ 비서실</a>
       <button class="cloud" id="cloudBtn" type="button" aria-live="polite">시트 확인 중…</button>
     </div>
-    <h1>ⓦⓔⓓⓓⓘⓝⓖ</h1>
+    <h1>🖤ⓦⓔⓓⓓⓘⓝⓖ🖤</h1>
   </header>
 
   <section class="sum">
     <span class="sum-lab">본식까지</span>
     <div class="sum-main">
-      <div class="sum-date">2027년 6월 5일 (토)<span id="whenTx">오후 2시</span></div>
+      <div class="sum-date">2027년 6월 5일 (토)</div>
       <div class="sum-dday" id="dday">D-180</div>
     </div>
     <div class="sum-next">
@@ -602,7 +602,6 @@
     var d = new Date(WED); d.setHours(0, 0, 0, 0);
     var diff = Math.round((d - t) / DAY_MS);
     $("dday").textContent = ddayLabel(diff);
-    $("whenTx").textContent = "오후 2시";
 
     var up = EVENTS.map(function (e) { return { e: e, diff: daysUntil(e.d) }; })
       .filter(function (x) { return x.diff !== null && x.diff >= 0; })
