@@ -596,8 +596,9 @@
   "use strict";
 
   /* 위에서부터 차례로 쌓이는 접이식 섹션. 제목 줄을 누른 섹션만 접히고,
-     여러 섹션을 함께 펴 둘 수 있다. '기한 지난'은 원래 분류 섹션과 별개로
-     같은 항목을 한 번 더 모아 보여 주는 자리다(원래 분류에 섞인 항목은 그대로 둔다). */
+     여러 섹션을 함께 펴 둘 수 있다. 한 항목은 한 섹션에만 나온다(아래 sectionOf).
+     날짜(target_date)가 있는 할 일은 '일정·알림'으로 올려 보내고, '확인·대기'에는
+     날짜 없이 계속 들여다볼 항목만 남긴다(2026-12-08 “날짜 있는 건 다 일정·알림으로”). */
   var SECTIONS = [
     { key: "overdue",  emoji: "⏰", name: "기한 지난" },
     { key: "schedule", emoji: "📅", name: "일정·알림" },
@@ -1251,9 +1252,38 @@
      매일 루틴은 기한 지난으로 가지 않으므로 원래 분류에 그대로 남는다(2026-12-08 “중복빼”). */
   function shownInOverdueOnly(item) { return overdueDaysOf(item) > 0; }
 
+  function hasTargetDate(item) { return !!parseYmd(item.targetDate); }
+
+  /* 어느 섹션에 설지 (2026-12-08 “날짜 있는 건 다 일정·알림으로”)
+     · 기한 지난 : target_date가 오늘보다 앞선 미완료 항목 — 분류와 상관없이 여기에만(모든 카테고리)
+     · 일정·알림 : cat이 schedule인 항목 + cat이 todo이면서 target_date가 있는 항목
+     · 확인·대기 : cat이 todo이고 target_date가 비어 있는 항목(실손 청구, 상시 확인·대기)
+     · 경제·기록 : cat이 record인 항목 그대로(기한 지난으로 간 항목은 빠진다) */
+  function sectionOf(item) {
+    if (shownInOverdueOnly(item)) return "overdue";
+    if (item.cat === "schedule") return "schedule";
+    if (item.cat === "todo") return hasTargetDate(item) ? "schedule" : "todo";
+    return item.cat;
+  }
+
+  /* 일정·알림 줄 세우기: target_date가 있는 항목을 날짜 오름차순(오늘 → 먼 날)으로 먼저,
+     날짜 없는 일정 항목은 그 뒤에 원래 순서(시트에 적힌 순서) 그대로 둔다. */
+  function sortSchedule(list) {
+    return list.map(function (item, i) { return { item: item, i: i }; })
+      .sort(function (a, b) {
+        var ta = parseYmd(a.item.targetDate), tb = parseYmd(b.item.targetDate);
+        if (ta && tb && ta.getTime() !== tb.getTime()) return ta.getTime() - tb.getTime();
+        if (ta && !tb) return -1;
+        if (!ta && tb) return 1;
+        return a.i - b.i;   // 같은 날·날짜 없음은 원래 순서 그대로
+      })
+      .map(function (x) { return x.item; });
+  }
+
   function itemsOfSection(key) {
     if (key === "overdue") return overdueItems();
-    return viewItems().filter(function (i) { return i.cat === key && !shownInOverdueOnly(i); });
+    var list = viewItems().filter(function (i) { return sectionOf(i) === key; });
+    return key === "schedule" ? sortSchedule(list) : list;
   }
 
   /* ---------- 접기·펴기 ----------
@@ -2404,9 +2434,10 @@
   }
 
   /* 섹션이 접혀 있으면 펴고, 그 항목 카드로 스크롤해 펼쳐 둔다.
-     기한 지난 항목은 '기한 지난' 섹션에만 있으므로 그 섹션을 편다. */
+     항목이 실제로 서 있는 섹션(sectionOf)을 편다 — 날짜 있는 할 일은 일정·알림,
+     기한 지난 항목은 기한 지난 섹션에 있다. */
   function focusItem(item) {
-    var secKey = shownInOverdueOnly(item) ? "overdue" : item.cat;
+    var secKey = sectionOf(item);
     var sec = sectionEl(secKey);
     if (sec && sec.classList.contains("closed")) {
       foldState[secKey] = true;
