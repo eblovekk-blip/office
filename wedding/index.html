@@ -76,7 +76,7 @@
   }
   .cloud.on{color:var(--rose-deep);background:var(--rose-soft);border-color:var(--rose-line)}
   .cloud:active{transform:scale(.97)}
-  .hd h1{margin:16px 2px 0;font-size:28px;font-weight:500;letter-spacing:-.035em}
+  .hd h1{margin:18px 0 0;font-size:28px;font-weight:500;letter-spacing:-.02em;text-align:center}
 
   /* ---------- 히어로 ---------- */
   .sum{
@@ -218,12 +218,21 @@
   .stage-top span{font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
   .stage p.sub{margin:4px 1px 0;font-size:13px;font-weight:400;color:var(--muted);line-height:1.5}
   .tasks{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
-  .task{display:flex;align-items:flex-start;gap:9px;padding:7px 1px}
+  .task{
+    display:flex;align-items:flex-start;gap:9px;padding:7px 1px;
+    border-radius:10px;cursor:pointer;
+    transition:background .15s ease;
+  }
+  .task:hover{background:#FDFBFB}
+  .task:active{background:#FFF7FA}
+  .task:active .box{transform:scale(.9)}
+  .task:focus-visible{outline:2px solid var(--rose-line);outline-offset:2px}
   .box{
     flex:0 0 19px;width:19px;height:19px;border-radius:6px;margin-top:1px;
     display:flex;align-items:center;justify-content:center;
     background:#F5F6F8;box-shadow:inset 0 0 0 1.4px #DDE1E6;
     font-size:12px;font-weight:500;color:transparent;line-height:1;
+    transition:background .15s ease,transform .12s ease;
   }
   .task.on .box{background:var(--rose);box-shadow:none;color:#fff}
   .task-tx{flex:1;min-width:0}
@@ -327,7 +336,7 @@
       <a class="back" href="../">‹ 비서실</a>
       <button class="cloud" id="cloudBtn" type="button" aria-live="polite">시트 확인 중…</button>
     </div>
-    <h1>결혼 준비</h1>
+    <h1>🤍Wedding🤍</h1>
   </header>
 
   <section class="sum">
@@ -386,7 +395,7 @@
     </button>
     <div class="sec-body" id="body-tasks">
       <div id="stages"></div>
-      <p class="sec-note">항목 오른쪽 × 로 숨기면 이 기기에만 저장돼요</p>
+      <p class="sec-note">항목을 누르면 체크돼요 · 오른쪽 × 로 숨기면 이 기기에만 저장돼요</p>
     </div>
   </section>
 
@@ -739,6 +748,95 @@
 
   function taskId(stage, t) { return hashId(stage.title + "|" + t.t); }
 
+  /* ================= 완료 상태 =================
+     완료 여부도 숨김 기록과 같은 해시 id(단계 제목 + 항목 문장)로 저장한다:
+     pitja.wedding.done.v1 = { "<id>": 1 완료 / 0 해제 }. 값이 없는 항목은 코드의
+     기본값(done)을 따른다. 목록 항목 수·순서를 바꿔도 체크가 다른 항목으로
+     옮겨가지 않는다. */
+  var DONE_KEY = "pitja.wedding.done.v1";
+  var DONE_LEGACY_KEYS = ["pitja.wedding.done", "pitja.wedding.done.v0"];
+  var doneMap = {};
+
+  function flatTasks() {
+    var out = [];
+    STAGES.forEach(function (st) {
+      st.tasks.forEach(function (t) { out.push({ stage: st, task: t }); });
+    });
+    return out;
+  }
+
+  function loadDone() {
+    var raw = null, legacyKey = null;
+    try {
+      raw = localStorage.getItem(DONE_KEY);
+      if (raw === null) {
+        for (var i = 0; i < DONE_LEGACY_KEYS.length; i++) {
+          var v = localStorage.getItem(DONE_LEGACY_KEYS[i]);
+          if (v !== null) { raw = v; legacyKey = DONE_LEGACY_KEYS[i]; break; }
+        }
+      }
+    } catch (e) { raw = null; }
+
+    var store = {};
+    if (raw) {
+      var parsed = null;
+      try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        store = parsed;
+      } else if (Array.isArray(parsed)) {
+        /* 옛 인덱스 기반 배열은 같은 자리의 항목으로 1회 옮긴다 (근사치) */
+        var flat = flatTasks();
+        parsed.forEach(function (n) {
+          var idx = Number(n);
+          if (isFinite(idx) && idx >= 0 && idx < flat.length) {
+            store[taskId(flat[idx].stage, flat[idx].task)] = 1;
+          }
+        });
+      }
+    }
+
+    doneMap = {};
+    flatTasks().forEach(function (x) {
+      var id = taskId(x.stage, x.task), v = store[id];
+      if (v === 1 || v === 0 || v === "1" || v === "0" || v === true || v === false) {
+        doneMap[id] = (v === 0 || v === "0" || v === false) ? 0 : 1;
+      }
+    });
+    if (legacyKey) saveDone();   // 옛 키는 남겨 두고 새 키로 한 번 더 저장
+  }
+
+  function saveDone() {
+    try { localStorage.setItem(DONE_KEY, JSON.stringify(doneMap)); } catch (e) {}
+  }
+
+  function isDone(stage, t) {
+    var id = taskId(stage, t);
+    if (Object.prototype.hasOwnProperty.call(doneMap, id)) return doneMap[id] === 1;
+    return !!t.done;
+  }
+
+  function findTask(id) {
+    var hit = null;
+    STAGES.some(function (st) {
+      return st.tasks.some(function (t) {
+        if (taskId(st, t) !== id) return false;
+        hit = { stage: st, task: t };
+        return true;
+      });
+    });
+    return hit;
+  }
+
+  function toggleDone(id) {
+    var hit = findTask(id);
+    if (!hit) return;
+    var next = !isDone(hit.stage, hit.task);
+    if (next === !!hit.task.done) delete doneMap[id];   // 기본값과 같아지면 기록을 지운다
+    else doneMap[id] = next ? 1 : 0;
+    saveDone();
+    renderStages();
+  }
+
   function loadDeleted() {
     var arr = [];
     try {
@@ -810,7 +908,7 @@
 
       var d = document.createElement("div");
       d.className = "stage";
-      var n = tasks.filter(function (t) { return t.done; }).length;
+      var n = tasks.filter(function (t) { return isDone(st, t); }).length;
       all += tasks.length; done += n;
 
       var head = document.createElement("div");
@@ -830,12 +928,19 @@
       var ul = document.createElement("ul");
       ul.className = "tasks";
       tasks.forEach(function (t) {
+        var id = taskId(st, t);
+        var on = isDone(st, t);
         var li = document.createElement("li");
-        li.className = "task" + (t.done ? " on" : "");
+        li.className = "task" + (on ? " on" : "");
+        li.setAttribute("data-id", id);
+        li.setAttribute("role", "checkbox");
+        li.setAttribute("aria-checked", on ? "true" : "false");
+        li.setAttribute("tabindex", "0");
+        li.setAttribute("aria-label", t.t + (on ? " 완료" : " 미완료"));
         var box = document.createElement("span");
         box.className = "box";
         box.setAttribute("aria-hidden", "true");
-        box.textContent = t.done ? "✓" : "";
+        box.textContent = on ? "✓" : "";
         var tx = document.createElement("div");
         tx.className = "task-tx";
         var b = document.createElement("b");
@@ -849,7 +954,7 @@
         var del = document.createElement("button");
         del.type = "button";
         del.className = "task-del";
-        del.setAttribute("data-id", taskId(st, t));
+        del.setAttribute("data-id", id);
         del.setAttribute("aria-label", t.t + " 숨기기");
         del.textContent = "×";
         li.appendChild(box); li.appendChild(tx); li.appendChild(del);
@@ -945,18 +1050,32 @@
         return;
       }
       var act = el.closest("[data-act]");
-      if (!act) return;
-      var a = act.getAttribute("data-act");
-      if (a === "toggle") {
-        hiddenOpen = !hiddenOpen;
-        renderStages();
-      } else if (a === "restore") {
-        var rid = act.getAttribute("data-id") || "";
-        restoreTask(rid);
-        toast("다시 넣었어요");
-      } else if (a === "restore-all") {
-        restoreAll();
+      if (act) {
+        var a = act.getAttribute("data-act");
+        if (a === "toggle") {
+          hiddenOpen = !hiddenOpen;
+          renderStages();
+        } else if (a === "restore") {
+          var rid = act.getAttribute("data-id") || "";
+          restoreTask(rid);
+          toast("다시 넣었어요");
+        } else if (a === "restore-all") {
+          restoreAll();
+        }
+        return;
       }
+      /* 항목 줄(체크박스·제목·메모)을 누르면 완료/해제 */
+      var row = el.closest(".task[data-id]");
+      if (row) toggleDone(row.getAttribute("data-id") || "");
+    });
+    host.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+      var el = ev.target;
+      if (!el || !el.closest) return;
+      var row = el.closest(".task[data-id]");
+      if (!row) return;
+      ev.preventDefault();
+      toggleDone(row.getAttribute("data-id") || "");
     });
   }
 
@@ -1152,6 +1271,7 @@
   renderEvents();
   renderBudget(DEFAULT_ITEMS);
   loadDeleted();
+  loadDone();
   renderStages();
   bindTasks();
   initFold();
