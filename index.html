@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#38BDF8">
+<meta name="theme-color" content="#0F151C" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="핏자 비서실">
 <title>핏자 비서실</title>
@@ -465,6 +466,95 @@
   .btn-primary{flex:1;background:var(--sky);color:#fff;box-shadow:0 6px 16px rgba(14,165,233,.26)}
   .btn-primary:active,.btn-ghost:active{transform:scale(.985)}
 
+  /* ---------- 다크 모드 (폰 설정이 다크일 때 자동) ---------- */
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme:dark;
+      --bg:#0F151C;
+      --surface:#181F27;
+      --ink:#E8EFF6;
+      --ink-2:#AAB9C7;
+      --muted:#8695A4;
+      --line:#27333F;
+      --sky-soft:#0F2C3C;
+      --sky-deep:#7CD3FA;
+      --shadow:0 6px 20px rgba(0,0,0,.42);
+    }
+    html{color-scheme:dark}
+    .date-pill{color:#C7D5E2;box-shadow:0 3px 10px rgba(0,0,0,.34)}
+    .weekend-pill,.food-pill,.cycle-pill{
+      background:linear-gradient(135deg,#15222D 0%,#182631 100%);
+      box-shadow:0 2px 8px rgba(0,0,0,.3),inset 0 0 0 1px rgba(56,189,248,.22);
+      color:#8FD8FB;
+    }
+    .wedding-pill{
+      background:linear-gradient(135deg,#2A1B22 0%,#24191F 100%);
+      box-shadow:0 2px 8px rgba(0,0,0,.3),inset 0 0 0 1px rgba(239,109,142,.32);
+      color:#F79AB2;
+    }
+    .sync-chip{color:#9BAAB8;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+    .sync-chip .sc-dot{background:#46535F}
+    .sync-chip.on,.sync-chip.act{color:var(--sky-deep);box-shadow:0 2px 8px rgba(0,0,0,.34),inset 0 0 0 1px rgba(56,189,248,.28)}
+    .sync-chip.on .sc-dot,.sync-chip.act .sc-dot{background:#38BDF8;box-shadow:0 0 0 2.5px rgba(56,189,248,.16)}
+    .sync-chip.warn{color:#F4C06A;background:#3A2E14}
+    .sync-chip.warn .sc-dot{background:#EBA33C}
+    .sync-chip.busy .sc-dot{background:#38BDF8}
+    .fold-all{color:#96A7B6;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+    .fold-all:hover{background:#1E2A35;color:var(--sky-deep)}
+    .search svg{color:#6F8090}
+    .search input::placeholder{color:#6F8090}
+    .search-clear{background:#26313C;color:#A3B3C1}
+    .group-head:hover{background:#1E2A35}
+    .group-head:active{background:#223040}
+    .group-count{background:#232E39;color:#96A7B6}
+    .group[data-section="overdue"] .group-count{background:#3A2E14;color:#FFD25E}
+    .fold-chev{color:#5F707F}
+    .group:not(.closed) .fold-chev{color:var(--sky-deep)}
+    .item + .item{border-top:1px solid var(--line)}
+    .item-head:hover{background:#1E2A35}
+    .item-title{color:var(--ink)}
+    .item-date{color:#8FA0AE}
+    .date-edit .cal-ico{color:#62737F}
+    .date-edit:hover{background:#1F2B36}
+    .date-edit:hover .item-date{color:#B4C3CF}
+    .s-today,.s-progress{background:#17304F;color:#93BDFF}
+    .s-urgent{background:#3C2515;color:#FFA972}
+    .s-plan,.s-done{background:#262F38;color:#9DABB7}
+    .s-wait{background:#3A2E14;color:#FFC978}
+    .s-check{background:#3A2E14;color:#FFD25E}
+    .s-link{background:#0F2C3C;color:#7CD3FA}
+    .od-tag{background:#3A2E14;color:#FFD25E}
+    .tick .ring{box-shadow:inset 0 0 0 1.7px #3B4753}
+    .tick:hover .ring{box-shadow:inset 0 0 0 1.7px #38BDF8;background:#1D2B36}
+    .tick:active .ring{box-shadow:inset 0 0 0 1.7px #0EA5E9;background:#14303F}
+    .chev{color:#6A7B88}
+    .item.open .chev{color:var(--sky-deep)}
+    .detail-inner{color:#A3B3C0}
+    .detail-inner p::before{background:#3F4C58}
+    .detail-inner .links a{background:#13303F;color:var(--sky-deep)}
+    .detail-inner .links a:hover{background:#17404F}
+    .empty p{color:var(--muted)}
+    .foot-links a{background:var(--surface);color:#B3C2CE;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+    .foot-note{color:#7E8D9B}
+    .restore-btn{color:#7E8D9B}
+    .restore-btn:hover{color:#B4C3CF;background:#22303B}
+    .r-title{color:#C4D2DE}
+    .r-back{background:var(--sky-soft);color:var(--sky-deep)}
+    .toast{background:#2E3A46;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+    .add-btn:hover{background:#1F2B36}
+    .sheet-bg{background:rgba(0,0,0,.62)}
+    .sheet{box-shadow:0 -12px 34px rgba(0,0,0,.5)}
+    .sheet-grip{background:#39434F}
+    .sheet-title{color:var(--ink)}
+    .cat-chip{background:#232E39;color:#9BABBA}
+    .sheet-sub{color:var(--muted)}
+    .cal-quick .qchip{background:#232E39;color:#97A7B5}
+    .sheet input,.sheet textarea{background:#151C24;color:var(--ink)}
+    .sheet input::placeholder,.sheet textarea::placeholder{color:#6F8090}
+    .sheet input:focus,.sheet textarea:focus{background:#1B242E}
+    .sheet input[type="date"]{color:#C4D2DE}
+    .btn-ghost{background:#222D38;color:#C3D0DC}
+  }
   @media (max-width:360px){
     .app{padding-left:13px;padding-right:13px}
     .brand-name{font-size:17.5px}
@@ -590,6 +680,17 @@
 </form>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* 헤더 날짜 필은 배포한 날에 멈추지 않고, 열어 본 날 기준으로 표시한다 */
+(function () {
+  var el = document.querySelector(".date-pill");
+  if (!el) return;
+  var d = new Date();
+  var w = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+  el.textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + w + "요일";
+})();
+</script>
 
 <script>
 (function () {
