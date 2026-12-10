@@ -593,7 +593,18 @@
     return isNaN(d.getTime()) ? null : d;
   }
   function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
-  function diffDays(a, b) { return Math.round((b.getTime() - a.getTime()) / DAY_MS); }
+  /* 날짜 칸만 보고 며칠 차이인지 센다. 시각이 섞여 있으면 오후에 하루씩 더 세져서
+     D-day·"생리 N일째"가 어긋나는 일이 있어 양쪽을 자정으로 맞춘다. */
+  function diffDays(a, b) {
+    var ad = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+    var bd = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((bd.getTime() - ad.getTime()) / DAY_MS);
+  }
+  /* 오늘 자정(날짜 비교용) */
+  function todayDate() {
+    var t = new Date();
+    return new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  }
   function todayYmd() { return ymd(new Date()); }
   function fmtMd(d) { return (d.getMonth() + 1) + "월 " + d.getDate() + "일"; }
   function fmtMdow(d) { return fmtMd(d) + " (" + DOW[d.getDay()] + ")"; }
@@ -799,7 +810,7 @@
     if (!gs.length) return null;
     var avg = cycleLen(), per = periodLen();
     var start = addDays(parseYmd(gs[gs.length - 1].start), avg);
-    var today = new Date();
+    var today = todayDate();
     var guard = 0;
     while (diffDays(today, addDays(start, avg - 1)) < 0 && guard++ < 60) start = addDays(start, avg);
     // 예정일이 2주 넘게 지났는데 기록이 없으면(기록을 잊은 경우) 다음 주기로 넘긴다
@@ -841,7 +852,7 @@
 
     if (gs.length) {
       var last = parseYmd(gs[gs.length - 1].start);
-      var now = new Date();
+      var now = todayDate();
       for (var k = 1; k <= 14; k++) {
         var s2 = addDays(last, avg * k);
         if (diffDays(s2, now) > 14) continue;   // 기록을 잊어 지난 예정일은 달력에 남기지 않는다
@@ -881,7 +892,7 @@
       $("fertRange").textContent = "—";
       return;
     }
-    var today = new Date();
+    var today = todayDate();
     var dday = diffDays(today, p.start);
     // 오늘이 기록된 생리 기간 안이면 D-day 대신 "생리 O일째"를 보여 준다
     var inPeriod = null;
