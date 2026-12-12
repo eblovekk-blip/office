@@ -1323,7 +1323,8 @@
       if (r.changed) { saveLocal(); renderStages(); }
       syncState.at = new Date();
       syncLabel("폰·PC 함께 저장 · " + hhmm(syncState.at), false);
-      if (r.push) push();
+      /* 로컬이 더 새 기록이거나, 받는 사이에 바꾼 것이 있으면 올린다 */
+      if (r.push || syncState.dirty) { syncState.dirty = false; push(); }
     }).catch(function () {
       syncState.busy = false;
       syncState.fails++;
