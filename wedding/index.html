@@ -955,7 +955,11 @@
     if (d2 && typeof d2 === "object" && !Array.isArray(d2)) {
       doneSt = normMap(d2, 1);
     } else {
-      doneSt = normMap(readJson(DONE_KEY), 1);
+      /* 아주 옛 키(pitja.wedding.done · .v0)도 한 번은 읽어 본다 */
+      var legacy = readJson(DONE_KEY);
+      var LEGACY_KEYS = ["pitja.wedding.done", "pitja.wedding.done.v0"];
+      for (var li = 0; li < LEGACY_KEYS.length && !legacy; li++) legacy = readJson(LEGACY_KEYS[li]);
+      doneSt = normMap(legacy, 1);
       writeJson(DONE_V2, doneSt);   // 옛 키는 남겨 두고 새 키로 한 번 더 저장
     }
 
