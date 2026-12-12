@@ -283,6 +283,17 @@
   .hl-tx span{display:block;margin-top:1px;font-size:11.2px;font-weight:600;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .empty-tasks{margin:13px 1px 0;font-size:12.6px;font-weight:700;color:var(--muted);line-height:1.6;text-align:center;padding:6px 0 2px}
 
+  /* 동기화 상태 칩 */
+  .sync-chip{
+    display:inline-flex;align-items:center;gap:4px;margin-top:8px;
+    font:inherit;font-size:11.6px;font-weight:800;letter-spacing:-.01em;
+    color:var(--sky-deep);background:var(--sky-soft);
+    border:0;border-radius:999px;padding:5px 11px;
+    transition:background .15s ease,color .15s ease,transform .12s ease;
+  }
+  .sync-chip:active{transform:scale(.97)}
+  .sync-chip.warn{color:#A9640E;background:var(--amber-soft)}
+
   /* ---------- 확인 필요 ---------- */
   .chk-box{
     margin-top:11px;padding:16px;
@@ -454,7 +465,8 @@
     </button>
     <div class="sec-body" id="body-tasks">
       <div id="stages"></div>
-      <p class="sec-note">항목을 누르면 체크돼요 · 체크와 숨김(×)은 이 기기에만 저장돼요</p>
+      <p class="sec-note">항목을 누르면 체크돼요 · 체크와 숨김(×)은 폰과 PC에 함께 저장돼요<br>
+        <button class="sync-chip" id="syncAt" type="button">동기화 확인 중…</button></p>
     </div>
   </section>
 
@@ -873,12 +885,19 @@
   }
 
   /* ================= 체크리스트 =================
-     항목마다 숨김 상태를 이 기기에 저장한다: pitja.wedding.deleted.v1
-     값은 [{id, t, stage, at}] 배열이고 id는 단계 제목 + 항목 문장의 해시다.
-     항목 문장이 그대로 살아 있으면 목록을 고쳐도 숨김이 이어진다. */
+     체크(완료)와 숨김(×)은 서버(Apps Script)에 함께 저장해 폰과 PC가 같은 값을 본다.
+     기기에는 아래 두 키로 남긴다. 값은 [0|1, 시각(ms)] 꼴이다.
+       pitja.wedding.done.v2   = { "<id>": [1 완료 / 0 해제, 시각] }
+       pitja.wedding.hidden.v2 = { "<id>": [1 숨김 / 0 되살림, 시각] }
+     id는 단계 제목 + 항목 문장의 해시라 목록을 고쳐도 같은 항목에 이어진다.
+     옛 키(pitja.wedding.done.v1 · pitja.wedding.deleted.v1)는 처음 한 번 읽어 옮기고 지우지 않는다. */
+  var DONE_KEY = "pitja.wedding.done.v1";
   var DELETED_KEY = "pitja.wedding.deleted.v1";
-  var deleted = [];
-  var deletedIds = {};
+  var DONE_V2 = "pitja.wedding.done.v2";
+  var HIDE_V2 = "pitja.wedding.hidden.v2";
+  var doneSt = {};
+  var hideSt = {};
+  var hiddenOpen = false;
 
   function hashId(s) {
     var h = 5381, i, str = String(s || "");
@@ -888,15 +907,6 @@
 
   function taskId(stage, t) { return hashId(stage.title + "|" + t.t); }
 
-  /* ================= 완료 상태 =================
-     완료 여부도 숨김 기록과 같은 해시 id(단계 제목 + 항목 문장)로 저장한다:
-     pitja.wedding.done.v1 = { "<id>": 1 완료 / 0 해제 }. 값이 없는 항목은 코드의
-     기본값(done)을 따른다. 목록 항목 수·순서를 바꿔도 체크가 다른 항목으로
-     옮겨가지 않는다. */
-  var DONE_KEY = "pitja.wedding.done.v1";
-  var DONE_LEGACY_KEYS = ["pitja.wedding.done", "pitja.wedding.done.v0"];
-  var doneMap = {};
-
   function flatTasks() {
     var out = [];
     STAGES.forEach(function (st) {
@@ -905,55 +915,78 @@
     return out;
   }
 
-  function loadDone() {
-    var raw = null, legacyKey = null;
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  function readJson(key) {
     try {
-      raw = localStorage.getItem(DONE_KEY);
-      if (raw === null) {
-        for (var i = 0; i < DONE_LEGACY_KEYS.length; i++) {
-          var v = localStorage.getItem(DONE_LEGACY_KEYS[i]);
-          if (v !== null) { raw = v; legacyKey = DONE_LEGACY_KEYS[i]; break; }
-        }
-      }
-    } catch (e) { raw = null; }
-
-    var store = {};
-    if (raw) {
-      var parsed = null;
-      try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        store = parsed;
-      } else if (Array.isArray(parsed)) {
-        /* 옛 인덱스 기반 배열은 같은 자리의 항목으로 1회 옮긴다 (근사치) */
-        var flat = flatTasks();
-        parsed.forEach(function (n) {
-          var idx = Number(n);
-          if (isFinite(idx) && idx >= 0 && idx < flat.length) {
-            store[taskId(flat[idx].stage, flat[idx].task)] = 1;
-          }
-        });
-      }
-    }
-
-    doneMap = {};
-    flatTasks().forEach(function (x) {
-      var id = taskId(x.stage, x.task), v = store[id];
-      if (v === 1 || v === 0 || v === "1" || v === "0" || v === true || v === false) {
-        doneMap[id] = (v === 0 || v === "0" || v === false) ? 0 : 1;
-      }
-    });
-    if (legacyKey) saveDone();   // 옛 키는 남겨 두고 새 키로 한 번 더 저장
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
   }
 
-  function saveDone() {
-    try { localStorage.setItem(DONE_KEY, JSON.stringify(doneMap)); } catch (e) {}
+  function writeJson(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+  }
+
+  /* 저장값·서버값을 { id: [0|1, 시각] } 꼴로 다듬는다. 시각이 없던 옛 값은 1로 둔다. */
+  function normMap(src, legacyAt) {
+    var out = {};
+    if (!src) return out;
+    if (Array.isArray(src)) {
+      /* 옛 인덱스 기반 배열은 같은 자리의 항목으로 1회 옮긴다 (근사치) */
+      var flat = flatTasks();
+      src.forEach(function (n) {
+        var i = Number(n);
+        if (isFinite(i) && i >= 0 && i < flat.length) out[taskId(flat[i].stage, flat[i].task)] = [1, legacyAt];
+      });
+      return out;
+    }
+    Object.keys(src).forEach(function (id) {
+      var v = src[id], val = 0, at = legacyAt;
+      if (Array.isArray(v)) { val = Number(v[0]) ? 1 : 0; at = Number(v[1]) || legacyAt; }
+      else { val = (v === 1 || v === "1" || v === true) ? 1 : 0; }
+      out[String(id)] = [val, at];
+    });
+    return out;
+  }
+
+  function loadLocal() {
+    var d2 = readJson(DONE_V2);
+    if (d2 && typeof d2 === "object" && !Array.isArray(d2)) {
+      doneSt = normMap(d2, 1);
+    } else {
+      doneSt = normMap(readJson(DONE_KEY), 1);
+      writeJson(DONE_V2, doneSt);   // 옛 키는 남겨 두고 새 키로 한 번 더 저장
+    }
+
+    var h2 = readJson(HIDE_V2);
+    if (h2 && typeof h2 === "object" && !Array.isArray(h2)) {
+      hideSt = normMap(h2, 1);
+    } else {
+      var arr = readJson(DELETED_KEY);
+      var map = {};
+      if (Array.isArray(arr)) {
+        arr.forEach(function (x) {
+          if (x && x.id) map[String(x.id)] = [1, Number(x.at) || 1];
+        });
+      }
+      hideSt = map;
+      writeJson(HIDE_V2, hideSt);
+    }
+  }
+
+  function saveLocal() {
+    writeJson(DONE_V2, doneSt);
+    writeJson(HIDE_V2, hideSt);
   }
 
   function isDone(stage, t) {
     var id = taskId(stage, t);
-    if (Object.prototype.hasOwnProperty.call(doneMap, id)) return doneMap[id] === 1;
+    if (has(doneSt, id)) return doneSt[id][0] === 1;
     return !!t.done;
   }
+
+  function isHidden(id) { return has(hideSt, id) && hideSt[id][0] === 1; }
 
   function findTask(id) {
     var hit = null;
@@ -970,43 +1003,19 @@
   function toggleDone(id) {
     var hit = findTask(id);
     if (!hit) return;
-    var next = !isDone(hit.stage, hit.task);
-    if (next === !!hit.task.done) delete doneMap[id];   // 기본값과 같아지면 기록을 지운다
-    else doneMap[id] = next ? 1 : 0;
-    saveDone();
+    doneSt[id] = [isDone(hit.stage, hit.task) ? 0 : 1, Date.now()];
+    saveLocal();
     renderStages();
-  }
-
-  function loadDeleted() {
-    var arr = [];
-    try {
-      var raw = localStorage.getItem(DELETED_KEY);
-      if (raw) arr = JSON.parse(raw);
-    } catch (e) { arr = []; }
-    if (!Array.isArray(arr)) arr = [];
-    /* 지금 목록에 없는 기록(문장이 바뀌었거나 빠진 항목)은 버린다 */
-    var known = {};
-    STAGES.forEach(function (st) {
-      st.tasks.forEach(function (t) { known[taskId(st, t)] = true; });
-    });
-    deleted = arr.filter(function (x) { return x && x.id && known[x.id]; }).map(function (x) {
-      return { id: String(x.id), t: String(x.t || ""), stage: String(x.stage || ""), at: Number(x.at || 0) };
-    });
-    deletedIds = {};
-    deleted.forEach(function (x) { deletedIds[x.id] = true; });
-  }
-
-  function saveDeleted() {
-    try { localStorage.setItem(DELETED_KEY, JSON.stringify(deleted)); } catch (e) {}
+    queuePush();
   }
 
   function hideTask(stage, t) {
     var id = taskId(stage, t);
-    if (deletedIds[id]) return;
-    deleted.push({ id: id, t: String(t.t || ""), stage: String(stage.title || ""), at: Date.now() });
-    deletedIds[id] = true;
-    saveDeleted();
+    if (isHidden(id)) return;
+    hideSt[id] = [1, Date.now()];
+    saveLocal();
     renderStages();
+    queuePush();
     toastUndo("항목을 숨겼어요", "되돌리기", function () {
       restoreTask(id);
       toast("다시 넣었어요");
@@ -1014,35 +1023,47 @@
   }
 
   function restoreTask(id) {
-    var keep = [];
-    deleted.forEach(function (x) { if (x.id !== id) keep.push(x); });
-    if (keep.length === deleted.length) return;
-    deleted = keep;
-    delete deletedIds[id];
-    if (!deleted.length) hiddenOpen = false;
-    saveDeleted();
+    if (!isHidden(id)) return;
+    hideSt[id] = [0, Date.now()];
+    saveLocal();
     renderStages();
+    queuePush();
   }
 
   function restoreAll() {
-    if (!deleted.length) return;
-    deleted = [];
-    deletedIds = {};
+    var now = Date.now(), n = 0;
+    Object.keys(hideSt).forEach(function (id) {
+      if (hideSt[id][0] === 1) { hideSt[id] = [0, now]; n++; }
+    });
+    if (!n) return;
     hiddenOpen = false;
-    saveDeleted();
+    saveLocal();
     renderStages();
+    queuePush();
     toast("숨긴 항목을 모두 되살렸어요");
   }
 
-  var hiddenOpen = false;
+  /* 숨긴 항목 목록 — 지금 목록에 있는 항목만, 최근에 숨긴 것부터 */
+  function hiddenRows() {
+    var out = [];
+    Object.keys(hideSt).forEach(function (id) {
+      if (hideSt[id][0] !== 1) return;
+      var hit = findTask(id);
+      if (!hit) return;
+      out.push({ id: id, t: hit.task.t, stage: hit.stage.title, at: Number(hideSt[id][1]) || 0 });
+    });
+    out.sort(function (a, b) { return b.at - a.at; });
+    return out;
+  }
 
   function renderStages() {
     var host = $("stages");
     host.innerHTML = "";
     var all = 0, done = 0, shownStages = 0;
+    var hidden = hiddenRows();
 
     STAGES.forEach(function (st) {
-      var tasks = st.tasks.filter(function (t) { return !deletedIds[taskId(st, t)]; });
+      var tasks = st.tasks.filter(function (t) { return !isHidden(taskId(st, t)); });
       if (!tasks.length) return;   // 남은 항목이 없는 단계는 숨긴다
       shownStages++;
 
@@ -1113,17 +1134,17 @@
 
     $("taskPct").textContent = shownStages ? (done + " / " + all + " 완료") : "항목 없음";
 
-    if (deleted.length) host.appendChild(hiddenBlock());
+    if (hidden.length) host.appendChild(hiddenBlock(hidden));
   }
 
   /* 숨긴 항목 목록 — 체크리스트 아래에 작게 */
-  function hiddenBlock() {
+  function hiddenBlock(hidden) {
     var box = document.createElement("div");
 
     var bar = document.createElement("div");
     bar.className = "hidden-bar";
     var lab = document.createElement("span");
-    lab.textContent = "숨긴 항목 " + deleted.length + "개";
+    lab.textContent = "숨긴 항목 " + hidden.length + "개";
     var tog = document.createElement("button");
     tog.type = "button";
     tog.className = "hb-btn";
@@ -1145,7 +1166,7 @@
     if (hiddenOpen) {
       var ul = document.createElement("ul");
       ul.className = "hidden-list";
-      deleted.slice().reverse().forEach(function (x) {
+      hidden.forEach(function (x) {
         var li = document.createElement("li");
         var tx = document.createElement("div");
         tx.className = "hl-tx";
@@ -1178,8 +1199,7 @@
       var del = el.closest(".task-del");
       if (del) {
         var id = del.getAttribute("data-id") || "";
-        var rec = deleted.filter(function (x) { return x.id === id; })[0];
-        if (rec) return;
+        if (isHidden(id)) return;
         STAGES.some(function (st) {
           return st.tasks.some(function (t) {
             if (taskId(st, t) !== id) return false;
@@ -1196,8 +1216,7 @@
           hiddenOpen = !hiddenOpen;
           renderStages();
         } else if (a === "restore") {
-          var rid = act.getAttribute("data-id") || "";
-          restoreTask(rid);
+          restoreTask(act.getAttribute("data-id") || "");
           toast("다시 넣었어요");
         } else if (a === "restore-all") {
           restoreAll();
@@ -1219,6 +1238,156 @@
     });
   }
 
+  /* ================= 폰·PC 동기화 =================
+     Apps Script 웹 앱 '결혼 준비 체크리스트 동기화'에 done·hidden을 주고받는다.
+     읽기는 JSONP(콜백), 쓰기는 POST(text/plain). 로그인은 필요 없다.
+     같은 항목은 시각이 큰 쪽이 이기고, 시각이 같으면 서버 값을 따른다. */
+  var SYNC_URL = "https://script.google.com/macros/s/AKfycbyOzgzLs1xHYYRF3CtGeOOJmkySNZFYK1jNIzrkWlP742J1Unhcj4QxgsKSsxZ6vnc_dw/exec";
+  var SYNC_KEY = "wsk-7f3a91c4e2b84d5fa60c1e83d7b29a45";
+  var syncState = { busy: false, dirty: false, timer: null, at: null, fails: 0 };
+
+  function hhmm(d) {
+    return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+
+  function syncLabel(text, warn) {
+    var el = $("syncAt");
+    if (!el) return;
+    el.textContent = text;
+    el.className = "sync-chip" + (warn ? " warn" : "");
+  }
+
+  function jsonp(params) {
+    return new Promise(function (resolve, reject) {
+      var cb = "__wcb" + Math.random().toString(36).slice(2);
+      var s = document.createElement("script");
+      var finished = false;
+      var t = setTimeout(function () { finish(); reject(new Error("timeout")); }, 15000);
+      function finish() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(t);
+        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+      }
+      window[cb] = function (data) { finish(); resolve(data); };
+      s.onerror = function () { finish(); reject(new Error("network")); };
+      s.src = SYNC_URL + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb })).toString();
+      document.head.appendChild(s);
+    });
+  }
+
+  function slim(map) {
+    var out = {};
+    Object.keys(map).forEach(function (id) {
+      out[id] = [map[id][0] ? 1 : 0, Number(map[id][1]) || 0];
+    });
+    return out;
+  }
+
+  /* 서버 값을 로컬에 합친다. 로컬이 더 새로운 기록이 있으면 push 가 필요하다고 알린다. */
+  function mergeRemote(remote) {
+    var changed = false, needPush = false;
+    ["done", "hidden"].forEach(function (kind) {
+      var local = kind === "done" ? doneSt : hideSt;
+      var src = remote && remote[kind];
+      if (!src) return;
+      Object.keys(src).forEach(function (id) {
+        var r = src[id], l = local[id];
+        if (!Array.isArray(r)) return;
+        r = [Number(r[0]) ? 1 : 0, Number(r[1]) || 0];
+        if (!l) { local[id] = r; changed = true; return; }
+        var lt = Number(l[1]) || 0;
+        if (r[1] > lt) { local[id] = r; changed = true; }
+        else if (r[1] === lt && l[0] !== r[0]) { local[id] = r; changed = true; }
+        else if (lt > r[1]) { needPush = true; }
+      });
+      Object.keys(local).forEach(function (id) { if (!has(src, id)) needPush = true; });
+    });
+    return { changed: changed, push: needPush };
+  }
+
+  function pull(busyLabel) {
+    if (syncState.busy) return Promise.resolve();
+    syncState.busy = true;
+    if (busyLabel) syncLabel("동기화 확인 중…", false);
+    return jsonp({ key: SYNC_KEY, action: "state" }).then(function (d) {
+      syncState.busy = false;
+      if (!d || d.ok === false) {
+        syncState.fails++;
+        syncLabel("동기화 안 됨 · 눌러서 다시", true);
+        return;
+      }
+      syncState.fails = 0;
+      var r = mergeRemote(d);
+      if (r.changed) { saveLocal(); renderStages(); }
+      syncState.at = new Date();
+      syncLabel("폰·PC 함께 저장 · " + hhmm(syncState.at), false);
+      if (r.push) push();
+    }).catch(function () {
+      syncState.busy = false;
+      syncState.fails++;
+      syncLabel("동기화 안 됨 · 눌러서 다시", true);
+    });
+  }
+
+  function push() {
+    if (syncState.busy) { syncState.dirty = true; return; }
+    syncState.busy = true;
+    syncLabel("저장 중…", false);
+    var body = { key: SYNC_KEY, action: "save", done: slim(doneSt), hidden: slim(hideSt) };
+    fetch(SYNC_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body),
+      redirect: "follow"
+    }).then(function (r) {
+      return r.text();
+    }).then(function (txt) {
+      syncState.busy = false;
+      var d = null;
+      try { d = JSON.parse(txt); } catch (e) { d = null; }
+      if (d && d.ok !== false) {
+        var r = mergeRemote(d);
+        if (r.changed) { saveLocal(); renderStages(); }
+        syncState.fails = 0;
+        syncState.at = new Date();
+        syncLabel("폰·PC 함께 저장 · " + hhmm(syncState.at), false);
+      } else {
+        /* 응답을 못 읽어도 저장은 됐을 수 있으니 곧 한 번 받아 확인한다 */
+        setTimeout(function () { pull(true); }, 1500);
+      }
+      if (syncState.dirty) { syncState.dirty = false; push(); }
+    }).catch(function () {
+      syncState.busy = false;
+      setTimeout(function () { pull(true); }, 1500);
+    });
+  }
+
+  /* 체크·숨김·복원은 0.35초 모아 한 번에 올린다 */
+  function queuePush() {
+    syncState.dirty = true;
+    if (syncState.timer) clearTimeout(syncState.timer);
+    syncState.timer = setTimeout(function () {
+      syncState.timer = null;
+      syncState.dirty = false;
+      push();
+    }, 350);
+  }
+
+  function bindSync() {
+    var chip = $("syncAt");
+    if (chip) chip.addEventListener("click", function () { pull(true); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") pull(false);
+    });
+    window.addEventListener("focus", function () { pull(false); });
+    window.addEventListener("online", function () { pull(false); });
+    /* 열어 둔 채로 다른 기기에서 바꾼 것도 2분마다 받아 온다 */
+    setInterval(function () {
+      if (document.visibilityState === "visible") pull(false);
+    }, 120000);
+  }
 
   /* ================= 접기 · 펴기 =================
      섹션마다 localStorage 키를 하나씩 둔다: pitja.wedding.fold.<섹션>.v1 ("1" 펼침 · "0" 접힘)
@@ -1282,7 +1451,10 @@
     SEC_KEYS.forEach(function (key) {
       var el = secEl(key);
       var head = el && el.querySelector(".sec-head");
-      if (head) head.addEventListener("click", function () { toggleSection(key); });
+      if (head) head.addEventListener("click", function () {
+        toggleSection(key);
+        if (key === "tasks" && foldState.tasks) pull(false);   // 체크리스트를 펼 때 최신 상태로
+      });
     });
     var all = $("foldAll");
     if (all) all.addEventListener("click", foldEverySection);
@@ -1410,14 +1582,16 @@
   renderHero();
   renderEvents();
   renderBudget(DEFAULT_ITEMS);
-  loadDeleted();
-  loadDone();
+  loadLocal();
   renderStages();
   bindTasks();
+  bindSync();
   initFold();
   bindFold();
   SEC_KEYS.forEach(function (key) { setSecOpen(key, foldState[key], false); });
   cloudLabel("시트 확인 중…", false);
+  syncLabel("동기화 확인 중…", false);
+  pull(true);
 
   $("cloudBtn").addEventListener("click", function () { connect(false); });
 
