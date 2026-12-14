@@ -1,0 +1,1718 @@
+<!doctype html>
+<html lang="ko" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="ko">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#EF6D8E">
+<meta name="theme-color" content="#0F151C" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="결혼 준비">
+<title>결혼 준비 · 핏자 비서실</title>
+<meta name="description" content="핏자 비서실 · PIN으로 잠근 결혼 준비 페이지">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#F4F8FC;
+    --surface:#FFFFFF;
+    --soft:#F7FAFD;
+    --ink:#16202C;
+    --ink-2:#47586A;
+    --muted:#8A9AA8;
+    --line:#E9F0F8;
+    --sky:#0EA5E9;
+    --sky-mid:#38BDF8;
+    --sky-deep:#0284C7;
+    --sky-soft:#E0F2FE;
+    --rose:#EF6D8E;
+    --rose-mid:#F492AE;
+    --rose-deep:#C63B5E;
+    --rose-soft:#FDECF1;
+    --rose-line:#F6C3D2;
+    --amber:#B45309;
+    --amber-soft:#FEF3C7;
+    --green:#0E9F7E;
+    --green-soft:#E4F7F1;
+    --radius-xl:26px;
+    --radius-lg:20px;
+    --shadow:0 6px 20px rgba(13,58,88,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-.012em;
+    word-break:keep-all;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:100%;max-width:480px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+
+  /* ---------- header ---------- */
+  .hd{padding:14px 2px 0}
+  .hd-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .back{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:13px;font-weight:700;color:var(--ink-2);
+    background:var(--surface);border-radius:999px;padding:8px 13px;
+    box-shadow:0 3px 10px rgba(13,58,88,.06);
+    text-decoration:none;
+  }
+  .back:active{transform:scale(.97)}
+  .cloud{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12px;font-weight:800;color:#7B8C9B;
+    background:var(--surface);border:0;border-radius:999px;padding:8px 13px;
+    box-shadow:0 3px 10px rgba(13,58,88,.06);
+    font-family:inherit;letter-spacing:-.01em;
+  }
+  .cloud.on{color:var(--rose-deep);background:var(--rose-soft);box-shadow:0 3px 10px rgba(239,109,142,.16)}
+  .cloud:active{transform:scale(.97)}
+
+  /* ---------- 히어로 ---------- */
+  .sum{
+    margin-top:14px;padding:17px 16px 16px;
+    border-radius:var(--radius-xl);
+    background:var(--surface);
+    box-shadow:var(--shadow);
+  }
+  .sum-lab{display:block;font-size:12px;font-weight:800;color:var(--rose-deep);letter-spacing:-.01em}
+  .sum-main{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:7px}
+  .sum-date{font-size:21px;font-weight:850;line-height:1.3;letter-spacing:-.035em;color:var(--ink)}
+  .sum-date span{display:block;margin-top:3px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:-.02em}
+  .sum-dday{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    min-width:88px;padding:8px 15px 9px;border-radius:999px;
+    font-size:24px;font-weight:850;line-height:1.05;letter-spacing:-.03em;
+    color:#fff;
+    background:linear-gradient(152deg,#F492AE 0%,#EF6D8E 52%,#D9557C 100%);
+    box-shadow:0 6px 16px rgba(198,74,110,.22);
+    font-variant-numeric:tabular-nums;
+  }
+  .sum-next{display:flex;align-items:center;gap:10px;margin-top:14px;padding:11px 13px;background:var(--soft);border-radius:14px}
+  .c-lab{display:block;flex:0 0 auto;font-size:11.5px;font-weight:800;color:#7B8C9B;letter-spacing:-.01em}
+  .sum-next b{margin-left:auto;text-align:right;font-size:13.2px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.45}
+
+  /* ---------- 카드 공통 ---------- */
+  .card{
+    margin-top:11px;padding:16px;
+    background:var(--surface);border-radius:var(--radius-xl);
+    box-shadow:var(--shadow);
+  }
+  .sec-note{margin:13px 2px 0;font-size:11.8px;line-height:1.6;color:var(--muted);font-weight:600}
+  .sec-note b{font-weight:800;color:#5C7285}
+
+  /* ---------- 접기 · 펴기 ---------- */
+  .foldbar{display:flex;justify-content:flex-end;margin:13px 2px 0}
+  .fold-all{
+    display:inline-flex;align-items:center;
+    background:var(--surface);border-radius:999px;
+    padding:7px 13px;font:inherit;
+    font-size:12px;font-weight:800;color:#7B8C9B;letter-spacing:-.02em;
+    box-shadow:0 2px 8px rgba(13,58,88,.05);
+    transition:background .15s ease,color .15s ease,transform .12s ease;
+  }
+  .fold-all:hover{background:var(--rose-soft);color:var(--rose-deep)}
+  .fold-all:active{transform:scale(.96)}
+
+  /* 카드의 제목 줄 전체가 접기·펴기 버튼이다 */
+  .card.sec{padding:0;overflow:hidden}
+  .card.sec .sec-head{
+    display:flex;align-items:center;gap:9px;width:100%;
+    margin:0;padding:16px;
+    background:none;border:0;font:inherit;color:inherit;text-align:left;
+    transition:background .15s ease;
+  }
+  .card.sec .sec-head:hover{background:var(--soft)}
+  .card.sec .sec-head:active{background:var(--rose-soft)}
+  .card.sec .sec-title{font-size:16px;font-weight:820;letter-spacing:-.03em;white-space:nowrap;color:var(--ink)}
+  .card.sec .sec-head .hint{
+    margin-left:auto;min-width:0;
+    font-size:11.8px;font-weight:700;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .fold-chev{
+    flex:0 0 auto;display:grid;place-items:center;width:18px;height:18px;
+    color:#BCCBD9;font-size:13px;line-height:1;
+    transform:rotate(-90deg);transition:transform .22s ease,color .22s ease;
+  }
+  .card.sec:not(.closed) .fold-chev{transform:rotate(0);color:var(--rose-deep)}
+  .sec-body{padding:0 16px 16px}
+  .card.sec.closed .sec-body{display:none}
+
+  /* ---------- 예산 ---------- */
+  .bstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:2px 0 0}
+  .bstat{background:var(--soft);border-radius:14px;padding:10px 5px 11px;text-align:center}
+  .bstat span{display:block;font-size:11px;font-weight:750;color:#7B8C9B;letter-spacing:-.01em}
+  .bstat b{display:block;margin-top:4px;font-size:14px;font-weight:850;color:var(--ink);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .bstat b small{font-size:10.5px;font-weight:700;color:var(--muted);margin-left:1px;letter-spacing:0}
+  .bstat.paid b{color:var(--rose-deep)}
+  .bstat.left b{color:var(--sky-deep)}
+  .bbar{height:8px;border-radius:999px;background:#E8F1FA;overflow:hidden;margin:13px 1px 0}
+  .bbar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F492AE 0%,#EF6D8E 100%);transition:width .35s ease}
+  .bbar-tx{display:flex;justify-content:space-between;margin:8px 3px 0;font-size:11.8px;font-weight:700;color:var(--muted)}
+
+  .cat{margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}
+  .cat:first-of-type{border-top:0;padding-top:2px;margin-top:10px}
+  .cat-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .cat-top b{font-size:14px;font-weight:820;letter-spacing:-.03em;color:var(--ink)}
+  .cat-top span{font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cbar{height:5px;border-radius:999px;background:#E8F1FA;overflow:hidden;margin:9px 1px 0}
+  .cbar > i{display:block;height:100%;border-radius:999px;background:var(--rose-mid);transition:width .35s ease}
+  .cbar > i.zero{background:#DCE7F2}
+
+  .bitems{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .bitem{
+    display:flex;align-items:center;gap:9px;
+    background:var(--soft);border-radius:13px;padding:10px 12px;
+  }
+  .bi-main{flex:1;min-width:0}
+  .bi-name{display:block;font-size:13.6px;font-weight:750;color:var(--ink);letter-spacing:-.02em}
+  .bi-meta{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+  .bi-right{flex:0 0 auto;text-align:right}
+  .bi-amt{display:block;font-size:13.4px;font-weight:820;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  .st{
+    display:inline-block;margin-top:4px;
+    font-size:10.2px;font-weight:800;letter-spacing:-.01em;
+    padding:3px 8px;border-radius:999px;
+    background:#F0F4F8;color:#6B7C8B;white-space:nowrap;
+  }
+  .st.done{background:var(--rose-soft);color:var(--rose-deep)}
+  .st.mid{background:var(--sky-soft);color:var(--sky-deep)}
+
+  /* ---------- 일정 ---------- */
+  .evs{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .ev{
+    display:flex;align-items:center;gap:10px;
+    background:var(--soft);border-radius:14px;padding:11px 12px;
+  }
+  .ev-when{flex:0 0 52px;text-align:center}
+  .ev-when b{display:block;font-size:15px;font-weight:850;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .ev-when span{display:block;margin-top:1px;font-size:11.2px;font-weight:700;color:var(--muted)}
+  .ev-main{flex:1;min-width:0}
+  .ev-main b{display:block;font-size:13.8px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+  .ev-main span{display:block;margin-top:2px;font-size:11.6px;font-weight:600;color:var(--muted);line-height:1.55}
+  .ev-d{
+    flex:0 0 auto;font-size:10.8px;font-weight:800;color:var(--rose-deep);
+    background:var(--rose-soft);border-radius:999px;padding:5px 9px;
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+  }
+  .ev-d.soon{background:linear-gradient(152deg,#F492AE,#EF6D8E);color:#fff;box-shadow:0 4px 10px rgba(239,109,142,.24)}
+  .ev-d.dday{background:var(--ink);color:#fff}
+
+  /* ---------- 체크리스트 ---------- */
+  .stage{margin-top:17px;padding-top:16px;border-top:1px solid var(--line)}
+  .stage:first-of-type{border-top:0;margin-top:2px;padding-top:0}
+  .stage-top{display:flex;align-items:baseline;justify-content:space-between;gap:9px;margin:0 1px}
+  .stage-top b{flex:1;min-width:0;font-size:14px;font-weight:820;letter-spacing:-.028em;color:var(--ink);line-height:1.42}
+  .stage-top span{
+    flex:0 0 auto;font-size:11px;font-weight:800;color:var(--sky-deep);
+    background:var(--sky-soft);border-radius:999px;padding:2px 8px;
+    white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .stage p.sub{margin:5px 1px 0;font-size:11.6px;font-weight:600;color:var(--muted);line-height:1.55}
+  .tasks{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .task{
+    display:flex;align-items:flex-start;gap:9px;padding:8px 2px;
+    border-radius:12px;cursor:pointer;
+    transition:background .15s ease;
+  }
+  .task:hover{background:var(--soft)}
+  .task:active{background:var(--rose-soft)}
+  .task:active .box{transform:scale(.9)}
+  .task:focus-visible{outline:2px solid var(--rose-line);outline-offset:2px}
+  .box{
+    flex:0 0 20px;width:20px;height:20px;border-radius:7px;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;
+    background:#F1F5F9;box-shadow:inset 0 0 0 1.4px #DCE7F2;
+    font-size:12px;font-weight:800;color:transparent;line-height:1;
+    transition:background .15s ease,transform .12s ease,box-shadow .15s ease;
+  }
+  .task.on .box{background:var(--rose);box-shadow:0 3px 9px rgba(239,109,142,.28);color:#fff}
+  .task-tx{flex:1;min-width:0}
+  .task-tx b{display:block;font-size:13.6px;font-weight:750;color:var(--ink);letter-spacing:-.022em;line-height:1.48}
+  .task.on .task-tx b{color:#95A3B0;text-decoration:line-through;text-decoration-color:#CBD9E5}
+  .task-tx span{display:block;margin-top:2px;font-size:11.6px;font-weight:600;color:var(--muted);line-height:1.55}
+  .task.on .task-tx span{color:#AAB7C2}
+  .task-del{
+    flex:0 0 auto;align-self:flex-start;display:grid;place-items:center;
+    width:28px;height:28px;margin:-3px -4px 0 0;padding:0;
+    background:none;border:0;border-radius:999px;
+    font:inherit;font-size:16px;line-height:1;color:#C6D3DF;
+    transition:background .15s ease,color .15s ease,transform .12s ease;
+  }
+  .task-del:hover{background:var(--rose-soft);color:var(--rose-deep)}
+  .task-del:active{transform:scale(.88);background:var(--rose-soft);color:var(--rose-deep)}
+
+  /* 숨긴 항목 복원 */
+  .hidden-bar{
+    display:flex;align-items:center;gap:8px;
+    margin-top:16px;padding-top:13px;border-top:1px dashed var(--line);
+  }
+  .hidden-bar > span{font-size:11.8px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+  .hb-btn{
+    margin-left:auto;flex:0 0 auto;
+    background:var(--surface);border-radius:999px;
+    padding:6px 12px;font:inherit;font-size:11.4px;font-weight:800;
+    color:#7B8C9B;letter-spacing:-.02em;
+    box-shadow:0 2px 8px rgba(13,58,88,.05);
+    transition:background .15s ease,color .15s ease,transform .12s ease;
+  }
+  .hb-btn:hover{background:var(--rose-soft);color:var(--rose-deep)}
+  .hb-btn:active{transform:scale(.96)}
+  .hidden-list{
+    list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;
+    border:0;
+  }
+  .hidden-list li{
+    display:flex;align-items:center;gap:9px;
+    background:var(--soft);border-radius:12px;padding:8px 9px 8px 12px;
+  }
+  .hl-tx{flex:1;min-width:0}
+  .hl-tx b{display:block;font-size:12.6px;font-weight:700;color:var(--ink-2);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hl-tx span{display:block;margin-top:1px;font-size:11.2px;font-weight:600;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .empty-tasks{margin:13px 1px 0;font-size:12.6px;font-weight:700;color:var(--muted);line-height:1.6;text-align:center;padding:6px 0 2px}
+
+  /* 동기화 상태 칩 */
+  .sync-chip{
+    display:inline-flex;align-items:center;gap:4px;margin-top:8px;
+    font:inherit;font-size:11.6px;font-weight:800;letter-spacing:-.01em;
+    color:var(--sky-deep);background:var(--sky-soft);
+    border:0;border-radius:999px;padding:5px 11px;
+    transition:background .15s ease,color .15s ease,transform .12s ease;
+  }
+  .sync-chip:active{transform:scale(.97)}
+  .sync-chip.warn{color:#A9640E;background:var(--amber-soft)}
+
+  /* ---------- 확인 필요 ---------- */
+  .chk-box{
+    margin-top:11px;padding:16px;
+    background:var(--surface);
+    border-radius:var(--radius-xl);box-shadow:var(--shadow);
+  }
+  .chk-box h2{
+    display:inline-block;margin:0 0 8px;font-size:11px;font-weight:800;color:var(--amber);
+    background:var(--amber-soft);border-radius:999px;padding:4px 10px;letter-spacing:-.01em;
+  }
+  .chk-box p.lead{margin:0 0 11px;font-size:12.4px;font-weight:600;color:var(--ink-2);line-height:1.55}
+  .chk-box ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:9px}
+  .chk-box li{font-size:12.6px;line-height:1.65;font-weight:600;color:var(--ink-2)}
+  .chk-box li b{font-weight:800;color:var(--ink)}
+  .chk-box li em{font-style:normal;font-weight:800;color:#A9640E}
+
+  /* ---------- 하단 ---------- */
+  .links{display:flex;justify-content:center;margin:18px 0 0}
+  .link-btn{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.6px;font-weight:800;color:var(--rose-deep);
+    background:var(--surface);border-radius:999px;padding:11px 17px;
+    box-shadow:0 6px 20px rgba(13,58,88,.06);
+  }
+  .link-btn:active{transform:scale(.97)}
+  .foot{margin:16px 2px 0;text-align:center;font-size:11.2px;line-height:1.7;color:#9AAABA;font-weight:600}
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translate(-50%,18px);
+    max-width:88%;padding:10px 16px;border-radius:999px;
+    background:#16202C;color:#fff;
+    font-size:12.4px;font-weight:700;line-height:1.45;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:60;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast .toast-btn{
+    margin-left:9px;padding:2px 0;background:none;border:0;
+    font:inherit;font-size:12.4px;font-weight:800;color:#FFC9DA;
+    text-decoration:underline;text-underline-offset:2px;cursor:pointer;
+    pointer-events:auto;
+  }
+  .toast .toast-btn:active{opacity:.7}
+
+  /* ---------- 다크 모드 (폰 설정이 다크일 때 자동) ---------- */
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme:dark;
+      --bg:#0F151C;
+      --surface:#181F27;
+      --soft:#1D262F;
+      --ink:#E8EFF6;
+      --ink-2:#AAB9C7;
+      --muted:#8695A4;
+      --line:#27333F;
+      --sky-soft:#0F2C3C;
+      --sky-deep:#7CD3FA;
+      --rose-deep:#F79AB2;
+      --rose-soft:#3A2129;
+      --rose-line:#7E4358;
+      --amber:#FFC978;
+      --amber-soft:#3A2E14;
+      --green:#5FD9B7;
+      --green-soft:#12332C;
+      --shadow:0 6px 20px rgba(0,0,0,.42);
+    }
+    html{color-scheme:dark}
+    .back,.cloud,.fold-all,.hb-btn,.link-btn{box-shadow:0 3px 10px rgba(0,0,0,.34)}
+    .cloud{color:#9BAAB8}
+    .cloud.on{background:var(--rose-soft);color:var(--rose-deep);box-shadow:0 3px 10px rgba(0,0,0,.34)}
+    .sum{background:linear-gradient(158deg,#1A2129 0%,#251B21 100%);box-shadow:0 8px 22px rgba(0,0,0,.42)}
+    .sum-dday{box-shadow:0 6px 16px rgba(0,0,0,.4)}
+    .c-lab{color:#93A3B1}
+    .sec-note b{color:#B0BFCC}
+    .fold-all{color:#93A3B1}
+    .fold-chev{color:#5F707F}
+    .bstat span{color:#93A3B1}
+    .bbar,.cbar{background:#232E39}
+    .cbar > i.zero{background:#3A4753}
+    .st{background:#26313C;color:#A3B3C1}
+    .ev-d.dday{background:#E8EFF6;color:#101820}
+    .box{background:#232E39;box-shadow:inset 0 0 0 1.4px #3A4753}
+    .task.on .task-tx b{color:#6E7E8C;text-decoration-color:#3B4652}
+    .task.on .task-tx span{color:#77858F}
+    .task-del{color:#5E6E7B}
+    .hb-btn{color:#93A3B1}
+    .chk-box li em{color:#FFC978}
+    .link-btn{background:var(--surface);color:var(--rose-deep)}
+    .foot{color:#7E8D9B}
+    .toast{background:#2E3A46;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  }
+  @media (max-width:360px){
+    .wrap{padding-left:13px;padding-right:13px}
+    .hd h1{font-size:24.5px}
+    .sum-date{font-size:19px}
+    .sum-dday{min-width:80px;padding:7px 13px 8px;font-size:22px}
+    .bstat b{font-size:13px}
+    .bi-name{font-size:12.8px}
+    .bi-amt{font-size:12.6px}
+    .ev-when{flex:0 0 48px}
+    .ev-main b{font-size:13px}
+    .task-tx b{font-size:13px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  /* ---------- 잠금 화면 (PIN) ---------- */
+  #lock[hidden], #app[hidden]{display:none !important}
+  .lockwrap{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-top:14px}
+  .lock-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .lock-card{
+    margin:auto 0;padding:26px 18px 22px;text-align:center;
+    background:var(--surface);border-radius:var(--radius-xl);box-shadow:var(--shadow);
+  }
+  .lock-badge{
+    display:grid;place-items:center;width:52px;height:52px;margin:0 auto 13px;
+    border-radius:16px;font-size:22px;line-height:1;
+    background:var(--rose-soft);color:var(--rose-deep);
+  }
+  .lock-title{margin:0;font-size:19px;font-weight:850;letter-spacing:-.035em;color:var(--ink)}
+  .lock-sub{margin:7px 2px 0;font-size:12.4px;font-weight:600;line-height:1.62;color:var(--muted)}
+  .pin-wrap{position:relative;margin:22px 0 0}
+  .pin-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px}
+  .pin-row{display:flex;justify-content:center;gap:10px;pointer-events:none}
+  .pin-box{
+    width:52px;height:58px;border-radius:15px;
+    display:grid;place-items:center;
+    background:var(--soft);
+    box-shadow:inset 0 0 0 1.6px var(--line);
+    transition:box-shadow .16s ease,background .16s ease;
+  }
+  .pin-box .pip{
+    width:12px;height:12px;border-radius:50%;background:var(--rose-deep);
+    opacity:0;transform:scale(.4);transition:opacity .12s ease,transform .12s ease;
+  }
+  .pin-box.filled{background:var(--rose-soft);box-shadow:inset 0 0 0 1.6px var(--rose-line)}
+  .pin-box.filled .pip{opacity:1;transform:scale(1)}
+  .pin-box.active{box-shadow:inset 0 0 0 1.6px var(--rose),0 0 0 4px rgba(239,109,142,.18)}
+  .pin-box.bad{background:#FDECE7;box-shadow:inset 0 0 0 1.6px #E4694F}
+  .pin-row.shake{animation:pinShake .4s ease}
+  @keyframes pinShake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}45%{transform:translateX(6px)}68%{transform:translateX(-3px)}}
+  .pin-msg{min-height:20px;margin:11px 0 0;font-size:12.6px;font-weight:700;color:var(--muted);line-height:1.5}
+  .pin-msg.err{color:#C0402A}
+  .pin-msg.ok{color:var(--green)}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px auto 0;max-width:306px}
+  .key{
+    height:52px;border-radius:14px;border:1px solid var(--line);background:var(--soft);
+    font:inherit;font-size:20px;font-weight:700;color:var(--ink);display:grid;place-items:center;
+    transition:background .15s ease,transform .12s ease;
+  }
+  .key:hover{background:var(--rose-soft)}
+  .key:active{transform:scale(.96)}
+  .key.fn{font-size:13px;font-weight:800;color:var(--muted);background:transparent;border-color:transparent}
+  .key.ok{
+    background:linear-gradient(152deg,#F492AE 0%,#EF6D8E 52%,#D9557C 100%);
+    color:#fff;border-color:transparent;font-size:14px;font-weight:850;
+    box-shadow:0 6px 16px rgba(198,74,110,.22);
+  }
+  .lock-foot{margin:15px 0 0;font-size:11.4px;font-weight:600;color:#9AAABA}
+  .wedding-resume .keypad{display:none}
+  .hd-right{display:flex;align-items:center;gap:6px;min-width:0}
+  .lockbtn{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;border-radius:999px;
+    background:var(--surface);box-shadow:0 3px 10px rgba(13,58,88,.06);
+    font-size:13px;line-height:1;opacity:.78;
+  }
+  .lockbtn:active{transform:scale(.95)}
+  @media (prefers-color-scheme: dark){
+    .pin-box.bad{background:#3A2118;box-shadow:inset 0 0 0 1.6px #C4644B}
+    .pin-msg.err{color:#FFA892}
+    .lock-foot{color:#7E8D9B}
+    .lockbtn{box-shadow:0 3px 10px rgba(0,0,0,.34)}
+  }
+  @media (max-width:360px){
+    .pin-box{width:46px;height:52px}
+    .key{height:48px;font-size:18px}
+  }
+</style>
+</head>
+<body>
+<section class="wrap lockwrap" id="lock" aria-label="잠금 화면">
+  <div class="lock-top">
+    <a class="back" href="../">‹ 비서실</a>
+  </div>
+
+  <div class="lock-card">
+    <div class="lock-badge" aria-hidden="true">🔒</div>
+    <h1 class="lock-title">결혼 준비</h1>
+    <p class="lock-sub">4자리 PIN을 입력하면 열려요.<br>한 번 열면 이 기기에서는 다시 묻지 않아요.</p>
+
+    <div class="pin-wrap">
+      <input class="pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="4" aria-label="4자리 PIN">
+      <div class="pin-row" id="pinRow" aria-hidden="true">
+        <div class="pin-box"><span class="pip"></span></div>
+        <div class="pin-box"><span class="pip"></span></div>
+        <div class="pin-box"><span class="pip"></span></div>
+        <div class="pin-box"><span class="pip"></span></div>
+      </div>
+    </div>
+    <p class="pin-msg" id="pinMsg" role="status" aria-live="polite"></p>
+
+    <div class="keypad" id="keypad">
+      <button class="key" type="button" data-k="1">1</button>
+      <button class="key" type="button" data-k="2">2</button>
+      <button class="key" type="button" data-k="3">3</button>
+      <button class="key" type="button" data-k="4">4</button>
+      <button class="key" type="button" data-k="5">5</button>
+      <button class="key" type="button" data-k="6">6</button>
+      <button class="key" type="button" data-k="7">7</button>
+      <button class="key" type="button" data-k="8">8</button>
+      <button class="key" type="button" data-k="9">9</button>
+      <button class="key fn" type="button" data-k="del">지우기</button>
+      <button class="key" type="button" data-k="0">0</button>
+      <button class="key ok" type="button" data-k="ok">열기</button>
+    </div>
+    <p class="lock-foot">쪽지함·기프티콘과 같은 PIN이에요</p>
+  </div>
+</section>
+
+<main class="wrap" id="app" hidden>
+
+  <header class="hd">
+    <div class="hd-row">
+      <a class="back" href="../">‹ 비서실</a>
+      <div class="hd-right">
+        <button class="cloud" id="cloudBtn" type="button" aria-live="polite">시트 확인 중…</button>
+        <button class="lockbtn" id="lockBtn" type="button" title="잠그기" aria-label="잠그기">🔒</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="sum">
+    <span class="sum-lab">본식까지</span>
+    <div class="sum-main">
+      <div class="sum-date" id="sumDate">—</div>
+      <div class="sum-dday" id="dday">—</div>
+    </div>
+    <div class="sum-next">
+      <span class="c-lab">다음 일정</span>
+      <b id="nextEv">—</b>
+    </div>
+  </section>
+
+  <div class="foldbar">
+    <button class="fold-all" id="foldAll" type="button">전체 접기</button>
+  </div>
+
+  <section class="card sec" data-sec="events">
+    <button class="sec-head" type="button" aria-expanded="true" aria-controls="body-events">
+      <span class="sec-title">📅 다가오는 일정</span>
+      <span class="hint" id="evHint">—</span>
+      <span class="fold-chev" aria-hidden="true">⌄</span>
+    </button>
+    <div class="sec-body" id="body-events">
+      <ul class="evs" id="evs"></ul>
+    </div>
+  </section>
+
+  <section class="card sec" data-sec="budget" id="budgetCard">
+    <button class="sec-head" type="button" aria-expanded="false" aria-controls="body-budget">
+      <span class="sec-title">💰 예산 현황</span>
+      <span class="hint" id="budgetHint">가계부 wedding</span>
+      <span class="fold-chev" aria-hidden="true">⌄</span>
+    </button>
+    <div class="sec-body" id="body-budget">
+      <div class="bstats">
+        <div class="bstat"><span>총 예산</span><b id="sumBudget">—</b></div>
+        <div class="bstat paid"><span>납부 완료</span><b id="sumPaid">—</b></div>
+        <div class="bstat left"><span>남은 금액</span><b id="sumLeft">—</b></div>
+      </div>
+      <div class="bbar"><i id="allBar" style="width:0%"></i></div>
+      <div class="bbar-tx"><span id="allPct">납부 0%</span><span id="allLeft">—</span></div>
+
+      <div id="cats"></div>
+
+      <p class="sec-note">가계부 시트 <b>wedding</b> 기준 · 매일 밤 자동 동기화</p>
+    </div>
+  </section>
+
+  <section class="card sec" data-sec="tasks">
+    <button class="sec-head" type="button" aria-expanded="false" aria-controls="body-tasks">
+      <span class="sec-title">✅ 준비 체크리스트</span>
+      <span class="hint" id="taskPct">—</span>
+      <span class="fold-chev" aria-hidden="true">⌄</span>
+    </button>
+    <div class="sec-body" id="body-tasks">
+      <div id="stages"></div>
+      <p class="sec-note">항목을 누르면 체크돼요 · 체크와 숨김(×)은 폰과 PC에 함께 저장돼요<br>
+        <button class="sync-chip" id="syncAt" type="button">동기화 확인 중…</button></p>
+    </div>
+  </section>
+
+  <div class="links">
+    <a class="link-btn" href="https://eblovekk-blip.github.io/bina/">가계부 열기 →</a>
+  </div>
+
+  <p class="foot">핏자 비서실 · 결혼 준비</p>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://accounts.google.com/gsi/client" defer></script>
+<script>
+(function () {
+  "use strict";
+
+  var PAYLOAD = {
+    v: 1,
+    it: 310000,
+    aad: "office/wedding|v1",
+    salt: "gLGoPRz1GPjlLYX2s7bz3A==",
+    iv: "Uz87feiOub6nduZ8",
+    ct: "gxJNCmvcq2jU9drVhJUuyv8tPXVtZ19OBXHjoa/rT+u0EWTTnM6pwTXO9uw1cbFWPKBOmFK3dwRAliux6O6GEKPMZrM33xESsKaALL510gxbEiswAfiQ5t6cqPnyjkZeU0zbVdnKEJsNhoCmnmqccEB1z8ARmXMwYFZ31SmswO6qQL4nOi1eZF3OwlEg1e9ikml6qmfVlzAS/amcVZkg9j0W6SCvuwDR7ntisrImTfcr9WImg3p7l01lxceta9sjDFbxVNGIFws+9NXTStg1Ei2dKohgFg9V32mDwaYG84diMqh2dZ+psEMN552AfVsTb09/St9BNVdTsV6UmXwU5abpUFt8uOG8hOUdJMkB/iBmEoUOiGqlMYmSL8vSXMTIePmxhvktSBt8OfaAk+qQ/FKw6Tr1/Vy4RjXC5qtkipKmQv7Ru4wPvTk5kqLmUEb2vnK77U22jnyWugTTgKMAE3LVuO64Nv+Z8SxD29wy5PogRtazd0rIjAYEb40DhbREOXUfwyhepd0pKt8CZ9SzOnHeOVgfNlgRXajhlk1F97XgJbugNLBmzWXJ+Ll010rS3Gc8iPXc+H6g3xc1hV7aJBh64xwpeGegN1m5j2I748lt3pWuKI1ODd5uLphC2VVCsVsYGSePfhuBfeYqbrpuumFfL8AZBT4WoIUUiPzqVID7bzzpcc9wU8nIqLHJJ49fxzHgab8PtpJzhdUgVKdoowwHGgdDu5ZPsK9so3DXPJ8WCb0uSVO4eR3ly9GMpHtjTxr/8gycH52guR0fh2Uu7ee4pnCsUM8sePkYvmeX/L97AxZuIamLaxPsIEH1v7NNuEiGOgx6V1zvnFKqZjGZy9S0WfHR6eS+JMsq8GlgjyreelYWTST6Z0wf7FhUWaiyMd3WkCVLk90FJnUIjDU2nzYmnPb98SION1UlI9Wc6LciyRz6RKID15eY42Hf343qoMfk33gZuKYtccuUf4jAI0BvukVjhbIVyfFkV49QKlN5yCIu/szgzH7uPU85Qm02auAwICJ+hVRkxeCqZOsXfUrsHFRW9ozVUhzI5RbnfKOq12mSywXRa2TvOrGC8IZFKpIhUTcJq1SLt4+4uI1OW1uXwkx8XdRS/SnETWuUmdkynEtvVgpmVyo3GFz66rwU0tgeHczMpi39c59uNYsBThosgYGTsHDCbltcgLE+Og8uHBg+xH0tSECZto8qmbR9uZA3BLLWpqiJInpxaEEHo5ezfeFuhZDd3WzQyOoRYB2pMj64OgJNb8Gua8PORc9MI4a1GPY/ofCOoLKm79AL7C91XbCNW+mGqKpI07urvzED8X4pJK/Zl2Pzv34IiA9tK5epyGx4C+DkWQLu6VjjJNnZ5pU1fNFBGH9WjRk9tSlRF+e6S/l/yIoZfJWlz7DMQTGSpVI3m7vs4lmnAUge0+isgbYliiqE7WpPk3RrIs8JE+WOfKg+gsxkM8AOwIjSO2DSEMw5V+qJiyXV03W1j6UKad9UoQF9gmK9h3XEV5zv0XCA5V4Q8z/HAoqnO7C167NIMZ7VZoQuy5TOwmwK6ge4Q5RzwQJk0pS4aX5VWU5IWC4SNG4YMFY2EKVf+yl3CywyKvXjYXFoaN83nb08L6rjhmUtLlaWzZl9ODGnIKQ5U37Cl6MoivxwI6p+Km+g2xGFUpt1TtX88jpEg51kQ4QR5qb8SLhUqc0IyL9uKXbUarSFDtlA9A9leMmA6RaMAG8icMCH7D4ax/Mu1nQ2B/fgPmkZzf5+Dw9NFZ4mBxlE3PZcWr4EbonC/MIWNaFvyK/oLM6liN0YsZlCQoqZGBf6kxINRkIp4xzbBH9UXqC9Swd69z4y58wx/S4jmvx4v8bQm6EdEAOKCi+aM7mLq6gKFVYioKJP1AJdjEHQmJE/qe29HU1tV9pYF56RsyNawMFiD5yjtKJtEDiaap5TxMw5JgwzdH/1kuHwd5/eYiZcXK/JSDHLvqzKoZ0qbVaG67iEluMGtO/xVZK3S0JJbjUeCEqqRc65SEd3miPEkJrL3PWBmtcH1igAL+sOhlLYYmjjfuzM7sdO5qAAElMdOmU8yJ0sm1VUEBbGCJXLFpasiczjD4YbDGLDF8UCx1ybyumREtwSqramTqvPeqT3akIN9zMlM/qTGwbDxSlnT+1nehqGWKVlu+M94u+AoEpg9jyf3uDu4R22KxSeq2HkeDL1pTT2V1oQu3FXoDUmAPvEjnt5zhAaw7nP/4tJHIhclHXHWbT8Bcc/bk+rqUlsImk9gupJsZfb/K8OhSsBlR6Nawt1f0f7Dq5eY/8uwshqZbmIPhdnPKzi9R8II0hswUOmZyP67QpDLnr7dlp6/ZmeEv3zRLsq7hgqVOgEJrH2D8RGqx3XIIAqQBdKt3nnlUNDr2baT7clqnwsAzFLrfu/Mhcs2hxXLH686o1Lepb8f+BrOPiwMGNwVQ9pu1p9g9m1IOQkSAOOxZcmtTfJUclWM7nRe2jlWgVOALddwF4VowemMAQtmDNjrCcFJrC3G9ae5kIbeVtZkj/xwBrJECODGWvGT6sESbN3YxdAgGhpC3rS6MNjw2w/dSJFgyG9O962tH+C5OkpUPfpD2CeRWv7VwzG0ZA/Wx2nCbOfo47U4cHuYZcx/tGEYJxeDLBsjnx2EiaKJ9+Gwz9LXjCLyhsISQzaanb2KpPOvzUoyhUwvRU+n4ok6tYzmaLn4wddeOaogitNj42SwnTydEXyz5EDU84KXDi7jgtkR6doEFCkLdLB0N4ogDN+Ei62stpNy9PennV7xa/jCfi8O5KfUEPIAbKAMdVWmFV5OIB4PSm2WUkMHQWTkEvbjqavcOjFiOzJ0ZN3ZzPyY7RMwWikSmOiYg9cVds14ExAw+tC86AKZRfqMeq+iKXP3xjboak+6JR/rLvKhYnbvYAOY9QZmzNhBZZhBPrumnSpJlCEA9TxJbrs0tdqQbwc4vh/tMTyvsCMeMmP+vsqxQSUsyEbu1BJYgqIzAYs9D2BwYmxtSlknlKWfwuTiK5r+UcpL5iNZOBjJCLuoWbYwE5vjBFwcXeI/N4TYh6/6nzT7zKmFsxzmSgPNmILVxrfxtOPaEtOFISHK/rVuopB5WzJ6Hv4xNNe9oO2mXM3OhrsznFZo43AfvC/8Sc/FNQjKYt9ha5xQMXzXXkzo4Dyk5Pd9MyKt1/OV5ZJKIYs3axXqExQzCKEeYtAz/7j4k+QoFmSElj1B1gwNCtFpsQ1p4DbSXPFeUlpParK60Wkw7ilkXH1GsGY1n+mxHajy2+8h21Fn2OxhpOnN4ucCbSQp/HHCQzWLLseQdyxiDEKY0zXZkNtUbMwudPugR42T5gX22WRboC6+8pWgn6MwTwAvFV2bsYJAJksjcCo61EshtVTgyhOMKTlo+78fxq8YI9IP2AaRU857PwIv1wFVlLmhpNJIF+96BoK3VHLfumvwwpBd/7FyM3z20JZgLMjIKKsbekRonC23ppzqR3r1pIJSsdGKWG8buiZsv5zxVzQu6+vtWphQyTesyMgQzPeJdoqriqsbQj1568lU9GY+dFPXnqZqOgN6zeGQQzt8Qs1m2ObXJnhREyNwZSGvJN2Td8FfScyWBDaxhZZ62YTUu1VOuoJvpHW+6lNOuwKw7C3DArPMsg12GCZsXEaHkXWZs7hX3HRtVcbBQ4Ag8SKLansNkEkkbEhBFszIMJEqBHR/T+tO+98YV60Yyozg/DayvacUNvXQ2hTjaP4mbUbaVN8aLbdPTV9y0/VXAbxX0HLK7qxsj4UZPKfo9fBE+sjTaqiIemlykLzmo3J0h8xO4m4fHg41qJR2zam3DXdoDyM4Yqz9xxXO/d/LVRsrepG3T+XWqJ1wo+zRMt4YKmZu6uRNitsCCiBKqGaDSU0aynAtwiQWS0e2NBVmJMU8v9er9AUqYTpyY27CZWO/rbMIXVpHPlx2q+Za/wcyhwFfnt/MvCssbnVkpQzBQAB7mXEtchX6v9b5bx+ivSwZ19KfoY8tQCivA9IVuP4OpsFMv9wbx3T+WBM+FE7NDYeoyW6p+5mwkENlEMkfe3bO/qyiTKA6cSI4jFpu+mmxpXl8lSxhfkgGQRzkCwOHebKoj96bT5yFmLerujZVYj+FnN2TQK/n00RTYQXQsEYTElyFXLT7oIv7V7lhptj25E+hVJ1TKTLi/vczG+SLuqA+YKKVO+wMOBlXJ6+5zSZapxcXvgFNoYkk0/R7quZMwHd0XGZ4OnANOULObz7aIJhpInMUakUTyP5qjofco+uc2kW5Pn0U0Ld2WDA3SvFrqxD1eaZ9MEl+fWR6iOVASCkY1UnN4U7CuGgOUD8soDKNfbOelxiOA65S2r/yU3Ambr18g+UsI4NuDLABG7ub3C0pCTqG+iiBt35wW5/DMIT7LtLWkT218rFCSBOKTsDCc3qBm2Mz5ypXHNFeh6Ef+OmDjECpVBMsRzmc5GUdLLBlocosfDyXdr9BNdYvQOojP1YxVlsAqi32a49sCZezn3mitfUqiUctspFm/jeZwdh00THhRwJont11AGfCduzcGAgKI7OSd4k3aOx1MbajdTiCtAvTDExGj+22XMvDE+K463F93jf1I1W3QtRuXtpYAR3V5z3+cA6JaAt6rKbtG3aNK+VBQz0Uayi3v9Qvix1hFB7df7VHVpONkmVBhiqoQUs0uS650eRIGS8zShbPARCo5i5WciQWnEMTegst84HL/eb4Tzl0PbteRdmsezIi1HYHsyOP1yfE9lU50NqUB6LT8fXh+UD910wHNzG99Oz2sbmPRMdT8CqU8P/uBel7uKobMwPIAF6Cqt2WqQdBWrx8aJkDA/i0g0GRKbk693/+DUtE8xKQJKQ+iPsFCTwDwtO1Cwo/DVE9cLob4LE6rKKSNEDZtVLZSywHNCPZkOztiZoonaL9GrE1JCBvXaSXX62m4bIViA4tGUsBlBzbGrRHe0xgU9pqKTJDwMFuhiv0jQYCBleaAbEpsSAybpWk/Vvg3py58s1eHFKWdjSiTnRueKWJC4jAS5jYdEr09dHY86qe1cUGJB6BR8BWIktfMmVxTdA14045jIFovP/63jkLHI2+gRbLRVVywEyoM6VLH0b4mhytyNAR7vG166mRy2xjU2HMcsOMrxpxzPUnuCofoOQVzPPsqOO33jAHFQbzsnqs9jFr2utu4a0xn3OMmtRxEz/8NKOcjYAX7onhK96r/4SZxhZvDRTCVzOp3CK5t6JwUnZ+2ZldVCUbWj+xH5D0mUCmXPDSar89WqqxrFQTRP/UXbFstO9mxyrZlbhWZnSmSmd3438lyLXyJFryLvYONHQjmtpXo/mlBpfoH8UeoWbre6lSlXLK96F/+JsPJSUTgtqjKrsoONBzsQ9jIxf5MEOvLjj8nO23Alg1Rzhf+f8LXy+2B2F8VL/u01jSE5bM81iMjFaMpxW+iRs/fe3HVWB4DadASZvi6IDH/1EX1lYGJEZROs3OHMXNPb4T6PvBJgVx+kY89G2XezHlgQvfkAKddxNYUHRQVNTPyGSc0j1/x2z5INy4jd/6gk9trChRzHD9E/LqheQngiTZ0Ci2BO2jE672D+kzTJw80612Z54EQiLeIPycSxJZBQjjo+VJvDpCHQZ9TBjjaKsG1b18z4HdRfLlq/6GKxfTVHY6dUwGqn82iW6j04y67OXl8hcyB6Ez0e+/dhIs/oonbLvM8ZmbHRBDfBOTKLT3b7VuBmx00+MmUTQbIVLqVKHdyMRSwvDmNH759KaWWDEaWAnaf8fzbuB3YHESPsMVqD/DZ4OWhPLQuxNmBRmDEIRftB8flqhwJO5Y7xOtAAxOW8dS6u11RWVg0RNxErx/sPCMqEbZKX6ozlLGQHtu5R2tEgigjEGNSfQlw0+37kO/hHdCuJ1NRoAl5OHH0FQgIGRU1YLMd1ZNQdorvMHPkYc/w629Ygh8gBSg4LcAjqM+7eA7UE2y1XXQc6/VS19yyZPRHYDtiZwKBB2csmJcHNV8BVdSkQgBjST2G8B2Ub85vzAREhWxDRXfNdfs7mw0Uw7wtXc9bh8npKQEQev5z5hCNfIpPiZRghmI3x5MhtT6H1EtfvBdS4LqPYj566TN1y4u8NjQ0LMpcONdHTNTqD/F3jTbY/LzIMa6av43YUUZHlabPDLtGxQADhbrnOtgCQhwJNfmuE5dYbyhQrtuFI7WkuvnzrKpVuvOwF3ZIhtIP1DHI0i3lAn/AHjPrdsWauUQNBYyo/aWcWpRYxJWKurgb68j1RB6R0+9yRZMOvyTsnUQoQYUWX0MtK5ENNqqqRTyx3dKPqwdprDICk0QhUs4DCayI2Z5yPzuAuQcWaQnBctN7LDAJXSL8QV7NmhdkLLq+wxbRVlQaeAoPFGPiWz19nMnI8f8Zs4UwYdQ500RzQiRjAfYT9cEXEUEQhtAL3KJmWVsKYPuxnVdeGn/OcROIVHhVgHgTzuau9OZqEXaprcec8d4LGj4b/s5ntyEUs64sJq4o3dkZOJPtcvWe9apDjyPnnD5cCfR1MdKumAGACcKYKa833mWr22LVR+HcJBB/AhpZkWMt2avJjdyBJrJGLhb9+W4Wutf9RqZtxQal7RPaYJot4/cXuh9hOZomH98eLEB3fV5stbBGUOdlaU0MOtNepfIIAZ34qKWQGoH5TY1/QkdqwSTl2mv5nalS8yXNEOuljxqZBX8qNYT/H5Bh2rD6xHOyu3QwBmd4PMcyuZmBlJmWoD63eplmT0gQVu5n305XXxrgcqSsCYBz9CO1Hp5D3z4JnWTyYQUIROV7PtHV1EGhzjX6Ae/dip4SLicQ3buFRCY/Ga8tVbe6A3AQWayuVcks6BdOvXowXTPVlgdFAo5TBo1gv6M03QGOil84LrxiEMPQb4FxWXxiKYlyxEuLuDS4PqrNW/YRi+RktQ3M0vvWmSDrzIKsFuOJIIkngxC3EUqVP89h3SWpfL0Av0ZbI52RvHhLyTtvdseM7erCWNZrBC3ayT/rbJWI7EcJgnuLY9V8tGPOlYout8QlO2/jN8kTEDua1h29hcVywuFHkoZQgfxMSlo1hezc3kl5IxRVBjfrMnPa81KXkx6LaxO4MrwxtKqSo8f7xChnm3SnPoxCQJUIUWmZvW5mIio4jSB8y56BJlvu/kvpj4Q7+kQjUnj2bz9kQIUv1+1IaqIupjUcpbd9XHAOGnlIOlPxhTrz8bcLkBYhBBCHoBGrLD13CXis4QtGPNW+sMiPiiCoG7rLYa9zqTR0jl7gyTROlau8Hegu+YZuTxxp8pth/QNmwexBfdASheOzIRTv2MHttZtMT+DU2nZvpPHHJAOU/p/gYAoy5EJoBNY+QWbzTfF2OonqPpOVyS67uPuBrwMUiYJqBiP4SmrsGFohTTDzj4T2y9CATBzD3UvnLfaH+DD66Y+fCXPfquenE0tM4EVw87Eb7eR84IfnyZ9br4E5Nbx9tMSSSA0tgKY0GuyWYnjEPDXqaQY9KTED/Th/X3WDXKiE9v5Eo8PsGbhyh/w3ydSDzw8LHHz4LlZ5A3EWR7CSnYeC5wqxfSUHByo3CU1+G9wo7+VCIPusy42/r5PQMXaIBj3ScXeZuH7jBXGxgL1RTf3tHxk5/cdsvVKlpphF5t3ZYzQt0b/qMud1wVyI/AYfBBUHvutRO1X7V1VlAMGxZ5kdx5VeGMn2MA1U31BOEVV93n7Bv+oL0uaNKhyDmfevvMYldF2SFPhKoMEOlVFzZmdcEmnqD4NCp7OUQ+5fO7FtNINLMDHCJOa92xJzhVQD9BVP4ZqeNFIABbgQ24I5tn2RqiN8VnDZETt11o6if53p5gjifnUaOao1loaL3Pzif0F6WMQvUkEzLZAFmGT+YoAilryFIHLflQgn7aF/OjnkdGtbCxVRVTwLUWNnpT2Biqh22ZV9TVxted9Vkzzy6RpWEfbQ6wcfPTlUSzjOcNAz75FwkwQJLwfx6cJH6ktHkHqmKM5MzR8/LZT1hnWf6i88i43oPVZDtVaf+dO7omRgjlap3D+8vfvlJVewxck+mBZ/kZ2/ZiImBwWEk0fb2aO8NdmtDMRIoKCz4I3PBBErcYhztz/Ynzr8NkMlOPGkDawrRF1I0GTKleucsU+Rmn7bGHju0WLWZBjrrCzAt9Ys33bazOl14UMZGH3eMsTtgjnF7xKPlWYOJoc4whqoanEVudRUTnMSZyB7HIYxOQVXEX4na8BYmX5GDaXiyMvj1jJaN/TqNpUbGQa/ho9hpbj3/UzhzcrExFXmPTQd3wlXnM27fW9OLHPUa7ivNA9s4adUVLsHdwtAjrCNhXVuX6K8iq8O11d2eHkl2TggT732gfQ8htjHWoZpgJN2tqDqSrSfebzQF/3etckftpxiDf9Pscv+oPQZ4S0A7r6iV9xQyWmzNYPGPc8xQZEencMLgF8/wSYcWq+VtLkB5xaIrsv5DwBjLcGGkD5dt9nCNVc2/Dk0lRZS+o25uKR6+cAhBE8w4BwEHN4sxHou0emLqECKcLF/LTiC66WnrtJLNsWO5TXGAHjDAqWmmtr0d17a5pmzAuNuCV0sb1RIbKoSTnHcJPPHckYQyl67pANuPJ24D3I44E3A1V2GBaT7iq30wIjmLHJWaDOLD9Zl0oAjf1b1WjRnjeyi8mzZgJ3KA6zCfrCdXw1591Ly/1NeICCVx0wYi5buBLTatRU93cyf6WVEH/WdienjvjnbBA63EzJk6yQTJiGzobYtsqpteK2wlVbaQIVSk7eSlzU+TYKNpMURikTWJK+0jEEubztbA9MVn147pOIC9tfBD/fgXKmrkdp7LikIKitVHOqHiz70GNgsHa3u6P1oV9OcnDoNA9tNDCZVfeUOrLMYleYS5LxC/1v8l/0fDtUVZMZH0KNLWdt56EyyKos8r1dByrVpCKu5ldZwmpx8zGHMm5PAZWFNce/jZYnsqbgexaWlzwrooxbM7Vk1L5L1gqI1D+YWp14SUq4ezJB0pa1ZypEQd1z1q5gotedVkV/pnXOU79aD6JQ2pwAz/ygNaFUt+H6X4nsCGDvxCwQs8MJ/JQ3bM8suIrf71ogJdKpyRajyGEtkqn7wA/WfNflwawNTClWBWReFdyOVWP0895hp/pwwiHx/A37ANWpx/Nno1JpffrZJVaceOhqih6rDaOGlfb6M/L278nOXApvXSQVh/QCMW/f2UKRj5/1ENY5vJK7LunG8XG/EXybxmnZ2YcGIAFm67Zip/m8xh5L8qxkCw4c3Hw0/zC1KQbsO6Picf2ZU6IzP7gMnee5PQtde9iMGDLmJ9m6bNsmU1zATnuQP6J9UjthrICH3iZ4KII2iIjBwggHif83eIU8yqv8JWdTtbn2TxfKScf3WRVlHlJ7q8ztLeLqes5J34Lh5EPAcQDp56yYSb6ZioFZmM/ASRKhK2HGZ6Cd46lEjW8dvuQvckCr9HjPUu4gVrl8RoBvabZsutkWcjOWE3ejw6IS3zlGXlx0v7dqj2Gr3fbXhI2Gam1rXxo995xAXCgehtmgYhIcssAm621RUetVeEXniiu7R0Fkc9X3evwDVm8LgroB6kyC89UUvitgpyXiOwt+08lOzGrMpcpEn1VhloQcSYVN9acfsEv9Mas4KXxJsnahxCf9F58enWOqXE/76tOpsNscV+CzNOEKSWz5mbqiwQDo4k9jQdJtYVPlWZORLePGFcrB/AfU2NJiJNHpnLTexkgkXcpUzOywo40wQsApcWi/8sCnx4nkWq/k3kmgD1JUKIr1u7Q8jw+95yigEjBfs8pX99LiwxE/2iEDoALNhckZSaGYsWA6JxSYrtuh5Eg8mChh6GXj9iWsmq3IsFHbmT5h2fXwKmvr4c4fxesSiOKYuk3wXQXS0LTGleipcBGwHumwZICT9ZBcRekVM4Dxj8YNwgP38y67+qjxr/lSthO4V2kcqbKrQDClVRS0VMHjtuuZgwpg8aausgg6sbVnr1areoQSzxjHAeZj0VlW0/te7SuUBUwCtvxi/ad8SnJ0wN6EhmNYobwda5oirr4DviimWK5UXb8oGmwAiY06Bzg2XVGUoO0rjfy1Em+7tkEJVVjDyrDghfNvcmMbSqOpeQsalh9A5OBJyROwXYZfrsQod6XB+7bLNjb2cOjWb9KWNizZbGYG/tMdSDMzEFmfRaDxLKJEj7ijTeBaP0qiSkfyKR29Ykxhn34gTGaPVHxtaFNEA7r+p1OW43MxpVq9iqVJEQ0V8RY72uasrjfPG18Gt1ZygJjI+mbIoT4aNA5PBXCjQx3JggHJCNmunGWA8urWhjQkgbsiYdtUkMVDDxSgljtAzzop7yoX9KItI+z6EmKtbk0Z6ENRyBUBikYbp7gBY/ePxbHg7LhdhFey2deAPMlnM0kHHrQFMKTw5o3E59V8OYpHESaiImgj9DEdN9fKK8miT+8OF1a0JFDxlqIRr5rWfG8CqAsBInveZjVtyd51P1ak7D95pk5YBD5KyrU9S2giDOHVFfQVRfhbilZj32MFoyBqIsdVOTVOqx8horbRtpsepC+ssxJBFvA/HzbieqnEGdz0HAYb6AhxpK1oTelKQCdtzxJ6+lE7FgoB96/YiKuoGlQa63cDYyngXhizsz6ertj61CitBzoZdle+hJpfgD0Ggi71NF6jdazxTukZzKRLzAvbFlhAnqu7Z/1RlrGKV9x7FjGfPXMnVVR03OcVHae0TDT2a2wGxh2mYMMawLH7hHo0Wz5ii2o1My9AwMHWdo0d72WXmHSEAo9Yg+0FnH2GhXCHgRLqkT6+i2xdfWFDoMpnPvQ5LU03mjfwjKu9OUhRlg0LUONn1hhuoq0Gj9rk8W7giOCxxe5SRM/JwCM0Chr0Rw8XSRpBr7mmg16xb1RDY5wVf2wffU3kbz55hZpjXSEhcgH05Isx+XLe+gAkpWq8kYqbhVWdPVVIXqtzirT9WowU8OJkIrkW5e05shJgAP0wTh2STPQ7fTxZVAS5+hVn9xDI3cHvE0fTu3fplvRC2W+gbc6zqgukbyJ8EcRo7iism4WGN0g6uQnIlQT5RlVwlMb0NHzxtOthz2WNXSUl4KciqtlQvxOAcufeSGnnqaYRt5rWVK6EkQtfPy7CP+a4lL+fw9NvVbeedo7nCNYvAkEWVQV3KP+sTJ/xiYb7CHpu76ZAn4emqCwGDWsOGFiC+50OXTIeMHMfziGng4A/y693Q5Yab/3fff0kaieY8LisB8lqFS6jimYDADB1lbqY2ZOKHEMJC/66ojBn+qAfBDqPMiC8pCyYzSyi7JoVDA1PP/V+aXyioDzVPQDvhSsFE+rmkXsS3NO5NOP35AShKJKHzQZfyYssfDB/LbvcG+DIQuh96ZweEagDEBDRhCJKnq1268Y9yMdZaqfN4liBZ7mquHyzdvx5XuC6JnCZHumcftTuVMzSbCfNTCN6qaCao6gDVQd/bZNPuhqeJv2dBpQSx1k2NRSSOsWsJobThAscHIpbehveIB1MihqtX7pZZqCil+8tWn3rNZHlXcaXSmanbHJOcaw71OQyxPiAo291GaRij7F3PJnv42+2/1anpmFTlkLBoLOz8ssUOYGTX2z9y4Kf3z6mqu47c3xiYAhNPVOBDVj/XwlGmTL+ygSzI47mzcXoy/a82HxtqTXlMfEKPyC9bINUuhNx4LIHr4wdga6OQoVNqvTUEM7Tet+2CAf47c/dzh0+4z4cicbyEb5RhXKYTcY0bHkLCU2K1dBA5pYY5GcGGqnWBWhkC/iz3xibqXxNvd9TsFlCuWT3Uv3DdvTqLm47h7osTPCGbKF129448rrMFKcawy5U5G22WLlpx33/qvmwxNK6oDFZm6Ei8uFA5eB1gmYG30V95gp3e4mqOud3WwXQ3QjE2WCVDw+unkVosB9symsfIKUpN+gzMj5m0NLMP669iDGkcObxNWRg9siaTvtlyVR0l1iLIxnMuoLdk63JLOC36LG4OBWWwFipv1X3MaxMSQJKEJhuuFhOveuOuGPMqAMfVQOUtK+YSIP1ZPEUQ+aAR9jE88k752b4VKldn1ha3wbte2Au7TxJCWLlOBzkdo+HLiGVcfMa+s1xzjTTsQsvAHsW+lnHYBkUIo7YN0BD8Msq7bREMFUjzp0Aot6VAatDI5RB+Mkc4wTXZHjJ4xzSb/Go8C+0Hcpe/D2P5E9wI2haFhLugGmEyqMFU51VOVa8N4zZjoHeOhcJfXsJ2ctbqlzp9Xa4w+LVHl80ANQ1LtSwBiko7Q0HSIGbXoYSN8KKfThD6R4qSXzxmqGfKjri78RVtSafwgpKPLkU4wcg3HVpFpE+qYOJBLuOdyYaz1xPYrMFOMj/wvJqwctjZAPjRK+MNnag30J9IV70K+VLigBZdoyoUpGfqNDHDOU1pwL5dIooA3GbLk27+xn8WxI/DRdspMB2ay4vuWTTip5yOSyUSgmidLNne3VvBV2b1YWnkhgvMLrMabvkiHbDR4GUxSM96jH5hFOBw4gU7N8zTo/v8PXtdo4ivonGlYV93UN9cbzf4pdM9bXCZF2ur/Pjshzcqn5KnFicfce76xewBggtqATcRnFRiZY7rUpaeN4UD+i0LfGJoIUyFFIzcgD2/eSF1bImV8HX54l+3FUct2PykqgbxTn71zVqsXi70jFusAEwHaIqZZPbzF+RszrITb9ed3yV8dhtIS0Dy4T/UZDnr+jqH/IqtoB37SusqzP6AKJx3JFRokksDe0B4dmbPXriwycm9uDtH2rGInqMZaWrffhFu8LrpBTkot5ER4VC8fdrnhjwcINn9Ju/ciHMzkQmNUwyB5dFlaqulkREU/6bx2zJvXCYQIsQjRBLMrwYgAy3d6Ub3B8bqWGYFWzlzKnFyxbNRllJixukBnQHv3zJq5QCrtv01T9LKrEQX7yqpuyxQA28z9SoON9d67Dpomft8G2fJgtdH9mRjHVtZveyEGjTq4WM4wwDDMXqqT5pbKERW7JvkrXB2wstK1ovolRSU9yAObSklstOcv0lOErERCWB7veGR2AIVfFY+f5TWF7WdFIPQ/1KFcMSJijrrU1qfCV7gPKz+uIfsSmmSEGySb8s/vTyIYnNtahfWC3Tsnt05bWqV6KGIL60xwxSp4iMjBtp+sHwhg+dne8ut5TLCarj7FYnA/ggA0woOcoALWGADYZNIs63c9gf5NeS51q3rx9s+ChSn1ZqTTUUhbk3a82ADKzzfM186PyYSpwxScxeXXKntnognJB+1xDJr2npdhGQh75VAO6JlQhkJThpx1AKGbamt0hOutwe/OSl8GBq+wEZXA1T1OuUB3VcRmNdEBNaecivsk0nmSM1N500vZWl4yzd8rHWWlxqVJnRi+DhZNWVAJ/Y8M+QQ/qFqlVJGoyeEhYh/VaTcNu8hg4KCLIllWnaH1oCOxO1b44mhYfJ7tlHSL129TR8t2/oU2WnKNCh1/9VVKeQukoDOo+mJwomtBKHJre8HMqhlNPNn80UNADptbNMsq336z7IID7mX1hE6GaQ67f3pa4qpasFqLbNY72HwG+zeEawlCmBNiVd7g7bS6rbfkxLhSffKpyKga76qTq10AWExEKJr2XoxqdturM9kBIOKRGDyNCIoQbBZUazuWBho1C8lmTniE4vIbwWJgjJYNdXsshFe2p/QAElWX1IjVmimSYmqZh/KGlsvrA4VkmdkSdxdJA7CoMNGgcc7xqrpx/vZa1DYUiJZHExRvoDbwJEQDB9rfi414WtpNR6+0YxfZmnlgE0WPoTGIuq/bEDrPsquCsX7l7dVRzmkgWygAVEXb5qax6PUA0mwWXmLTnZekC0Fnzv6Tp8fmP1/we17XdxwoZP7U8VtGuI7uvSBi+Y5WQUQqoM5Yb6TsKiAorzJz4pLpVno/w4hMmyyrwEhVNILwOK7N01DJRIds7tarIjLxp0RSqRfP6oEhtuYs5PyipGgXA/gq6X8b3+JjjW3AvF3w8la0nsd99OWVK6QqkYSef0BRj52bu9jbU6dLEHc1jb0Q5UfftK1a7/OfoYb2hfdtrDtGOPNjZmnMEkdw0WSVYJHRj+vH0tszf+3kjlnsiaL4gSKentWKTZ8oazf7YOsIvS4QNR9v4PvxE+5zZFKh65UnG2VKZDZXKFerGSmsajfXscIXxi2eYmARyxrlFQAr0qBqe0jmZCPgjsQYJpaxZ65QMZUMp5Z+Mo+E62TYvplCX8zp5defas4BbMorOr1lCplJC0ZADPjurEWSGHgT8x8Sq+Tn6HgFfqX9khEqSDjuNUDfdshwGKIGUB5xVbV3bHjVLACk4SeDGzIEBxtPSdezQ/6IvTJZ5WTd04ZbxwT6S2dyyKbfKX22C063iHWRvksoWZPaXgJY5zDPuNejNykONn/Ezq9Q/8hMmBTMn4UzAaS41bu6M8EI2/eK/iJcncRp+XZDnsgQG4LKI+/UiFiQJUe/d2ic877ccTzCBBxMJ+xqjozMLQpjXUtGzS965WbKOnztup5H9j7063We0q7OThDwNMxBeX8SJYHy03olrDtiFKPgDRYQJO8TPMHt2+L4DQD/kqsNaB+4/MKpmYcDBUBBFkwoQDkN4yycyGVk032edgMTsGytOmwp5L3W8OP4jbuGUIOEtkdwBLzcdQL4QGzu3UEpAeG9mOx7suvkSXqPYX7LHko0kyogfCVCAENCmacnw00M47G9wkvznpC8wjuiRNP/GCebUlsnt2NmRdM+V5ZobAzm+PUDl3GQn2iPolcGFeFAdDkbejmuoRe1AOMWyQaKo0qHkipHvaX8QiY6uYc0zsva5tCLZjaKhgRiZC5/c7+tWBTQZkJhjH5I/9nD0jpLu8GIOGdNpR8U0GCHAaN6/haBec8EGpd3rpCDuyygJpsrUeKKQkHQ7hBYKlejcw+1ymqnEcESK1eJ4he4AoiiKmXLKGSeV40Y8t8rWfwaEz/iijCS91ITsCR7Zb00/j73cHj9r6Yynx7NxD0W81qzomXRW5Uu509OhyHr/lVfXmuefgqGp+fl1Z6zauH73dDlVdYrFiRLIOrfT9IC+hoRsIdp6ozlLAaTQETH//kf4mepNgv+rapSxBKIR/LjOBoXo6hooHy9lpUdpg9nPDCUQyiUvSlXfRbjrxR7TgrrnoiXjLIKqw9WX4kFGhj0AxxF8QRh/jqb3zuJz8Gunu7FzgrjF692/XXJvshadK77teYcxCstVr3xE+nWztf7ZgrBHD6Clyfu3YGpzBCRmduq1bqkN1tKnuDU0XqeLfS/y82sZxAuZfK3+IXaYxjt+8ZC23nuIOKDqh6uIo0Fj3HUxuC48xS6bhMkr/u0dJRpUPnBVh25wDJYwFAPHJcs+TrXOELPter7Mi9S6OrE9ke7xsy3RYj2khBg5gx76BfCt54Ynub5WzlaxNeyxjGoxP511ZVLHHMRZloGRpYZhi+P+g/SxPPwdaUxO4352DXI/lTsPerQIejKdY9ezdgKxow22LOErUU+8rR0O5ec0dIX7wvdKc0I1u0lkT4Q86cmfVeBIgOBs39i4UOUklJB4GrRtT8LjYpWTPnTkr+Iud3aKTvcqcnJvAB6Kq+vnTL1f7iDjBTBj/DBg6NyROjsaSFOMM3pJZdfTckqLAqoZy2X7zuEkUtuCw/YoNVbmuSwMA4Dp7N8Rw5uE8gdtZvkgbbAeGG059nOGYpn9n8wNNpfNcWoU3ZsrzyInEh5CGHNo+3HANSssJ3vJBqUTzyi2AYAeK+pbO1+fGAulbuyMhXcFKmfCqsKpqZoWi39SjVcSs5G9W8H+WlcN/BfIqDVrgSKUegDtZT4w7i3/VK2VgZPt5WcDu0mVRpylyKaoQm6exlGfw2wu+oNdsjtn4eOd7F2gPbsWy09+NGywMgfPmflPxqZ3o49/HzNqO0j7uS1uMk7B+v/O60i/2TqFjeTFqUijMkEP4kq1whQjUTChRTT0uWz4k84OSmk5ZV/6oHWpfy3Ips3RjaoIikIhzgLN+U7pkljKx44ZuJVSqDXi/kKAGs2L8rGoGbxPAyzpfSeQ46IorHXZHZIm1hV0bnC9VesFHbd7l0eCCx3SsX8bvqehJ3cOw5Yv4uuVvmJDJ7slxGNiGcEIaJbfc6qyWL+gEnO6YNVpkW2WQqPhELqg8OSu4rUNz+uUqLb8KShJG7Nj7YfbKroLvPZvrGrxaj0rKH6W2g6tiFc4FzzHnJ6uah7zDcfNxnNUMG3EocXVHuZwfxWJfwxJZ0aRgcv5zIr1eZagzF6gje1rll2OkTUqP4P7KLRIuYumTHdCwdkdFvmpwr0zNOdKdtBlRaUUDtoT/2L5C8b6OR8ivoxfbCazqrVXXwL8g09pvRsr1QukUvtof4Z7pa/256pht3GPTZ6b24wJQnvRBUZcs/1DIWk8sWgnHFXbwZRSTT6Nfc7bvF0S+vnp8UKVfx65voIi1xrf/qXMUC5IexZgd73EQCBlZW2uTRmSIkVhzBnleH33ENjbN4uhRxjhcYSfIQd3QSUaAp0o7AJ+jhuOjdK+rCtKnZNNuiliJQ309uCAPxm2haubYn0cUV+FKpLoCtNtVG6SqRmsEYt8xHMP3Yw/QMBTj6c0IsOulEYHUDzHvLZGg9peeEQQxpLjv+XDKKihNQ8cOLxtXHJtj+kZT/QwUWCD3yeDf7Y9nXhtc3jpWtnEj5UdFwq6gjXx97F2H/LfQ2tWtRu22X9zrKFW/lyEoFq4WjP5kg8+nrT2rytv3e+/B7EaeDADy8mIqiEGD5v4ruU+dqYR5VOqApzo9jyEckKXsZa1Y6paZQVI3ytCt7zUtvijO3c6nkH5wFBzsaAQRyiZ5OFq9n3OJVvVHZ3m8hIZQrNTth2XTt1PY49zvtV/ft7sb+VNyKVnQXuUxm8fNt083ay9bPmmcOYg9kXtnDVuKCwAWFrgJQw61aFFFmiKAtqglICEZqjQ5khhioGb+E3Kdpdf5SYyV80kcIegsBhPsSin0qbEryMXsRb5BW8r1XyIEWnZnMDqQF/3r5jy1Ly8qyotamI5FNKwhXuXFrJvf6Z1y8UbJFozMnCO3h0Oj1qnocXLyvjMvwx7pTH2YEc5xwHJTEIfxkSdL9V3sam6eZgr48gSh1SyP37VmIMAh24cVbvsZOpMS9iG+GSmQjL4kwQ97AH05Ca1BX0pLwdJ3yWBXgr329bZ+Ub2vp6PJ5ucxOfsqADmVxhvxjWgR8bj/YLBylvjWslVWCVgm9FgqNa4342MmauDaMgNm5R23AvzvuHtnEJSqu9WpeVHuDHIg5KcboF5qlEzQd593dyXMCduzMu61X/B0W4sJ5m2xV3Y9lsj6KNt6vvz6JPCY0fcWl/ap8c8uNjDu6DW3k/qXY8aPrcUG8KunIcBKXQCdJcd1dg+ahPTlBjm4z3ZdsVPn6OFDgzeMQ/LG9m4wUcQyWte81BVc3YUlbb4XjB+s3Aw5CTq5N/I61RRW8Xwt3ntYTzW1nbwxMaY4rL8eN3o+1iF0QmsxGsD+9CD/tltw9799bt+nyfLeAHqq2CAQSLzbQ2f0CtuKEpFQn3hQcoSIYyetfQ6Hpi10LKfey2LgRY6A5XJ2sdshs3uBLigZCF4vA+f8Dq/wTIO3gti8wPh9+4IYbmORoaArEHCNacPGgPkv5chf/lH4uJD8LbFlyV5+0tfvLVJebtXEpSgw1d9XolnyAuNaSxkvWGum34w+QjNMpCRfFKIY71DfCnyP8A2OfRhL3El/bp0lkuzT4xKvjTQg3Fc5zvg08uFBVKo+Pb/xVpL6MczkNRUXns+Eo+q0DuwfW6Fkz0v/WWvn+/c/CTMYZHGishMv2RmQoupg77fXovoKgEaT8xvCIbhM4Ivt2x2Q/zlyJUnQwzxSPizbJn2m1dpufUFxjPFuzhOFU48aMz8AxrUNjmNoa/6774XfQuZWHbSwGVkvETPnBopgo5M4rbef9B/Zxa1znswScjM2SO8Kl0dqqm9mSFbPcP+O9k5hKEct+I8k0Js9OJasZgffPPowL3Yh+GYUMa+NNaevya1c3SUHVjzgrDGxnkhu5LrZ2Nsur44O1sI+rr6Ywm06mNB5w8FfYt745VlcpPTAs668PeChcF7TQtFj2EAunZOrwD3vHKU0YyconJQJNkTlJKEqB32eB6ZzIHXNV/wd3JqiFE0gSwicNN04NENpSJCt+p7zr1cVv8YxxvXEFKtnxcRzi8X0s+H/9P5CXoTt4TnlEpgjPY00y02cGbCAjoTURpp46o/lyH/XKUwmvADBUOyT+tVpX+enHtxXlrzcNPkJjTVQXB57OxWQRYTZi60V/M1iu7x717XFS6B8alfLOX/UMHhpRdXlOvKajIdRe90QQc0S5+6hr5qyiE4VBfrXPiUf4qTALIBamKgF3rcrr1I64STfACDj9+B+pA9ZKamDoIBMWluwJC9btresdUyRHQKI3hNsKM2fhwRZzuYfzPuxcBohY5LwxRl6JtWSQkll4+TtzYgmcZkan7AVsYNqrGcVLk+F1xV5XFhSsGN9K+qPQn4RETppWFtNwCYnXMGOyRl0kw+S3kCfaDCKZqxBqXzntXHZuts3jqCvF2YloikmzFJ0gY8c5Q3DuIDzmRi1MsUWBPvJ3d3JYukz8KjLXD2uGj9ZwQaGpt3XTCLhKELLccmYgD2VM/uS3kAVrwY2TYobnkJ7ZgqK1/giZQ0xLRWQlLc1O0YDrZJqrYk+/eGNCldIW4bJ8ZlfYg="
+  };
+
+
+  /* ================= 시트·동기화 설정 =================
+     시트 ID·로그인 힌트·동기화 주소는 PAYLOAD 안에 함께 암호화되어 있다(PIN 해제 뒤 채워진다). */
+  var SHEET_ID_DEFAULT = "";
+  var SHEET_ID_KEY = "household_book_sheet_id_v1";
+  var TOKEN_KEY = "household_book_oauth_token_v1";
+  var CLIENT_ID = "77594730795-59gjsnevseiubedp1pecppfn6tegeufl.apps.googleusercontent.com";
+  var LOGIN_HINT = "";
+  var TAB = "wedding";
+
+  /* 카테고리 묶음 — 시트의 category 값을 이 여섯 묶음으로 보여 준다 */
+  var GROUPS = [
+    { key: "weddinghall", name: "웨딩홀", from: ["웨딩홀"] },
+    { key: "sdm", name: "스드메", from: ["스드메"] },
+    { key: "ceremony", name: "본식", from: ["본식"] },
+    { key: "honeymoon", name: "신혼여행", from: ["신혼여행"] },
+    { key: "gift", name: "예물", from: ["예물·예단", "예물", "예단"] },
+    { key: "etc", name: "기타", from: ["부대비용", "청첩장", "기타"] }
+  ];
+
+  /* 결혼 준비 데이터는 PIN에서 PBKDF2로 뽑은 키로 암호화해 두었다(아래 PAYLOAD).
+     소스·저장소에는 암호문만 남고, PIN이 맞아 applyData()가 돌 때 비로소 채워진다. */
+  var DEFAULT_ITEMS = [];
+  var EVENTS = [];
+  var STAGES = [];
+  var WED = null;
+  var DAY_MS = 86400000;
+  var DOW = ["일", "월", "화", "수", "목", "금", "토"];
+
+  /* ================= 도우미 ================= */
+  function $(id) { return document.getElementById(id); }
+  function won(n) { return Number(n || 0).toLocaleString("ko-KR"); }
+  function esc(s) { return String(s == null ? "" : s); }
+
+  function ymdToDate(s) {
+    var p = String(s || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function todayMidnight() {
+    var t = new Date();
+    t.setHours(0, 0, 0, 0);
+    return t;
+  }
+  function daysUntil(s) {
+    var d = ymdToDate(s);
+    if (!d) return null;
+    d.setHours(0, 0, 0, 0);
+    return Math.round((d - todayMidnight()) / DAY_MS);
+  }
+  function ddayLabel(diff) {
+    if (diff === null) return "";
+    if (diff === 0) return "D-DAY";
+    return diff > 0 ? "D-" + diff : "D+" + Math.abs(diff);
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $("toast");
+    el.innerHTML = "";
+    el.textContent = msg;
+    el.classList.remove("has-act");
+    el.classList.add("on");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("on"); }, 2400);
+  }
+
+  /* 되돌리기 버튼이 달린 토스트 — 5초 동안 누를 수 있다 */
+  function toastUndo(msg, label, fn) {
+    var el = $("toast");
+    el.innerHTML = "";
+    var s = document.createElement("span");
+    s.textContent = msg;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "toast-btn";
+    b.textContent = label;
+    b.addEventListener("click", function () {
+      if (toastTimer) clearTimeout(toastTimer);
+      el.classList.remove("on", "has-act");
+      fn();
+    });
+    el.appendChild(s);
+    el.appendChild(b);
+    el.classList.add("on", "has-act");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("on", "has-act"); }, 5000);
+  }
+
+  /* ================= 히어로 · 일정 ================= */
+  function renderHero() {
+    var t = todayMidnight();
+    var d = new Date(WED); d.setHours(0, 0, 0, 0);
+    var diff = Math.round((d - t) / DAY_MS);
+    $("dday").textContent = ddayLabel(diff);
+    $("sumDate").textContent = WED.getFullYear() + "년 " + (WED.getMonth() + 1) + "월 " + WED.getDate() +
+      "일 (" + DOW[WED.getDay()] + ")";
+
+    var up = EVENTS.map(function (e) { return { e: e, diff: daysUntil(e.d) }; })
+      .filter(function (x) { return x.diff !== null && x.diff >= 0; })
+      .sort(function (a, b) { return a.diff - b.diff; });
+    $("nextEv").textContent = up.length ? (up[0].e.what + " " + ddayLabel(up[0].diff)) : "일정 없음";
+  }
+
+  function renderEvents() {
+    var ul = $("evs");
+    ul.innerHTML = "";
+    var up = EVENTS.map(function (e) { return { e: e, diff: daysUntil(e.d) }; })
+      .filter(function (x) { return x.diff !== null && x.diff >= 0; })
+      .sort(function (a, b) { return a.diff - b.diff; });
+    up.forEach(function (x) {
+        var d = ymdToDate(x.e.d);
+        var li = document.createElement("li");
+        li.className = "ev";
+        var when = document.createElement("div");
+        when.className = "ev-when";
+        when.innerHTML = "<b></b><span></span>";
+        when.querySelector("b").textContent = (d.getMonth() + 1) + "/" + d.getDate();
+        when.querySelector("span").textContent = "(" + DOW[d.getDay()] + ")";
+        var main = document.createElement("div");
+        main.className = "ev-main";
+        main.innerHTML = "<b></b><span></span>";
+        main.querySelector("b").textContent = x.e.what;
+        main.querySelector("span").textContent = [x.e.hm, x.e.note].filter(Boolean).join(" · ");
+        var dd = document.createElement("div");
+        dd.className = "ev-d" + (x.diff === 0 ? " dday" : (x.diff <= 7 ? " soon" : ""));
+        dd.textContent = ddayLabel(x.diff);
+        li.appendChild(when); li.appendChild(main); li.appendChild(dd);
+        ul.appendChild(li);
+      });
+    if (!ul.children.length) {
+      var li = document.createElement("li");
+      li.className = "ev";
+      li.innerHTML = '<div class="ev-main"><b>남은 일정이 없어요</b><span>모든 일정이 지났어요.</span></div>';
+      ul.appendChild(li);
+    }
+    $("evHint").textContent = up.length ? (up.length + "개 · " + ddayLabel(up[0].diff)) : "남은 일정 없음";
+  }
+
+  /* ================= 예산 ================= */
+  function groupOf(cat) {
+    var c = String(cat || "").trim();
+    for (var i = 0; i < GROUPS.length; i++) {
+      if (GROUPS[i].from.indexOf(c) !== -1) return GROUPS[i].key;
+    }
+    return "etc";
+  }
+
+  function renderBudget(items) {
+    var total = 0, paid = 0;
+    var byGroup = {};
+    GROUPS.forEach(function (g) { byGroup[g.key] = []; });
+
+    items.forEach(function (it) {
+      var b = Number(it.budget || 0), s = Number(it.spent || 0);
+      if (!isFinite(b)) b = 0;
+      if (!isFinite(s)) s = 0;
+      total += b; paid += s;
+      byGroup[groupOf(it.cat)].push(it);
+    });
+
+    $("sumBudget").innerHTML = won(total) + "<small>원</small>";
+    $("sumPaid").innerHTML = won(paid) + "<small>원</small>";
+    $("sumLeft").innerHTML = won(Math.max(total - paid, 0)) + "<small>원</small>";
+
+    var pct = total ? Math.round(paid / total * 100) : 0;
+    $("allBar").style.width = pct + "%";
+    $("allPct").textContent = "납부 " + pct + "%";
+    $("allLeft").textContent = "남은 " + won(Math.max(total - paid, 0)) + "원";
+
+    var box = $("cats");
+    box.innerHTML = "";
+    GROUPS.forEach(function (g) {
+      var list = byGroup[g.key];
+      if (!list.length) return;
+      var gb = 0, gs = 0;
+      list.forEach(function (it) { gb += Number(it.budget || 0) || 0; gs += Number(it.spent || 0) || 0; });
+      var gpct = gb ? Math.round(gs / gb * 100) : 0;
+
+      var sec = document.createElement("div");
+      sec.className = "cat";
+      var top = document.createElement("div");
+      top.className = "cat-top";
+      top.innerHTML = "<b></b><span></span>";
+      top.querySelector("b").textContent = g.name;
+      top.querySelector("span").textContent = won(gb) + "원" + (gs ? " · 납부 " + gpct + "%" : "");
+      var bar = document.createElement("div");
+      bar.className = "cbar";
+      var fill = document.createElement("i");
+      fill.style.width = Math.min(gpct, 100) + "%";
+      if (!gs) fill.className = "zero";
+      bar.appendChild(fill);
+      var ul = document.createElement("ul");
+      ul.className = "bitems";
+
+      list.forEach(function (it) {
+        var li = document.createElement("li");
+        li.className = "bitem";
+        var main = document.createElement("div");
+        main.className = "bi-main";
+        var nm = document.createElement("b");
+        nm.className = "bi-name";
+        nm.textContent = esc(it.name);
+        var meta = document.createElement("span");
+        meta.className = "bi-meta";
+        meta.textContent = Number(it.spent || 0) > 0 ? ("납부 " + won(it.spent) + "원") : "납부 전";
+        main.appendChild(nm); main.appendChild(meta);
+        var right = document.createElement("div");
+        right.className = "bi-right";
+        var amt = document.createElement("b");
+        amt.className = "bi-amt";
+        amt.textContent = won(it.budget) + "원";
+        var st = document.createElement("span");
+        var status = String(it.status || "");
+        st.className = "st" + (status === "납부완료" ? " done" : (status === "계약확정" ? " mid" : ""));
+        st.textContent = status || "예정";
+        right.appendChild(amt); right.appendChild(st);
+        li.appendChild(main); li.appendChild(right);
+        ul.appendChild(li);
+      });
+
+      sec.appendChild(top); sec.appendChild(bar); sec.appendChild(ul);
+      box.appendChild(sec);
+    });
+  }
+
+  /* ================= 체크리스트 =================
+     체크(완료)와 숨김(×)은 서버(Apps Script)에 함께 저장해 폰과 PC가 같은 값을 본다.
+     기기에는 아래 두 키로 남긴다. 값은 [0|1, 시각(ms)] 꼴이다.
+       pitja.wedding.done.v2   = { "<id>": [1 완료 / 0 해제, 시각] }
+       pitja.wedding.hidden.v2 = { "<id>": [1 숨김 / 0 되살림, 시각] }
+     id는 단계 제목 + 항목 문장의 해시라 목록을 고쳐도 같은 항목에 이어진다.
+     옛 키(pitja.wedding.done.v1 · pitja.wedding.deleted.v1)는 처음 한 번 읽어 옮기고 지우지 않는다. */
+  var DONE_KEY = "pitja.wedding.done.v1";
+  var DELETED_KEY = "pitja.wedding.deleted.v1";
+  var DONE_V2 = "pitja.wedding.done.v2";
+  var HIDE_V2 = "pitja.wedding.hidden.v2";
+  var doneSt = {};
+  var hideSt = {};
+  var hiddenOpen = false;
+
+  function hashId(s) {
+    var h = 5381, i, str = String(s || "");
+    for (i = 0; i < str.length; i++) { h = ((h << 5) + h + str.charCodeAt(i)) | 0; }
+    return "t" + (h >>> 0).toString(36);
+  }
+
+  function taskId(stage, t) { return hashId(stage.title + "|" + t.t); }
+
+  function flatTasks() {
+    var out = [];
+    STAGES.forEach(function (st) {
+      st.tasks.forEach(function (t) { out.push({ stage: st, task: t }); });
+    });
+    return out;
+  }
+
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  function readJson(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function writeJson(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+  }
+
+  /* 저장값·서버값을 { id: [0|1, 시각] } 꼴로 다듬는다. 시각이 없던 옛 값은 1로 둔다. */
+  function normMap(src, legacyAt) {
+    var out = {};
+    if (!src) return out;
+    if (Array.isArray(src)) {
+      /* 옛 인덱스 기반 배열은 같은 자리의 항목으로 1회 옮긴다 (근사치) */
+      var flat = flatTasks();
+      src.forEach(function (n) {
+        var i = Number(n);
+        if (isFinite(i) && i >= 0 && i < flat.length) out[taskId(flat[i].stage, flat[i].task)] = [1, legacyAt];
+      });
+      return out;
+    }
+    Object.keys(src).forEach(function (id) {
+      var v = src[id], val = 0, at = legacyAt;
+      if (Array.isArray(v)) { val = Number(v[0]) ? 1 : 0; at = Number(v[1]) || legacyAt; }
+      else { val = (v === 1 || v === "1" || v === true) ? 1 : 0; }
+      out[String(id)] = [val, at];
+    });
+    return out;
+  }
+
+  function loadLocal() {
+    var d2 = readJson(DONE_V2);
+    if (d2 && typeof d2 === "object" && !Array.isArray(d2)) {
+      doneSt = normMap(d2, 1);
+    } else {
+      /* 아주 옛 키(pitja.wedding.done · .v0)도 한 번은 읽어 본다 */
+      var legacy = readJson(DONE_KEY);
+      var LEGACY_KEYS = ["pitja.wedding.done", "pitja.wedding.done.v0"];
+      for (var li = 0; li < LEGACY_KEYS.length && !legacy; li++) legacy = readJson(LEGACY_KEYS[li]);
+      doneSt = normMap(legacy, 1);
+      writeJson(DONE_V2, doneSt);   // 옛 키는 남겨 두고 새 키로 한 번 더 저장
+    }
+
+    var h2 = readJson(HIDE_V2);
+    if (h2 && typeof h2 === "object" && !Array.isArray(h2)) {
+      hideSt = normMap(h2, 1);
+    } else {
+      var arr = readJson(DELETED_KEY);
+      var map = {};
+      if (Array.isArray(arr)) {
+        arr.forEach(function (x) {
+          if (x && x.id) map[String(x.id)] = [1, Number(x.at) || 1];
+        });
+      }
+      hideSt = map;
+      writeJson(HIDE_V2, hideSt);
+    }
+  }
+
+  function saveLocal() {
+    writeJson(DONE_V2, doneSt);
+    writeJson(HIDE_V2, hideSt);
+  }
+
+  function isDone(stage, t) {
+    var id = taskId(stage, t);
+    if (has(doneSt, id)) return doneSt[id][0] === 1;
+    return !!t.done;
+  }
+
+  function isHidden(id) { return has(hideSt, id) && hideSt[id][0] === 1; }
+
+  function findTask(id) {
+    var hit = null;
+    STAGES.some(function (st) {
+      return st.tasks.some(function (t) {
+        if (taskId(st, t) !== id) return false;
+        hit = { stage: st, task: t };
+        return true;
+      });
+    });
+    return hit;
+  }
+
+  function toggleDone(id) {
+    var hit = findTask(id);
+    if (!hit) return;
+    doneSt[id] = [isDone(hit.stage, hit.task) ? 0 : 1, Date.now()];
+    saveLocal();
+    renderStages();
+    queuePush();
+  }
+
+  function hideTask(stage, t) {
+    var id = taskId(stage, t);
+    if (isHidden(id)) return;
+    hideSt[id] = [1, Date.now()];
+    saveLocal();
+    renderStages();
+    queuePush();
+    toastUndo("항목을 숨겼어요", "되돌리기", function () {
+      restoreTask(id);
+      toast("다시 넣었어요");
+    });
+  }
+
+  function restoreTask(id) {
+    if (!isHidden(id)) return;
+    hideSt[id] = [0, Date.now()];
+    saveLocal();
+    renderStages();
+    queuePush();
+  }
+
+  function restoreAll() {
+    var now = Date.now(), n = 0;
+    Object.keys(hideSt).forEach(function (id) {
+      if (hideSt[id][0] === 1) { hideSt[id] = [0, now]; n++; }
+    });
+    if (!n) return;
+    hiddenOpen = false;
+    saveLocal();
+    renderStages();
+    queuePush();
+    toast("숨긴 항목을 모두 되살렸어요");
+  }
+
+  /* 숨긴 항목 목록 — 지금 목록에 있는 항목만, 최근에 숨긴 것부터 */
+  function hiddenRows() {
+    var out = [];
+    Object.keys(hideSt).forEach(function (id) {
+      if (hideSt[id][0] !== 1) return;
+      var hit = findTask(id);
+      if (!hit) return;
+      out.push({ id: id, t: hit.task.t, stage: hit.stage.title, at: Number(hideSt[id][1]) || 0 });
+    });
+    out.sort(function (a, b) { return b.at - a.at; });
+    return out;
+  }
+
+  function renderStages() {
+    var host = $("stages");
+    host.innerHTML = "";
+    var all = 0, done = 0, shownStages = 0;
+    var hidden = hiddenRows();
+
+    STAGES.forEach(function (st) {
+      var tasks = st.tasks.filter(function (t) { return !isHidden(taskId(st, t)); });
+      if (!tasks.length) return;   // 남은 항목이 없는 단계는 숨긴다
+      shownStages++;
+
+      var d = document.createElement("div");
+      d.className = "stage";
+      var n = tasks.filter(function (t) { return isDone(st, t); }).length;
+      all += tasks.length; done += n;
+
+      var head = document.createElement("div");
+      head.className = "stage-top";
+      head.innerHTML = "<b></b><span></span>";
+      head.querySelector("b").textContent = st.title;
+      head.querySelector("span").textContent = n + "/" + tasks.length;
+      d.appendChild(head);
+
+      if (st.range) {
+        var sub = document.createElement("p");
+        sub.className = "sub";
+        sub.textContent = st.range;
+        d.appendChild(sub);
+      }
+
+      var ul = document.createElement("ul");
+      ul.className = "tasks";
+      tasks.forEach(function (t) {
+        var id = taskId(st, t);
+        var on = isDone(st, t);
+        var li = document.createElement("li");
+        li.className = "task" + (on ? " on" : "");
+        li.setAttribute("data-id", id);
+        li.setAttribute("role", "checkbox");
+        li.setAttribute("aria-checked", on ? "true" : "false");
+        li.setAttribute("tabindex", "0");
+        li.setAttribute("aria-label", t.t + (on ? " 완료" : " 미완료"));
+        var box = document.createElement("span");
+        box.className = "box";
+        box.setAttribute("aria-hidden", "true");
+        box.textContent = on ? "✓" : "";
+        var tx = document.createElement("div");
+        tx.className = "task-tx";
+        var b = document.createElement("b");
+        b.textContent = t.t;
+        tx.appendChild(b);
+        if (t.m) {
+          var m = document.createElement("span");
+          m.textContent = t.m;
+          tx.appendChild(m);
+        }
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "task-del";
+        del.setAttribute("data-id", id);
+        del.setAttribute("aria-label", t.t + " 숨기기");
+        del.textContent = "×";
+        li.appendChild(box); li.appendChild(tx); li.appendChild(del);
+        ul.appendChild(li);
+      });
+      d.appendChild(ul);
+      host.appendChild(d);
+    });
+
+    if (!shownStages) {
+      var empty = document.createElement("p");
+      empty.className = "empty-tasks";
+      empty.textContent = "체크리스트 항목을 모두 숨겼어요";
+      host.appendChild(empty);
+    }
+
+    $("taskPct").textContent = shownStages ? (done + " / " + all + " 완료") : "항목 없음";
+
+    if (hidden.length) host.appendChild(hiddenBlock(hidden));
+  }
+
+  /* 숨긴 항목 목록 — 체크리스트 아래에 작게 */
+  function hiddenBlock(hidden) {
+    var box = document.createElement("div");
+
+    var bar = document.createElement("div");
+    bar.className = "hidden-bar";
+    var lab = document.createElement("span");
+    lab.textContent = "숨긴 항목 " + hidden.length + "개";
+    var tog = document.createElement("button");
+    tog.type = "button";
+    tog.className = "hb-btn";
+    tog.setAttribute("data-act", "toggle");
+    tog.textContent = hiddenOpen ? "접기" : "보기";
+    bar.appendChild(lab); bar.appendChild(tog);
+
+    if (hiddenOpen) {
+      var all = document.createElement("button");
+      all.type = "button";
+      all.className = "hb-btn";
+      all.setAttribute("data-act", "restore-all");
+      all.style.marginLeft = "0";
+      all.textContent = "모두 복원";
+      bar.appendChild(all);
+    }
+    box.appendChild(bar);
+
+    if (hiddenOpen) {
+      var ul = document.createElement("ul");
+      ul.className = "hidden-list";
+      hidden.forEach(function (x) {
+        var li = document.createElement("li");
+        var tx = document.createElement("div");
+        tx.className = "hl-tx";
+        var b = document.createElement("b");
+        b.textContent = x.t || "(제목 없음)";
+        var sp = document.createElement("span");
+        sp.textContent = x.stage || "";
+        tx.appendChild(b);
+        if (x.stage) tx.appendChild(sp);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hb-btn";
+        btn.setAttribute("data-act", "restore");
+        btn.setAttribute("data-id", x.id);
+        btn.textContent = "복원";
+        li.appendChild(tx); li.appendChild(btn);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    return box;
+  }
+
+  function bindTasks() {
+    var host = $("stages");
+    if (!host) return;
+    host.addEventListener("click", function (ev) {
+      var el = ev.target;
+      if (!el || !el.closest) return;
+      var del = el.closest(".task-del");
+      if (del) {
+        var id = del.getAttribute("data-id") || "";
+        if (isHidden(id)) return;
+        STAGES.some(function (st) {
+          return st.tasks.some(function (t) {
+            if (taskId(st, t) !== id) return false;
+            hideTask(st, t);
+            return true;
+          });
+        });
+        return;
+      }
+      var act = el.closest("[data-act]");
+      if (act) {
+        var a = act.getAttribute("data-act");
+        if (a === "toggle") {
+          hiddenOpen = !hiddenOpen;
+          renderStages();
+        } else if (a === "restore") {
+          restoreTask(act.getAttribute("data-id") || "");
+          toast("다시 넣었어요");
+        } else if (a === "restore-all") {
+          restoreAll();
+        }
+        return;
+      }
+      /* 항목 줄(체크박스·제목·메모)을 누르면 완료/해제 */
+      var row = el.closest(".task[data-id]");
+      if (row) toggleDone(row.getAttribute("data-id") || "");
+    });
+    host.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+      var el = ev.target;
+      if (!el || !el.closest) return;
+      var row = el.closest(".task[data-id]");
+      if (!row) return;
+      ev.preventDefault();
+      toggleDone(row.getAttribute("data-id") || "");
+    });
+  }
+
+  /* ================= 폰·PC 동기화 =================
+     Apps Script 웹 앱 '결혼 준비 체크리스트 동기화'에 done·hidden을 주고받는다.
+     읽기는 JSONP(콜백), 쓰기는 POST(text/plain). 로그인은 필요 없다.
+     같은 항목은 시각이 큰 쪽이 이기고, 시각이 같으면 서버 값을 따른다. */
+  var SYNC_URL = "";
+  var SYNC_KEY = "";
+  var syncState = { busy: false, dirty: false, timer: null, at: null, fails: 0 };
+
+  function hhmm(d) {
+    return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+
+  function syncLabel(text, warn) {
+    var el = $("syncAt");
+    if (!el) return;
+    el.textContent = text;
+    el.className = "sync-chip" + (warn ? " warn" : "");
+  }
+
+  function jsonp(params) {
+    return new Promise(function (resolve, reject) {
+      var cb = "__wcb" + Math.random().toString(36).slice(2);
+      var s = document.createElement("script");
+      var finished = false;
+      var t = setTimeout(function () { finish(); reject(new Error("timeout")); }, 15000);
+      function finish() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(t);
+        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+      }
+      window[cb] = function (data) { finish(); resolve(data); };
+      s.onerror = function () { finish(); reject(new Error("network")); };
+      s.src = SYNC_URL + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb })).toString();
+      document.head.appendChild(s);
+    });
+  }
+
+  function slim(map) {
+    var out = {};
+    Object.keys(map).forEach(function (id) {
+      out[id] = [map[id][0] ? 1 : 0, Number(map[id][1]) || 0];
+    });
+    return out;
+  }
+
+  /* 서버 값을 로컬에 합친다. 로컬이 더 새로운 기록이 있으면 push 가 필요하다고 알린다. */
+  function mergeRemote(remote) {
+    var changed = false, needPush = false;
+    ["done", "hidden"].forEach(function (kind) {
+      var local = kind === "done" ? doneSt : hideSt;
+      var src = remote && remote[kind];
+      if (!src) return;
+      Object.keys(src).forEach(function (id) {
+        var r = src[id], l = local[id];
+        if (!Array.isArray(r)) return;
+        r = [Number(r[0]) ? 1 : 0, Number(r[1]) || 0];
+        if (!l) { local[id] = r; changed = true; return; }
+        var lt = Number(l[1]) || 0;
+        if (r[1] > lt) { local[id] = r; changed = true; }
+        else if (r[1] === lt && l[0] !== r[0]) { local[id] = r; changed = true; }
+        else if (lt > r[1]) { needPush = true; }
+      });
+      Object.keys(local).forEach(function (id) { if (!has(src, id)) needPush = true; });
+    });
+    return { changed: changed, push: needPush };
+  }
+
+  function pull(busyLabel) {
+    if (syncState.busy) return Promise.resolve();
+    syncState.busy = true;
+    if (busyLabel) syncLabel("동기화 확인 중…", false);
+    return jsonp({ key: SYNC_KEY, action: "state" }).then(function (d) {
+      syncState.busy = false;
+      if (!d || d.ok === false) {
+        syncState.fails++;
+        syncLabel("동기화 안 됨 · 눌러서 다시", true);
+        return;
+      }
+      syncState.fails = 0;
+      var r = mergeRemote(d);
+      if (r.changed) { saveLocal(); renderStages(); }
+      syncState.at = new Date();
+      syncLabel("폰·PC 함께 저장 · " + hhmm(syncState.at), false);
+      /* 로컬이 더 새 기록이거나, 받는 사이에 바꾼 것이 있으면 올린다 */
+      if (r.push || syncState.dirty) { syncState.dirty = false; push(); }
+    }).catch(function () {
+      syncState.busy = false;
+      syncState.fails++;
+      syncLabel("동기화 안 됨 · 눌러서 다시", true);
+    });
+  }
+
+  function push() {
+    if (syncState.busy) { syncState.dirty = true; return; }
+    syncState.busy = true;
+    syncLabel("저장 중…", false);
+    var body = { key: SYNC_KEY, action: "save", done: slim(doneSt), hidden: slim(hideSt) };
+    fetch(SYNC_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body),
+      redirect: "follow"
+    }).then(function (r) {
+      return r.text();
+    }).then(function (txt) {
+      syncState.busy = false;
+      var d = null;
+      try { d = JSON.parse(txt); } catch (e) { d = null; }
+      if (d && d.ok !== false) {
+        var r = mergeRemote(d);
+        if (r.changed) { saveLocal(); renderStages(); }
+        syncState.fails = 0;
+        syncState.at = new Date();
+        syncLabel("폰·PC 함께 저장 · " + hhmm(syncState.at), false);
+      } else {
+        /* 응답을 못 읽어도 저장은 됐을 수 있으니 곧 한 번 받아 확인한다 */
+        setTimeout(function () { pull(true); }, 1500);
+      }
+      if (syncState.dirty) { syncState.dirty = false; push(); }
+    }).catch(function () {
+      syncState.busy = false;
+      setTimeout(function () { pull(true); }, 1500);
+    });
+  }
+
+  /* 체크·숨김·복원은 0.35초 모아 한 번에 올린다 */
+  function queuePush() {
+    syncState.dirty = true;
+    if (syncState.timer) clearTimeout(syncState.timer);
+    syncState.timer = setTimeout(function () {
+      syncState.timer = null;
+      syncState.dirty = false;
+      push();
+    }, 350);
+  }
+
+  function bindSync() {
+    var chip = $("syncAt");
+    if (chip) chip.addEventListener("click", function () { pull(true); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") pull(false);
+    });
+    window.addEventListener("focus", function () { pull(false); });
+    window.addEventListener("online", function () { pull(false); });
+    /* 열어 둔 채로 다른 기기에서 바꾼 것도 2분마다 받아 온다 */
+    setInterval(function () {
+      if (document.visibilityState === "visible") pull(false);
+    }, 120000);
+  }
+
+  /* ================= 접기 · 펴기 =================
+     섹션마다 localStorage 키를 하나씩 둔다: pitja.wedding.fold.<섹션>.v1 ("1" 펼침 · "0" 접힘)
+     이 기기에서 처음 열면 다가오는 일정만 펼치고 예산·체크리스트는 접어 둔다. */
+  var FOLD_KEY = "pitja.wedding.fold.";
+  var SEC_KEYS = ["events", "budget", "tasks"];
+  var SEC_DEFAULT = { events: true, budget: false, tasks: false };
+  var foldState = {};
+
+  function loadFold(key) {
+    try {
+      var v = localStorage.getItem(FOLD_KEY + key + ".v1");
+      return v === null ? null : v === "1";
+    } catch (e) { return null; }
+  }
+
+  function saveFold(key, open) {
+    try { localStorage.setItem(FOLD_KEY + key + ".v1", open ? "1" : "0"); } catch (e) {}
+  }
+
+  function initFold() {
+    SEC_KEYS.forEach(function (key) {
+      var saved = loadFold(key);
+      foldState[key] = (saved === null) ? SEC_DEFAULT[key] : saved;
+    });
+  }
+
+  function secEl(key) {
+    return document.querySelector('.card.sec[data-sec="' + key + '"]');
+  }
+
+  function setSecOpen(key, open, persist) {
+    var el = secEl(key);
+    if (!el) return;
+    foldState[key] = open;
+    el.classList.toggle("closed", !open);
+    var head = el.querySelector(".sec-head");
+    if (head) head.setAttribute("aria-expanded", String(open));
+    if (persist) saveFold(key, open);
+    foldAllLabel();
+  }
+
+  function toggleSection(key) {
+    setSecOpen(key, !foldState[key], true);
+  }
+
+  /* 전체 펴기/접기: 하나라도 접혀 있으면 모두 펼친다 */
+  function foldEverySection() {
+    var open = SEC_KEYS.some(function (key) { return !foldState[key]; });
+    SEC_KEYS.forEach(function (key) { setSecOpen(key, open, true); });
+  }
+
+  function foldAllLabel() {
+    var btn = $("foldAll");
+    if (!btn) return;
+    var anyClosed = SEC_KEYS.some(function (key) { return !foldState[key]; });
+    btn.textContent = anyClosed ? "전체 펴기" : "전체 접기";
+  }
+
+  function bindFold() {
+    SEC_KEYS.forEach(function (key) {
+      var el = secEl(key);
+      var head = el && el.querySelector(".sec-head");
+      if (head) head.addEventListener("click", function () {
+        toggleSection(key);
+        if (key === "tasks" && foldState.tasks) pull(false);   // 체크리스트를 펼 때 최신 상태로
+      });
+    });
+    var all = $("foldAll");
+    if (all) all.addEventListener("click", foldEverySection);
+  }
+
+  /* ================= 구글 시트(선택) =================
+     비서실과 같은 시트의 wedding 탭만 읽는다. 토큰이 없거나 실패하면
+     위 기본값 그대로 표시하고, 성공하면 시트 값으로 덮어쓴다. */
+  var sync = { token: "", busy: false, live: false };
+
+  function sheetId() {
+    try { return localStorage.getItem(SHEET_ID_KEY) || SHEET_ID_DEFAULT; } catch (e) { return SHEET_ID_DEFAULT; }
+  }
+
+  function storedToken() {
+    try {
+      var raw = localStorage.getItem(TOKEN_KEY);
+      if (!raw) return null;
+      var t = JSON.parse(raw);
+      return t && t.access_token ? t : null;
+    } catch (e) { return null; }
+  }
+
+  function readToken() {
+    var t = storedToken();
+    if (t && Number(t.expiresAt) > Date.now() + 30000) return String(t.access_token);
+    return "";
+  }
+
+  function cloudLabel(tx, on) {
+    var btn = $("cloudBtn");
+    btn.textContent = tx;
+    btn.classList.toggle("on", !!on);
+  }
+
+  function api(path) {
+    return fetch("https://sheets.googleapis.com/v4/spreadsheets/" + encodeURIComponent(sheetId()) + path, {
+      headers: { Authorization: "Bearer " + sync.token }
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        var body = {};
+        try { body = txt ? JSON.parse(txt) : {}; } catch (e) { body = {}; }
+        return { ok: r.ok, status: r.status, body: body };
+      });
+    }).catch(function () { return { ok: false, status: 0, body: {} }; });
+  }
+
+  function loadSheet() {
+    var range = encodeURIComponent(TAB + "!A2:I20");
+    return api("/values/" + range + "?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE").then(function (res) {
+      if (!res.ok || !res.body || !res.body.values) return false;
+      var items = [];
+      res.body.values.forEach(function (row) {
+        if (!row || !row.length) return;
+        var name = String(row[2] || "").trim();
+        if (!name) return;
+        items.push({
+          id: String(row[0] || "").trim(),
+          cat: String(row[1] || "").trim(),
+          name: name,
+          budget: Number(row[3] || 0) || 0,
+          spent: Number(row[4] || 0) || 0,
+          status: String(row[6] || "").trim()
+        });
+      });
+      if (!items.length) return false;
+      renderBudget(items);
+      sync.live = true;
+      var now = new Date();
+      var hm = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+      $("budgetHint").textContent = "시트에서 " + hm + "에 읽음";
+      return true;
+    });
+  }
+
+  function refreshToken() {
+    return new Promise(function (resolve) {
+      var g = window.google;
+      if (!(g && g.accounts && g.accounts.oauth2 && g.accounts.oauth2.initTokenClient)) return resolve("");
+      var done = false;
+      function finish(tok) { if (!done) { done = true; resolve(tok); } }
+      setTimeout(function () { finish(""); }, 6000);
+      try {
+        var client = g.accounts.oauth2.initTokenClient({
+          client_id: CLIENT_ID,
+          scope: "https://www.googleapis.com/auth/spreadsheets",
+          callback: function (resp) {
+            if (!resp || !resp.access_token || resp.error) { finish(""); return; }
+            var tok = { access_token: resp.access_token, expiresAt: Date.now() + (Number(resp.expires_in) || 3600) * 1000, savedAt: Date.now() };
+            try { localStorage.setItem(TOKEN_KEY, JSON.stringify(tok)); } catch (e) {}
+            finish(resp.access_token);
+          },
+          error_callback: function () { finish(""); }
+        });
+        client.requestAccessToken({ prompt: "none", login_hint: LOGIN_HINT });
+      } catch (e) { finish(""); }
+    });
+  }
+
+  function connect(quiet) {
+    if (sync.busy) return;
+    sync.busy = true;
+    if (!quiet) cloudLabel("시트 확인 중…", false);
+    var p = sync.token ? Promise.resolve(sync.token) : refreshToken();
+    p.then(function (tok) {
+      sync.token = tok || "";
+      if (!sync.token) return false;
+      return loadSheet();
+    }).then(function (ok) {
+      sync.busy = false;
+      if (ok) {
+        cloudLabel("시트 연결됨", true);
+        if (!quiet) toast("가계부 시트에서 예산을 읽었어요");
+      } else {
+        cloudLabel("기본값 표시", false);
+        if (!quiet) toast("시트를 읽지 못해 저장된 기본값으로 보여 줘요");
+      }
+    }).catch(function () {
+      sync.busy = false;
+      cloudLabel("기본값 표시", false);
+    });
+  }
+
+  /* ================= 잠금 해제 · 시작 =================
+     PAYLOAD 는 PIN으로만 풀리는 AES-GCM 암호문이다.
+     PIN이 맞으면 applyData()로 데이터를 채우고 화면을 그린다.
+     한 번 맞히면 기기(localStorage office_wedding_pin_v1)에 남겨 다음부터 묻지 않는다. */
+  var PIN_KEY = "office_wedding_pin_v1";
+  var lockEl = $("lock"), appEl = $("app"), pinInput = $("pinInput"), pinMsg = $("pinMsg"), pinRow = $("pinRow");
+  var booted = false, unlocking = false;
+
+  function b64Bytes(s) {
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function decryptPayload(pin) {
+    if (!(window.crypto && window.crypto.subtle)) return Promise.reject(new Error("no-crypto"));
+    var enc = new TextEncoder();
+    return window.crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"])
+      .then(function (base) {
+        return window.crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: b64Bytes(PAYLOAD.salt), iterations: PAYLOAD.it, hash: "SHA-256" },
+          base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      })
+      .then(function (key) {
+        return window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: b64Bytes(PAYLOAD.iv), additionalData: enc.encode(PAYLOAD.aad || "") },
+          key, b64Bytes(PAYLOAD.ct));
+      })
+      .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+  }
+
+  function applyData(d) {
+    WED = new Date(d.wed[0], d.wed[1] - 1, d.wed[2], d.wed[3] || 0, d.wed[4] || 0, 0);
+    EVENTS = d.events || [];
+    STAGES = d.stages || [];
+    DEFAULT_ITEMS = d.items || [];
+    SHEET_ID_DEFAULT = d.sheetId || "";
+    LOGIN_HINT = d.loginHint || "";
+    SYNC_URL = d.syncUrl || "";
+    SYNC_KEY = d.syncKey || "";
+  }
+
+  /* 화면 그리기 — PIN이 풀린 뒤에 한 번만 */
+  function boot() {
+    if (booted) return;
+    booted = true;
+    renderHero();
+    renderEvents();
+    renderBudget(DEFAULT_ITEMS);
+    loadLocal();
+    renderStages();
+    bindTasks();
+    bindSync();
+    initFold();
+    bindFold();
+    SEC_KEYS.forEach(function (key) { setSecOpen(key, foldState[key], false); });
+    cloudLabel("시트 확인 중…", false);
+    syncLabel("동기화 확인 중…", false);
+    pull(true);
+
+    $("cloudBtn").addEventListener("click", function () { connect(false); });
+
+    sync.token = readToken();
+    if (sync.token) {
+      connect(true);
+    } else {
+      /* 유효한 토큰이 없으면 팝업을 띄우지 않는다. 비서실·가계부에서 연결한 기록이 있으면
+         칩을 눌러 바로 연결되고, 그 전까지는 시트에서 확인한 기본값으로 보여 준다. */
+      cloudLabel("기본값 표시", false);
+    }
+  }
+
+  /* ── PIN 입력 ── */
+  function paintPin() {
+    var v = pinInput.value;
+    var boxes = pinRow.children;
+    for (var i = 0; i < boxes.length; i++) {
+      boxes[i].classList.toggle("filled", i < v.length);
+      boxes[i].classList.toggle("active", i === v.length && !lockEl.hidden);
+      boxes[i].classList.remove("bad");
+    }
+  }
+  function setPin(v) { pinInput.value = v; paintPin(); }
+
+  function pinWrong(msg) {
+    pinMsg.textContent = msg;
+    pinMsg.className = "pin-msg err";
+    for (var i = 0; i < pinRow.children.length; i++) pinRow.children[i].classList.add("bad");
+    pinRow.classList.add("shake");
+    setTimeout(function () { pinRow.classList.remove("shake"); }, 420);
+    setTimeout(function () { setPin(""); }, 700);
+  }
+
+  function pressKey(k) {
+    if (k === "del") { setPin(pinInput.value.slice(0, -1)); pinMsg.textContent = ""; pinMsg.className = "pin-msg"; return; }
+    if (k === "ok") { tryUnlock(); return; }
+    if (pinInput.value.length >= 4) return;
+    setPin(pinInput.value + k);
+    pinMsg.textContent = "";
+    pinMsg.className = "pin-msg";
+    if (pinInput.value.length === 4) setTimeout(tryUnlock, 110);
+  }
+
+  function tryUnlock(pin, quiet) {
+    var code = typeof pin === "string" ? pin : pinInput.value;
+    if (code.length !== 4 || unlocking) return Promise.resolve(false);
+    unlocking = true;
+    if (!quiet) { pinMsg.textContent = "확인 중…"; pinMsg.className = "pin-msg"; }
+    return decryptPayload(code).then(function (d) {
+      unlocking = false;
+      applyData(d);
+      try { localStorage.setItem(PIN_KEY, code); } catch (e) {}
+      document.documentElement.classList.remove("wedding-resume");
+      pinMsg.textContent = "";
+      pinMsg.className = "pin-msg";
+      setPin("");
+      lockEl.hidden = true;
+      appEl.hidden = false;
+      boot();
+      return true;
+    }, function (err) {
+      unlocking = false;
+      document.documentElement.classList.remove("wedding-resume");
+      try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+      if (quiet) {
+        pinMsg.textContent = "PIN을 다시 입력해 주세요.";
+        pinMsg.className = "pin-msg";
+        setPin("");
+      } else if (err && err.message === "no-crypto") {
+        pinMsg.textContent = "이 브라우저에서는 열 수 없어요. https 주소로 열어 주세요.";
+        pinMsg.className = "pin-msg err";
+      } else if (err && err.name === "OperationError") {
+        pinWrong("PIN이 맞지 않아요. 다시 입력해 주세요.");
+      } else {
+        pinMsg.textContent = "잠시 문제가 생겼어요. 다시 시도해 주세요.";
+        pinMsg.className = "pin-msg err";
+      }
+      return false;
+    });
+  }
+
+  /* 잠그기 — 기기에 남긴 PIN을 지우고 처음부터 */
+  $("lockBtn").addEventListener("click", function () {
+    try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+    location.reload();
+  });
+
+  var keypad = $("keypad");
+  if (keypad) keypad.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest("[data-k]");
+    if (!btn) return;
+    pressKey(btn.getAttribute("data-k"));
+  });
+  pinRow.parentNode.addEventListener("click", function () { try { pinInput.focus(); } catch (e) {} });
+  pinInput.addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, "").slice(0, 4);
+    paintPin();
+    pinMsg.textContent = "";
+    pinMsg.className = "pin-msg";
+    if (this.value.length === 4) setTimeout(tryUnlock, 110);
+  });
+  pinInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); tryUnlock(); }
+    else if (e.key === "Backspace") { pinMsg.textContent = ""; pinMsg.className = "pin-msg"; }
+  });
+
+  /* 이 기기에 PIN을 남겨 두었으면 묻지 않고 바로 연다 */
+  (function resume() {
+    var saved = null;
+    try { saved = localStorage.getItem(PIN_KEY); } catch (e) {}
+    if (saved && /^\d{4}$/.test(saved)) {
+      document.documentElement.classList.add("wedding-resume");
+      pinMsg.textContent = "여는 중…";
+      pinMsg.className = "pin-msg";
+      tryUnlock(saved, true);
+    } else {
+      setTimeout(function () { try { pinInput.focus({ preventScroll: true }); } catch (e) {} }, 80);
+    }
+  })();
+})();
+</script>
+</body>
+</html>

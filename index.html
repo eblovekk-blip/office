@@ -1,0 +1,3052 @@
+<!doctype html>
+<html lang="ko" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="ko">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#38BDF8">
+<meta name="theme-color" content="#0F151C" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="핏자 비서실">
+<title>핏자 비서실</title>
+<meta name="description" content="은빈 님의 일정·알림, 확인·대기, 경제·생활 기록을 한 장에 모은 개인 비서실 대시보드">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --bg:#F4F8FC;
+    --surface:#FFFFFF;
+    --ink:#16202C;
+    --ink-2:#47586A;
+    --muted:#8A9AA8;
+    --line:#EEF3FA;
+    --sky:#0EA5E9;
+    --sky-mid:#38BDF8;
+    --sky-deep:#0284C7;
+    --sky-soft:#E0F2FE;
+    --radius-xl:32px;
+    --radius-lg:22px;
+    --shadow:0 6px 20px rgba(13,58,88,.05);
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    letter-spacing:-.01em;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  a{color:inherit}
+
+  .app{
+    width:100%;
+    max-width:460px;
+    margin:0 auto;
+    padding:14px 16px calc(30px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- header ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 12px}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .brand-icon{
+    flex:0 0 auto;
+    width:38px;height:38px;
+    display:grid;place-items:center;
+    background:none;
+    filter:drop-shadow(0 3px 5px rgba(14,165,233,.20));
+  }
+  .brand-icon svg{display:block;width:100%;height:100%;overflow:visible}
+  .brand-name{margin:0;font-size:18.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .date-pill{
+    flex:0 0 auto;
+    background:var(--surface);
+    border-radius:999px;
+    padding:8px 13px;
+    font-size:12px;font-weight:650;color:#3C4E5E;
+    box-shadow:0 3px 10px rgba(13,58,88,.06);
+    white-space:nowrap;
+  }
+
+  /* ---------- 시트 동기화 상태 칩 ---------- */
+  .syncrow{display:flex;justify-content:flex-end;align-items:center;gap:7px;margin:-7px 2px 8px;min-height:22px}
+  .pillrow{
+    display:flex;align-items:center;gap:6px;margin-right:auto;min-width:0;
+    overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .pillrow::-webkit-scrollbar{display:none}
+  .weekend-pill,.food-pill,.cycle-pill,.wedding-pill{
+    flex:0 0 auto;
+    display:inline-flex;align-items:center;gap:4px;
+    padding:6px 11px 6px 9px;border-radius:999px;
+    background:linear-gradient(135deg,#E0F2FE 0%,#F0F9FF 100%);
+    box-shadow:0 2px 8px rgba(13,58,88,.05),inset 0 0 0 1px rgba(14,165,233,.18);
+    font-size:11px;font-weight:800;color:#0284C7;letter-spacing:-.02em;
+    text-decoration:none;
+    transition:transform .12s ease,box-shadow .16s ease;
+  }
+  /* 링크 밑줄은 어떤 상태에서도 나오지 않게 한다 */
+  .weekend-pill,.food-pill,.cycle-pill,.wedding-pill,
+  .weekend-pill:link,.food-pill:link,.cycle-pill:link,.wedding-pill:link,
+  .weekend-pill:visited,.food-pill:visited,.cycle-pill:visited,.wedding-pill:visited,
+  .weekend-pill:hover,.food-pill:hover,.cycle-pill:hover,.wedding-pill:hover,
+  .weekend-pill:focus,.food-pill:focus,.cycle-pill:focus,.wedding-pill:focus,
+  .weekend-pill:active,.food-pill:active,.cycle-pill:active,.wedding-pill:active{
+    text-decoration:none;border-bottom:0;
+  }
+  .weekend-pill .wp-ico,.food-pill .wp-ico,.cycle-pill .wp-ico,.wedding-pill .wp-ico{font-size:11.5px;line-height:1}
+  .weekend-pill:active,.food-pill:active,.cycle-pill:active,.wedding-pill:active{transform:scale(.96)}
+  /* 결혼만 은은한 로즈 — 크기·간격·모서리·폰트는 위 공통 규칙 그대로 */
+  .wedding-pill{
+    background:linear-gradient(135deg,#FCE9EF 0%,#FFF6F9 100%);
+    box-shadow:0 2px 8px rgba(198,74,110,.06),inset 0 0 0 1px rgba(214,90,125,.20);
+    color:#C04A6E;
+  }
+  .sync-chip{
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--surface);border-radius:999px;
+    padding:5px 10px 5px 9px;
+    font-size:10.6px;font-weight:750;color:#6B7E8E;letter-spacing:-.01em;
+    box-shadow:0 2px 8px rgba(13,58,88,.05);
+  }
+  .sync-chip .sc-dot{width:6px;height:6px;border-radius:50%;background:#C8D6E2;flex:0 0 auto;transition:background .2s ease}
+  .sync-chip.on{color:#0284C7;background:var(--sky-soft);box-shadow:0 2px 8px rgba(13,58,88,.05),inset 0 0 0 1px rgba(14,165,233,.20)}
+  .sync-chip.on .sc-dot{background:#0EA5E9;box-shadow:0 0 0 2.5px rgba(14,165,233,.18)}
+  .sync-chip.act{color:#0284C7;background:var(--sky-soft);box-shadow:0 3px 10px rgba(13,58,88,.08),inset 0 0 0 1px rgba(14,165,233,.20)}
+  .sync-chip.act .sc-dot{background:#0EA5E9}
+  .sync-chip.warn{color:#A86412;background:#FFF6E6}
+  .sync-chip.warn .sc-dot{background:#EBA33C}
+  .sync-chip.busy .sc-dot{background:#0EA5E9;animation:scPulse 1s ease-in-out infinite}
+  @keyframes scPulse{0%,100%{opacity:1}50%{opacity:.32}}
+
+  /* ---------- 전체 펴기/접기 · 검색 ---------- */
+  .foldbar{display:flex;justify-content:flex-end;margin:0 2px 2px}
+  .fold-all{
+    display:inline-flex;align-items:center;
+    background:var(--surface);border-radius:999px;
+    padding:7px 12px;
+    font-size:10.8px;font-weight:800;color:#6B8398;letter-spacing:-.02em;
+    box-shadow:0 2px 8px rgba(13,58,88,.05);
+    transition:background .15s ease,color .15s ease,transform .12s ease;
+  }
+  .fold-all:hover{background:#F2FAFF;color:var(--sky-deep)}
+  .fold-all:active{transform:scale(.96)}
+
+  .search{
+    display:flex;align-items:center;gap:9px;
+    background:var(--surface);
+    border-radius:999px;
+    padding:12px 16px;
+    box-shadow:var(--shadow);
+  }
+  .search svg{flex:0 0 auto;color:#A8B8C5}
+  .search input{
+    flex:1;min-width:0;border:0;outline:0;background:none;
+    font:inherit;font-size:13.4px;color:var(--ink);
+  }
+  .search input::placeholder{color:#A8B8C5;font-weight:500}
+  .search input::-webkit-search-cancel-button,
+  .search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+  .search-clear{
+    display:none;flex:0 0 auto;width:22px;height:22px;border-radius:50%;
+    background:#EEF3F9;color:#7A8D9B;font-size:12px;font-weight:700;
+    place-items:center;
+  }
+  .search.has-text .search-clear{display:grid}
+  .search-note{
+    display:none;
+    margin:10px 4px 0;
+    font-size:11.5px;color:#8A9AA8;font-weight:600;
+  }
+  .search-note.on{display:block}
+
+  /* ---------- sections ---------- */
+  .sections{margin-top:10px}
+  .group{margin-bottom:12px}
+  .group[hidden]{display:none}
+  /* 섹션 제목 줄이 곧 접기·펴기 버튼이다 */
+  .group-head{
+    display:flex;align-items:center;gap:8px;
+    width:100%;text-align:left;
+    padding:12px 12px 12px 13px;
+    background:var(--surface);border-radius:16px;
+    box-shadow:var(--shadow);
+    transition:background .15s ease;
+  }
+  .group-head:hover{background:#FBFDFF}
+  .group-head:active{background:#F2FAFF}
+  .group-emoji{flex:0 0 auto;font-size:15px;line-height:1}
+  .group-name{font-size:15px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+  .group-count{
+    margin-left:auto;flex:0 0 auto;
+    background:#F4F8FC;border-radius:999px;
+    padding:4px 9px;
+    font-size:10.4px;font-weight:800;color:#7E93A4;
+    white-space:nowrap;
+  }
+  .group[data-section="overdue"] .group-count{background:#FFF3D6;color:#8A6000}
+  .fold-chev{
+    flex:0 0 auto;display:grid;place-items:center;
+    width:18px;height:18px;
+    color:#B4C4D1;font-size:12.5px;line-height:1;
+    transform:rotate(-90deg);
+    transition:transform .22s ease,color .22s ease;
+  }
+  .group:not(.closed) .fold-chev{transform:rotate(0);color:#0284C7}
+  .group-list{margin-top:7px}
+  .group.closed .group-list{display:none}
+
+  .list{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  .item + .item{border-top:1px solid #F1F6FB}
+  .item[hidden]{display:none}
+  .item-head{
+    display:flex;align-items:center;gap:6px;
+    width:100%;
+    padding:10px 8px 10px 14px;
+    cursor:pointer;
+    text-align:left;
+    transition:background .15s ease;
+  }
+  .item-head:hover{background:#FBFDFF}
+  .item-main{flex:1;min-width:0;padding-right:2px}
+  .item-title{
+    display:flex;align-items:flex-start;gap:6px;
+    font-size:14.6px;font-weight:750;letter-spacing:-.035em;line-height:1.36;
+    color:#17222E;
+  }
+  .item-title .em{flex:0 0 auto;font-size:14px;line-height:1.42}
+  .item-title .tx{
+    min-width:0;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+    overflow-wrap:anywhere;
+  }
+  .item-meta{display:flex;align-items:center;gap:7px;margin-top:6px;padding-left:20px;min-width:0}
+  /* 체크(○)는 행 오른쪽 끝, 아코디언 화살표 왼쪽에 나란히 */
+  .item-head .tick{order:3;margin-left:-2px}
+  .item-head .chev{order:2}
+  .item-date{
+    min-width:0;
+    font-size:11.8px;font-weight:600;color:#8B9CA8;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  /* 날짜 바꾸기 — 날짜 글자 옆의 작은 달력 아이콘(누르면 날짜 피커) */
+  .date-edit{
+    display:inline-flex;align-items:center;gap:4px;
+    min-width:0;max-width:100%;
+    margin:-4px 0 -4px -4px;padding:4px 5px 4px 4px;
+    border-radius:8px;text-align:left;
+    transition:background .15s ease,color .15s ease;
+  }
+  .date-edit .item-date{min-width:0}
+  .date-edit .cal-ico{flex:0 0 auto;width:12.5px;height:12.5px;color:#AFC2D0;transition:color .15s ease}
+  .date-edit:hover{background:#F2FAFF}
+  .date-edit:hover .item-date{color:#5C6D7B}
+  .date-edit:hover .cal-ico{color:#38BDF8}
+  .date-edit:active{background:var(--sky-soft)}
+  .date-edit:active .item-date{color:var(--sky-deep)}
+  .date-edit:active .cal-ico{color:var(--sky-deep)}
+  .status-pill{
+    flex:0 0 auto;
+    font-size:10.7px;font-weight:800;letter-spacing:-.01em;
+    padding:4px 9px;border-radius:999px;
+  }
+  .s-today{background:#E7F0FF;color:#2158C9}
+  .s-urgent{background:#FFEEDF;color:#BB4A0B}
+  .s-plan{background:#F0F2F5;color:#556774}
+  .s-progress{background:#E7F0FF;color:#2158C9}
+  .s-wait{background:#FEF3C7;color:#B45309}
+  .s-check{background:#FFF3D6;color:#8A6000}
+  .s-done{background:#F1F4F9;color:#5B6E7A}
+  .s-link{background:#E0F2FE;color:#0284C7}
+  /* 기한 지난 카드에만 붙는 경과 일수 */
+  .od-tag{
+    flex:0 0 auto;
+    font-size:10.2px;font-weight:800;letter-spacing:-.01em;
+    padding:2px 6px;border-radius:6px;
+    background:#FFF3D6;color:#8A6000;
+    white-space:nowrap;
+  }
+
+  .tick{
+    flex:0 0 auto;
+    width:40px;height:40px;
+    display:grid;place-items:center;
+    border-radius:50%;
+  }
+  .tick .ring{
+    width:25px;height:25px;border-radius:50%;
+    box-shadow:inset 0 0 0 1.7px #D7DFE9;
+    transition:box-shadow .16s ease,background .16s ease,transform .12s ease;
+  }
+  .tick:hover .ring{box-shadow:inset 0 0 0 1.7px #7DD3FC;background:#EFF9FF}
+  .tick:active .ring{transform:scale(.9);box-shadow:inset 0 0 0 1.7px #0EA5E9;background:#E0F2FE}
+
+  .chev{
+    flex:0 0 auto;
+    display:grid;place-items:center;
+    width:26px;height:26px;
+    color:#AEBDC9;font-size:12.5px;
+    transition:transform .22s ease,color .22s ease;
+  }
+  .item.open .chev{transform:rotate(180deg);color:#0284C7}
+
+  .item-detail{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1);
+  }
+  .detail-inner{
+    padding:1px 18px 16px 38px;
+    font-size:12.3px;line-height:1.72;color:#5A6C7C;
+  }
+  .detail-inner p{margin:0 0 6px;padding-left:11px;position:relative}
+  .detail-inner p:last-child{margin-bottom:0}
+  .detail-inner p::before{
+    content:"";position:absolute;left:0;top:9px;
+    width:4px;height:4px;border-radius:50%;background:#C6D6E2;
+  }
+  .detail-inner .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .detail-inner .links a{
+    display:inline-flex;align-items:center;gap:4px;
+    background:#EFF7FF;color:#0284C7;
+    border-radius:8px;padding:6px 9px;
+    font-size:11.3px;font-weight:700;text-decoration:none;
+  }
+  .detail-inner .links a:hover{background:#E0F2FE}
+
+  .empty{
+    display:none;
+    background:var(--surface);border-radius:var(--radius-lg);
+    padding:34px 20px;text-align:center;box-shadow:var(--shadow);
+  }
+  .empty.on{display:block}
+  .empty .em{font-size:26px}
+  .empty p{margin:8px 0 0;font-size:12.8px;color:#8A9AA8;font-weight:600}
+
+  /* ---------- footer ---------- */
+  .foot{margin:22px 6px 0;text-align:center}
+  .foot-links{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .foot-links a{
+    display:inline-flex;align-items:center;gap:5px;
+    background:#fff;border-radius:999px;padding:8px 13px;
+    font-size:11.5px;font-weight:700;color:#4A5C6C;text-decoration:none;
+    box-shadow:0 2px 8px rgba(13,58,88,.05);
+  }
+  .foot-note{font-size:10.8px;line-height:1.7;color:#A3B2BF;font-weight:600}
+
+  .restore{margin-top:14px}
+  .restore-btn{
+    font-size:10.8px;font-weight:700;color:#A3B2BF;
+    padding:6px 11px;border-radius:999px;
+  }
+  .restore-btn:hover{color:#5C6D7B;background:#EEF3F9}
+  .restore-list{
+    display:none;margin-top:8px;text-align:left;
+    background:var(--surface);border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .restore-list.on{display:block}
+  .r-row{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px}
+  .r-row + .r-row{border-top:1px solid var(--line)}
+  .r-title{
+    flex:1;min-width:0;font-size:12px;font-weight:650;color:#3C4E5E;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .r-back{
+    flex:0 0 auto;font-size:11px;font-weight:800;color:#0284C7;
+    background:#E0F2FE;border-radius:8px;padding:6px 9px;
+  }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:10px;
+    max-width:calc(100vw - 30px);
+    background:#0F2F47;color:#fff;
+    border-radius:14px;padding:11px 10px 11px 15px;
+    box-shadow:0 10px 26px rgba(11,44,68,.24);
+    font-size:12.3px;font-weight:650;letter-spacing:-.02em;
+    opacity:0;pointer-events:none;
+    transform:translate(-50%,14px);
+    transition:opacity .2s ease,transform .2s ease;
+    z-index:60;
+  }
+  .toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  .toast .t-msg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toast .t-undo{
+    flex:0 0 auto;color:#7DD3FC;font-weight:800;font-size:12px;
+    padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.1);
+  }
+
+
+  /* ---------- + 추가 (작은 원형 버튼 · 바텀시트) ---------- */
+  .searchrow{display:flex;align-items:center;gap:8px}
+  .searchrow .search{flex:1;min-width:0}
+  .add-btn{
+    flex:0 0 auto;
+    width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;
+    color:var(--sky-deep);background:var(--surface);
+    box-shadow:0 3px 10px rgba(13,58,88,.06),inset 0 0 0 1px rgba(14,165,233,.16);
+    transition:background .15s ease,box-shadow .15s ease,transform .12s ease;
+  }
+  .add-btn svg{display:block}
+  .add-btn:hover{background:#F2FAFF}
+  .add-btn:active{transform:scale(.92);background:var(--sky-soft)}
+
+  .sheet-bg{
+    position:fixed;inset:0;z-index:70;
+    background:rgba(15,42,65,.32);
+    opacity:0;pointer-events:none;transition:opacity .18s ease;
+  }
+  .sheet-bg.on{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:71;
+    width:100%;max-width:460px;margin:0 auto;
+    max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;
+    background:var(--surface);
+    border-radius:24px 24px 0 0;
+    padding:10px 16px calc(14px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 34px rgba(11,44,68,.16);
+    transform:translateY(104%);
+    transition:transform .24s cubic-bezier(.32,.72,0,1);
+  }
+  .sheet.on{transform:translateY(0)}
+  .sheet-grip{width:34px;height:4px;border-radius:999px;background:#E4ECF4;margin:0 auto 10px}
+  .sheet-title{margin:0 0 10px;font-size:13.6px;font-weight:800;letter-spacing:-.03em;color:#2B3B49}
+  .cat-chips{display:flex;gap:6px;margin-bottom:10px}
+  .cat-chip{
+    flex:1;padding:9px 4px;border-radius:11px;
+    background:#F5F8FC;color:#7A8C9A;
+    font-size:11.4px;font-weight:750;letter-spacing:-.02em;text-align:center;
+    transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+  }
+  .cat-chip[aria-pressed="true"]{background:var(--sky-soft);color:var(--sky-deep);box-shadow:inset 0 0 0 1px rgba(14,165,233,.26)}
+  .sheet-sub{
+    margin:-4px 0 10px;font-size:11.6px;font-weight:650;color:#8A9AA8;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .cal-quick{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 2px}
+  .cal-quick .qchip{
+    flex:0 0 auto;padding:8px 11px;border-radius:10px;
+    background:#F5F8FC;color:#728491;
+    font-size:11.4px;font-weight:750;letter-spacing:-.02em;
+    transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+  }
+  .cal-quick .qchip[aria-pressed="true"]{background:var(--sky-soft);color:var(--sky-deep);box-shadow:inset 0 0 0 1px rgba(14,165,233,.26)}
+  .cal-quick .qchip:active{transform:scale(.97)}
+  .sheet .field-row{display:flex;gap:7px;margin-bottom:7px}
+  .sheet input,.sheet textarea{
+    display:block;width:100%;min-width:0;
+    border:0;outline:0;background:#F5F8FC;border-radius:11px;
+    padding:11px 12px;font:inherit;font-size:13px;color:var(--ink);
+    -webkit-appearance:none;appearance:none;
+  }
+  .sheet input::placeholder,.sheet textarea::placeholder{color:#A8B8C5;font-weight:500}
+  .sheet input:focus,.sheet textarea:focus{background:#F0F9FF;box-shadow:inset 0 0 0 1.4px rgba(14,165,233,.38)}
+  .sheet .emoji-in{flex:0 0 46px;width:46px;padding:11px 0;text-align:center;font-size:16px}
+  .sheet input[type="date"]{height:42px;color:#3C4E5E;font-weight:600}
+  .sheet input[type="date"]::-webkit-date-and-time-value{text-align:left}
+  .sheet textarea{min-height:58px;line-height:1.55;resize:none}
+  .sheet-actions{display:flex;gap:7px;margin-top:12px}
+  .sheet-actions button{border-radius:13px;padding:12px 0;font-size:13px;font-weight:800;letter-spacing:-.02em}
+  .btn-ghost{flex:0 0 30%;background:#F2F5F9;color:#61727F}
+  .btn-primary{flex:1;background:var(--sky);color:#fff;box-shadow:0 6px 16px rgba(14,165,233,.26)}
+  .btn-primary:active,.btn-ghost:active{transform:scale(.985)}
+
+  /* ---------- 다크 모드 (폰 설정이 다크일 때 자동) ---------- */
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme:dark;
+      --bg:#0F151C;
+      --surface:#181F27;
+      --ink:#E8EFF6;
+      --ink-2:#AAB9C7;
+      --muted:#8695A4;
+      --line:#27333F;
+      --sky-soft:#0F2C3C;
+      --sky-deep:#7CD3FA;
+      --shadow:0 6px 20px rgba(0,0,0,.42);
+    }
+    html{color-scheme:dark}
+    .date-pill{color:#C7D5E2;box-shadow:0 3px 10px rgba(0,0,0,.34)}
+    .weekend-pill,.food-pill,.cycle-pill{
+      background:linear-gradient(135deg,#15222D 0%,#182631 100%);
+      box-shadow:0 2px 8px rgba(0,0,0,.3),inset 0 0 0 1px rgba(56,189,248,.22);
+      color:#8FD8FB;
+    }
+    .wedding-pill{
+      background:linear-gradient(135deg,#2A1B22 0%,#24191F 100%);
+      box-shadow:0 2px 8px rgba(0,0,0,.3),inset 0 0 0 1px rgba(239,109,142,.32);
+      color:#F79AB2;
+    }
+    .sync-chip{color:#9BAAB8;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+    .sync-chip .sc-dot{background:#46535F}
+    .sync-chip.on,.sync-chip.act{color:var(--sky-deep);box-shadow:0 2px 8px rgba(0,0,0,.34),inset 0 0 0 1px rgba(56,189,248,.28)}
+    .sync-chip.on .sc-dot,.sync-chip.act .sc-dot{background:#38BDF8;box-shadow:0 0 0 2.5px rgba(56,189,248,.16)}
+    .sync-chip.warn{color:#F4C06A;background:#3A2E14}
+    .sync-chip.warn .sc-dot{background:#EBA33C}
+    .sync-chip.busy .sc-dot{background:#38BDF8}
+    .fold-all{color:#96A7B6;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+    .fold-all:hover{background:#1E2A35;color:var(--sky-deep)}
+    .search svg{color:#6F8090}
+    .search input::placeholder{color:#6F8090}
+    .search-clear{background:#26313C;color:#A3B3C1}
+    .group-head:hover{background:#1E2A35}
+    .group-head:active{background:#223040}
+    .group-count{background:#232E39;color:#96A7B6}
+    .group[data-section="overdue"] .group-count{background:#3A2E14;color:#FFD25E}
+    .fold-chev{color:#5F707F}
+    .group:not(.closed) .fold-chev{color:var(--sky-deep)}
+    .item + .item{border-top:1px solid var(--line)}
+    .item-head:hover{background:#1E2A35}
+    .item-title{color:var(--ink)}
+    .item-date{color:#8FA0AE}
+    .date-edit .cal-ico{color:#62737F}
+    .date-edit:hover{background:#1F2B36}
+    .date-edit:hover .item-date{color:#B4C3CF}
+    .s-today,.s-progress{background:#17304F;color:#93BDFF}
+    .s-urgent{background:#3C2515;color:#FFA972}
+    .s-plan,.s-done{background:#262F38;color:#9DABB7}
+    .s-wait{background:#3A2E14;color:#FFC978}
+    .s-check{background:#3A2E14;color:#FFD25E}
+    .s-link{background:#0F2C3C;color:#7CD3FA}
+    .od-tag{background:#3A2E14;color:#FFD25E}
+    .tick .ring{box-shadow:inset 0 0 0 1.7px #3B4753}
+    .tick:hover .ring{box-shadow:inset 0 0 0 1.7px #38BDF8;background:#1D2B36}
+    .tick:active .ring{box-shadow:inset 0 0 0 1.7px #0EA5E9;background:#14303F}
+    .chev{color:#6A7B88}
+    .item.open .chev{color:var(--sky-deep)}
+    .detail-inner{color:#A3B3C0}
+    .detail-inner p::before{background:#3F4C58}
+    .detail-inner .links a{background:#13303F;color:var(--sky-deep)}
+    .detail-inner .links a:hover{background:#17404F}
+    .empty p{color:var(--muted)}
+    .foot-links a{background:var(--surface);color:#B3C2CE;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+    .foot-note{color:#7E8D9B}
+    .restore-btn{color:#7E8D9B}
+    .restore-btn:hover{color:#B4C3CF;background:#22303B}
+    .r-title{color:#C4D2DE}
+    .r-back{background:var(--sky-soft);color:var(--sky-deep)}
+    .toast{background:#2E3A46;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+    .add-btn:hover{background:#1F2B36}
+    .sheet-bg{background:rgba(0,0,0,.62)}
+    .sheet{box-shadow:0 -12px 34px rgba(0,0,0,.5)}
+    .sheet-grip{background:#39434F}
+    .sheet-title{color:var(--ink)}
+    .cat-chip{background:#232E39;color:#9BABBA}
+    .sheet-sub{color:var(--muted)}
+    .cal-quick .qchip{background:#232E39;color:#97A7B5}
+    .sheet input,.sheet textarea{background:#151C24;color:var(--ink)}
+    .sheet input::placeholder,.sheet textarea::placeholder{color:#6F8090}
+    .sheet input:focus,.sheet textarea:focus{background:#1B242E}
+    .sheet input[type="date"]{color:#C4D2DE}
+    .btn-ghost{background:#222D38;color:#C3D0DC}
+  }
+  @media (max-width:360px){
+    .app{padding-left:13px;padding-right:13px}
+    .brand-name{font-size:17.5px}
+    .date-pill{padding:7px 11px;font-size:11.4px}
+    .syncrow{gap:6px}
+    .pillrow{gap:5px}
+    .weekend-pill,.food-pill,.cycle-pill,.wedding-pill{padding:5px 9px 5px 8px;font-size:10.4px}
+    .weekend-pill .wp-ico,.food-pill .wp-ico,.cycle-pill .wp-ico,.wedding-pill .wp-ico{font-size:10.5px}
+    .sync-chip{padding:4px 8px 4px 7px;font-size:10px}
+    .group-name{font-size:14.4px}
+    .group-head{padding:11px 10px 11px 11px}
+    .item-title{font-size:14.2px}
+    .item-head{padding-left:12px;padding-right:6px}
+    .tick{width:34px;height:34px}
+    .detail-inner{padding-left:36px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<main class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 64 64" role="presentation" focusable="false"><defs><linearGradient id="pitjaBody" x1="0.35" y1="0" x2="0.62" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset=".52" stop-color="#38BDF8"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs><path fill="url(#pitjaBody)" d="M51.42 32C51.42 33.32 53.44 34.41 54.46 35.96C55.48 37.51 56.91 39.43 57.55 41.3C58.2 43.17 58.52 45.33 58.33 47.2C58.15 49.07 57.47 51.03 56.45 52.52C55.43 54 53.87 55.3 52.23 56.11C50.59 56.92 48.51 57.25 46.64 57.35C44.76 57.45 42.76 57.13 40.99 56.7C39.22 56.28 37.52 55.53 36.02 54.8C34.52 54.06 33.34 52.29 32 52.29C30.66 52.29 29.48 54.06 27.98 54.8C26.48 55.53 24.78 56.28 23.01 56.7C21.24 57.13 19.24 57.45 17.36 57.35C15.49 57.25 13.41 56.92 11.77 56.11C10.13 55.3 8.57 54 7.55 52.52C6.53 51.03 5.85 49.07 5.67 47.2C5.48 45.33 5.8 43.17 6.45 41.3C7.09 39.43 8.52 37.51 9.54 35.96C10.56 34.41 12.58 33.32 12.58 32C12.58 30.68 10.56 29.59 9.54 28.04C8.52 26.49 7.09 24.57 6.45 22.7C5.8 20.83 5.48 18.67 5.67 16.8C5.85 14.93 6.53 12.97 7.55 11.48C8.57 10 10.13 8.7 11.77 7.89C13.41 7.08 15.49 6.75 17.36 6.65C19.24 6.55 21.24 6.87 23.01 7.3C24.78 7.72 26.48 8.47 27.98 9.2C29.48 9.94 30.66 11.71 32 11.71C33.34 11.71 34.52 9.94 36.02 9.2C37.52 8.47 39.22 7.72 40.99 7.3C42.76 6.87 44.76 6.55 46.64 6.65C48.51 6.75 50.59 7.08 52.23 7.89C53.87 8.7 55.43 10 56.45 11.48C57.47 12.97 58.15 14.93 58.33 16.8C58.52 18.67 58.2 20.83 57.55 22.7C56.91 24.57 55.48 26.49 54.46 28.04C53.44 29.59 51.42 30.68 51.42 32Z"/><g fill="#101317"><ellipse cx="23.59" cy="31.23" rx="4.33" ry="8.08" transform="rotate(-2 23.59 31.23)"/><ellipse cx="40.16" cy="31.23" rx="4.33" ry="8.08" transform="rotate(2 40.16 31.23)"/></g><g fill="#fff"><circle cx="25.12" cy="25.11" r="1.19"/><circle cx="41.69" cy="25.11" r="1.19"/></g><path d="M28.7 41.5Q32 44.6 35.3 41.5" fill="none" stroke="#101317" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <h1 class="brand-name">핏자 비서실</h1>
+    </div>
+    <span class="date-pill">12월 14일 월요일</span>
+  </header>
+
+  <div class="syncrow">
+    <div class="pillrow">
+      <a class="weekend-pill" href="./weekend/" aria-label="주말 — 지역별 여행지와 데이트 코스 보기"><span class="wp-ico" aria-hidden="true">🗺️</span>주말</a>
+      <a class="food-pill" href="./food/" aria-label="맛집 — 노션 맛집·카페를 지역과 종류로 보기"><span class="wp-ico" aria-hidden="true">🍽️</span>맛집</a>
+      <a class="cycle-pill" href="./cycle/" aria-label="여성 — 생리주기 달력으로 예정일·가임기·배란일 보기"><span class="wp-ico" aria-hidden="true">🌸</span>여성</a>
+      <a class="wedding-pill" href="./wedding/" aria-label="결혼 — 2027년 6월 5일 본식까지 준비 현황과 예산 보기"><span class="wp-ico" aria-hidden="true">💍</span>결혼</a>
+    </div>
+    <button class="sync-chip" id="syncChip" type="button">
+      <span class="sc-dot" aria-hidden="true"></span><span class="sc-tx">시트 확인 중…</span>
+    </button>
+  </div>
+
+  <div class="searchrow">
+    <div class="search" id="searchBox">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+      <input id="q" type="search" placeholder="일정·할 일·메모 검색" autocomplete="off" aria-label="일정·할 일·메모 검색">
+      <button class="search-clear" id="qClear" aria-label="검색어 지우기">✕</button>
+    </div>
+    <button class="add-btn" id="addBtn" type="button" title="새 항목 추가" aria-label="새 항목 추가">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <div class="search-note" id="searchNote"></div>
+
+  <div class="foldbar">
+    <button class="fold-all" id="foldAll" type="button">전체 접기</button>
+  </div>
+
+  <div class="sections" id="sections"></div>
+
+  <div class="empty" id="empty">
+    <div class="em">☁️</div>
+    <p>찾는 항목이 없어요. 다른 낱말로 검색해 보세요.</p>
+  </div>
+
+  <footer class="foot">
+    <div class="foot-links">
+      <a href="https://eblovekk-blip.github.io/bina/" target="_blank" rel="noopener">🧾 가계부 bina</a>
+    </div>
+    <p class="foot-note">핏자 비서실 · 2026년 12월 14일 기준<br>일정 배지의 날짜는 열어 본 날 기준으로 자동 계산돼요.<br>계좌·연락처 같은 민감한 정보는 담지 않았어요.</p>
+    <div class="restore" id="restore"></div>
+  </footer>
+
+</main>
+
+<div class="sheet-bg" id="addBg"></div>
+<form class="sheet" id="addSheet" aria-hidden="true" aria-labelledby="addSheetTitle" autocomplete="off">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <h2 class="sheet-title" id="addSheetTitle">새 항목 추가</h2>
+  <div class="cat-chips" id="catChips" role="group" aria-label="분류">
+    <button class="cat-chip" type="button" data-cat="todo" aria-pressed="true">확인·대기</button>
+    <button class="cat-chip" type="button" data-cat="schedule" aria-pressed="false">일정·알림</button>
+    <button class="cat-chip" type="button" data-cat="record" aria-pressed="false">경제·기록</button>
+  </div>
+  <div class="field-row">
+    <input class="emoji-in" id="addEmoji" type="text" maxlength="4" aria-label="이모지" value="📌">
+    <input id="addTitle" type="text" maxlength="80" placeholder="제목 (예: 미용실 예약하기)" aria-label="제목">
+  </div>
+  <div class="field-row">
+    <input id="addDate" type="date" aria-label="날짜 (선택 · 비우면 상시)">
+  </div>
+  <div class="field-row">
+    <textarea id="addMemo" maxlength="600" placeholder="메모 (선택 · 줄바꿈으로 나눠 저장)" aria-label="메모"></textarea>
+  </div>
+  <div class="sheet-actions">
+    <button class="btn-ghost" id="addCancel" type="button">취소</button>
+    <button class="btn-primary" id="addSubmit" type="submit">추가하기</button>
+  </div>
+</form>
+
+<div class="sheet-bg" id="dateBg"></div>
+<form class="sheet" id="dateSheet" aria-hidden="true" aria-labelledby="dateSheetTitle" autocomplete="off">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <h2 class="sheet-title" id="dateSheetTitle">날짜 바꾸기</h2>
+  <p class="sheet-sub" id="dateSheetSub"></p>
+  <div class="field-row">
+    <input id="datePick" type="date" aria-label="날짜 (비우면 상시)">
+  </div>
+  <div class="cal-quick" id="calQuick" role="group" aria-label="빠른 날짜">
+    <button class="qchip" type="button" data-off="0">오늘</button>
+    <button class="qchip" type="button" data-off="1">내일</button>
+    <button class="qchip" type="button" data-off="2">모레</button>
+    <button class="qchip" type="button" data-off="7">일주일 뒤</button>
+    <button class="qchip" type="button" data-off="none">상시(날짜 없음)</button>
+  </div>
+  <div class="sheet-actions">
+    <button class="btn-ghost" id="dateCancel" type="button">취소</button>
+    <button class="btn-primary" id="dateSubmit" type="submit">저장</button>
+  </div>
+</form>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* 헤더 날짜 필은 배포한 날에 멈추지 않고, 열어 본 날 기준으로 표시한다 */
+(function () {
+  var el = document.querySelector(".date-pill");
+  if (!el) return;
+  var d = new Date();
+  var w = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+  el.textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + w + "요일";
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* 위에서부터 차례로 쌓이는 접이식 섹션. 제목 줄을 누른 섹션만 접히고,
+     여러 섹션을 함께 펴 둘 수 있다. 한 항목은 한 섹션에만 나온다(아래 sectionOf).
+     날짜(target_date)가 있는 할 일은 '일정·알림'으로 올려 보내고, '확인·대기'에는
+     날짜 없이 계속 들여다볼 항목만 남긴다(2026-12-08 “날짜 있는 건 다 일정·알림으로”). */
+  var SECTIONS = [
+    { key: "overdue",  emoji: "⏰", name: "기한 지난" },
+    { key: "schedule", emoji: "📅", name: "일정·알림" },
+    { key: "todo",     emoji: "✅", name: "확인·대기" },
+    { key: "record",   emoji: "📈", name: "경제·기록" }
+  ];
+
+  var CAT_LABEL = { schedule: "일정", todo: "확인", record: "기록" };
+
+  /* ---------- 날짜 배지 ----------
+     status는 배포한 날의 표기(오늘·내일·모레 …)를 그대로 두고,
+     targetDate(YYYY-MM-DD)가 있으면 화면에서는 그 대신 오늘 날짜 기준으로
+     다시 계산한 값을 쓴다. 그래서 아침에 페이지를 새로 올리지 않아도
+     열어 본 날 기준으로 오늘·내일·모레 … 가 알아서 바뀐다.
+     (대기 계열은 무엇을 기다리는지 구체적으로(`반영 대기`·`확인 대기`·`본인 확인`·
+     `결정 대기`·`답변 대기`) 쓰고 배지는 앰버색, 일정 계열은 status에 `오늘·내일·
+     모레·이번 주·다음주…` 같은 상대 날짜만 쓴다. `진행 중` 같은 표현은 쓰지 않는다.) */
+  var DAY_MS = 24 * 60 * 60 * 1000;
+
+  function ymdOf(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function parseYmd(s) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s || ""));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+
+  // 월요일로 시작하는 주 기준으로 몇 주 차이인지
+  function weekGap(from, to) {
+    var a = (from.getDay() + 6) % 7;
+    var b = (to.getDay() + 6) % 7;
+    var x = new Date(from.getTime() - a * DAY_MS);
+    var y = new Date(to.getTime() - b * DAY_MS);
+    return Math.round((y.getTime() - x.getTime()) / (7 * DAY_MS));
+  }
+
+  function relLabel(targetDate) {
+    var t = parseYmd(targetDate);
+    if (!t) return "";
+    var today = ymdOf(new Date());
+    var d = Math.round((t.getTime() - today.getTime()) / DAY_MS);
+    if (d === 0) return "오늘";
+    if (d === 1) return "내일";
+    if (d === 2) return "모레";
+    if (d === -1) return "어제";
+    if (d < 0) return Math.abs(d) + "일 전";
+    var w = weekGap(today, t);
+    if (w <= 0) return "이번 주";
+    if (w === 1) return "다음주";
+    if (w === 2) return "2주 후";
+    if (w === 3) return "3주 후";
+    var m = Math.round(d / 30);
+    return m <= 1 ? "한달 후" : m + "개월 후";
+  }
+
+  // 화면에 보이는 배지. targetDate가 없으면 ITEMS의 status 그대로.
+  // 대기(todo) 항목은 무얼 기다리는지가 배지라서, 날짜를 골라도 그 글자를 그대로 둔다
+  // (날짜는 묶음 순서에만 쓰인다). 일정·기록 항목만 상대 날짜를 배지로 쓴다.
+  function statusOf(item) {
+    if (item.cat === "todo") return item.status || (item.targetDate && relLabel(item.targetDate)) || "";
+    return (item.targetDate && relLabel(item.targetDate)) || item.status;
+  }
+
+  function toneOf(item) {
+    if (item.cat !== "todo" && item.targetDate && relLabel(item.targetDate) === "오늘") return "today";
+    return item.tone;
+  }
+
+  /* 오프라인·구글 미연결 상태에서 쓰는 기본값. 로그인해 시트(office_items)를 읽으면
+     아래 ITEMS가 시트 항목으로 바뀐다(applySheetItems). */
+  var DEFAULT_ITEMS = [
+    {
+      id: "cu-kimbap-100", cat: "schedule", emoji: "🍙", date: "12/14 (월) 11:50 · 3회차 12/21 (월) 11:50", status: "오늘", targetDate: "2026-12-14", tone: "today",
+      title: "CU 삼각김밥 100원 특가 — 12월 3회",
+      detail: [
+        "CU Pay 케이뱅크 계좌로 결제하면 1입 삼각김밥이 100원이에요(2,100원 BIG까지). 2입 상품은 제외예요.",
+        "기간은 12/31까지, 인당 3회(하루 1회)·최대 2,000원 할인이에요. 물량이 떨어지면 조기 종료될 수 있어요.",
+        "12/7 1회차는 지났고, 2회차가 오늘 12/14(월) 11:50, 3회차가 12/21(월) 11:50이에요. 포켓CU에 케이뱅크 계좌가 등록돼 있어야 해요."
+      ]
+    },
+    {
+      id: "user-rent-support-12-14", cat: "todo", emoji: "🏠", date: "12/14 (월) 14:00", status: "확인 대기", targetDate: "2026-12-14", tone: "wait",
+      title: "월세지원금 알아보기",
+      detail: [
+        "직접 알아보실 수 있게 알려드리는 일회성 알림이에요."
+      ]
+    },
+    {
+      id: "user-underwear-socks-12-14", cat: "todo", emoji: "🧦", date: "12/14 (월) 23:00", status: "확인 대기", targetDate: "2026-12-14", tone: "wait",
+      title: "속옷·양말 챙기기",
+      detail: [
+        "요청하신 일회성 알림이에요. 22시 운동 속옷 루틴과는 별개예요."
+      ]
+    },
+    {
+      id: "fix-cards-202612", cat: "record", emoji: "💳", date: "12/14 (월)", status: "오늘", targetDate: "2026-12-14", tone: "today",
+      title: "현대·삼성·우리카드 대금 출금",
+      detail: [
+        "매월 12일경 출금 · 12월은 12일이 토요일이라 오늘 14일(월)에 나갈 것으로 보여요.",
+        "11월 기준 현대 59.2만 · 삼성 22.5만 · 우리 13.5만 = 95.2만원",
+        "신한은 12/15~16경 따로 나가요. 가계부에는 카드대금을 내부이동으로 넣어 두면 지출로 두 번 잡히지 않아요."
+      ], 
+      links: [{ label: "가계부 열기", url: "https://eblovekk-blip.github.io/bina/" }]
+    },
+    {
+      id: "kb-flex-event-weekly", cat: "todo", emoji: "🎁", date: "매주 화 08:00 · 다음 12/15 (화)", status: "확인 대기", targetDate: "2026-12-15", tone: "wait",
+      title: "KB국민은행 굿바이 2026 연말 선물 FLEX 이벤트 참여",
+      detail: [
+        "WhatsApp으로 받은 반복 알림이에요(12/4 18:33). 매주 화요일 08:00에 알려드려요.",
+        "12/8(화) 첫 회차 안내가 갔고, 다음 회차는 내일 12/15(화) 08:00이에요."
+      ], 
+      links: [{ label: "이벤트 페이지 ↗", url: "https://obank.kbstar.com/quics?page=C041244&scheme=kbbank&pageid=D001352&urlparam=이벤트일련번호:353663" }]
+    },
+    {
+      id: "user-starbucks-12-16", cat: "todo", emoji: "☕", date: "12/16 (수) 11:00", status: "확인 대기", targetDate: "2026-12-16", tone: "wait",
+      title: "스타벅스 가기",
+      detail: [
+        "점심때 가요. 삼성카드 1+1 쿠폰으로 쓰는 걸로 추정했어요. 알림만이에요. 실제 방문은 아니에요."
+      ]
+    },
+    {
+      id: "user-studio-scene-inquiry-12-16", cat: "todo", emoji: "📞", date: "12/16 (수) 10:00", status: "확인 대기", targetDate: "2026-12-16", tone: "wait",
+      title: "스튜디오에 촬영 몇 씬 선택인지 문의하기",
+      detail: [
+        "알림만이에요. 실제 문의 완료는 아니에요."
+      ]
+    },
+    {
+      id: "user-gym-shower-12-18", cat: "todo", emoji: "🏋️", date: "12/18 (금) 19:00", status: "확인 대기", targetDate: "2026-12-18", tone: "wait",
+      title: "헬스장 가서 씻고 오기",
+      detail: [
+        "이번 금요일 한 번만 알려드려요. 금요일 헬스장 짐 알림과 함께 확인해요."
+      ]
+    },
+    {
+      id: "shooting-prep-12-12", cat: "todo", emoji: "🎀", date: "12/14~18 매일 20:00 팩", status: "확인 대기", targetDate: "2026-12-18", tone: "wait",
+      title: "촬영 전 팩 · 시안·표정 포즈 확인",
+      detail: [
+        "노션 12/12 할 일이에요. 11/23에 새로 보내주신 촬영·계약 정보, 시안, 표정·포즈 메모를 촬영 전에 한 번 더 확인해요.",
+        "촬영 전 팩하기는 오늘(12/14)부터 12/18(금)까지 매일 저녁 8시 마무리 알림에 함께 가요(12/10 20:58 변경).",
+        "준비물은 '스튜디오 촬영 준비물 챙기기' 카드에 정리돼 있고, 12/19 촬영은 07:30 메이크업이에요."
+      ]
+    },
+    {
+      id: "user-studio-packing-12-18", cat: "todo", emoji: "🎒", date: "12/18까지", status: "확인 대기", targetDate: "2026-12-18", tone: "wait",
+      title: "스튜디오 촬영 준비물 챙기기",
+      detail: [
+        "PC 쪽지함에서 추가한 할 일이에요(12/7 17:21, 17:40·18:25·18:40 보강, 12/8 21:55 추가).",
+        "은빈: 화이트 셔츠(벗기 편한 셔츠), 한입 간식, 커피, 슬리퍼, 립밤, 레퍼런스 프린트, 개인 화장품·손거울, 제모, 누브라(실리콘 누드브라·투명 후크형), 화이트 속옷, 머리말리기, 보조배터리·충전기, 물티슈·휴지, 가글·양치도구, 반지, 손난로, 꼬리빗, 사탕(이클립스). 전날: 손톱 자르기, 귀걸이 빼기.",
+        "오빠: 검은 양말(목 긴 것), 흰티 또는 검정티(셔츠 대신 입으면 캐주얼한 느낌), 기본 셔츠.",
+        "현장 비용: 헬퍼비 15만 원·발렛비(현금과 봉투로 준비, 촬영 당일).",
+        "메이크업 요구사항은 별도 카드에 정리했어요. 준비물은 노션 스드메 ④ 체크리스트에도 있어요."
+      ], 
+      links: [{ label: "노션 준비물 체크리스트 ↗", url: "https://app.notion.com/p/3c1b156d283f80549eb4dda4d1eb4997" }]
+    },
+    {
+      id: "shooting-12-19", cat: "schedule", emoji: "📸", date: "12/19 (토) 11:00", status: "이번 주", targetDate: "2026-12-19", tone: "plan",
+      title: "웨딩 스튜디오 촬영 — 07:30 메이크업",
+      detail: [
+        "12/19(토) 11:00 웨딩 스튜디오 촬영이고, 메이크업은 로나 07:30~10:00 · 10:30 스튜디오 도착이에요. 구글 캘린더에도 07:30 메이크업과 11:00 촬영이 들어가 있어요.",
+        "12/12 세미촬영과는 별개 일정이에요. 준비물·시안·신랑 정장·구두는 스튜디오 촬영 준비물 카드에서 이어서 확인해요.",
+        "같은 날 10:00 삼성카드 스타벅스 1+1 2회차 알림도 있어요."
+      ]
+    },
+    {
+      id: "q20261208-162812-9l32", cat: "todo", emoji: "🛍️", date: "12/19 (토)", status: "확인 대기", targetDate: "2026-12-19", tone: "wait",
+      title: "촬영날 메이크업",
+      detail: [
+        "촬영날 메이크업",
+        "봄웜라이트 (전반적으로 흰끼 가득 + 색조는 사진에 찍힐 만큼만 약하게 발색)",
+        "피부표현 촉촉 (파우더는 T존·코옆·눈 밑만 가볍게)",
+        "아이라인은 하게되면 브라운으로",
+        "탁하고 진한 화장(과한 쉐딩 등) X",
+        "눈썹 세미아치형",
+        "애교살 강조(핑크+코랄빛)",
+        "헤어: 모발이 얇고 숱이 적어서 픽서로 옆머리 볼륨, 잔머리 고정 부탁드려요 / 고데기한 느낌 표현하고 싶어요!!",
+        "공동 보관함 · 은빈"
+      ]
+    },
+    {
+      id: "q20261212-150505-yhph", cat: "todo", emoji: "🛍️", date: "12/19 (토)", status: "확인 대기", targetDate: "2026-12-19", tone: "wait",
+      title: "[촬영 컨셉]",
+      detail: [
+        "[촬영 컨셉]\n반드시 원하는거\n- 하늘샷\n- 면사포?샷\n원하지 않는 것\n- 뒷모습, 얼굴 제대로 안 나오는거\n- 숫자 풍선, 컨페티 뿌리는거\n- 둘이 똑같은 포즈 (둘다 입가리고 있는거)\n- 천장에서 아래로 찍는거 (머리통 나오는;)\n공동 보관함 · 은빈"
+      ]
+    },
+    {
+      id: "user-lifefourcuts-12-19", cat: "todo", emoji: "📸", date: "12/19 (토) 13:00", status: "확인 대기", targetDate: "2026-12-19", tone: "wait",
+      title: "인생네컷 찍기",
+      detail: [
+        "촬영 종료 직후예요. 알림만이에요. 실제 촬영 완료는 아니에요."
+      ]
+    },
+    {
+      id: "fix-coway-202612", cat: "record", emoji: "🚰", date: "12/20 (일)", status: "이번 주", targetDate: "2026-12-20", tone: "plan",
+      title: "코웨이 렌탈료 결제",
+      detail: [
+        "18,900원 · 네이버 현대카드 결제",
+        "20일이 일요일이라 12/21(월)에 청구될 수 있어요."
+      ], 
+      links: [{ label: "가계부 열기", url: "https://eblovekk-blip.github.io/bina/" }]
+    },
+    {
+      id: "pearl-earring-12-20", cat: "todo", emoji: "💍", date: "12/20 (일) 10:00", status: "확인 대기", targetDate: "2026-12-20", tone: "wait",
+      title: "진주귀걸이 후보 재알림",
+      detail: [
+        "WhatsApp으로 받은 알림이에요(12/5 18:27). 스튜디오 촬영 다음 날 다시 보는 알림이에요."
+      ]
+    },
+    {
+      id: "user-hair-iron-12-23", cat: "todo", emoji: "🧳", date: "12/23 (수) 10:00", status: "확인 대기", targetDate: "2026-12-23", tone: "wait",
+      title: "고데기 챙기기",
+      detail: [
+        "크리스마스이브 짐에 꼭 넣을 물건이에요. 알림만이며 실제 준비 완료는 확인되지 않았어요."
+      ]
+    },
+    {
+      id: "user-hope-12-24", cat: "schedule", emoji: "📌", date: "12/24 (목) 19:00", status: "다음주", targetDate: "2026-12-24", tone: "plan",
+      title: "호프 보기",
+      detail: [
+        "개인 일정 기록이에요. 장소나 예약 여부는 확인되지 않았어요."
+      ]
+    },
+    {
+      id: "quiz-entry-12-18", cat: "todo", emoji: "🎟️", date: "발표 12/18 · 12/24", status: "결과 대기", targetDate: "2026-12-24", tone: "wait",
+      title: "공공기관 퀴즈 4건 응모 완료 — 발표 대기",
+      detail: [
+        "12/5에 행안부×다음 사회연대경제 캠페인 3건과 식품안전정보원 퀴즈 1건을 모두 응모했어요.",
+        "행안부 캠페인은 12/24(목) 11:00 발표라 캠페인 페이지에서 직접 확인해야 하고(개별 문자 없음), 12/24 11:05 확인 예약을 걸어뒀어요.",
+        "식품안전정보원은 12/18(금) 발표에 당첨자에게 개별 연락이 와요."
+      ]
+    },
+    {
+      id: "fix-kyobo-202612", cat: "record", emoji: "🛡️", date: "12/25 (금)", status: "다음주", targetDate: "2026-12-25", tone: "plan",
+      title: "교보생명 실손보험 자동이체",
+      detail: [
+        "35,445원 · 계좌 자동이체",
+        "성탄절 공휴일이라 다음 영업일인 12/28(월)에 출금될 수 있어요."
+      ], 
+      links: [{ label: "가계부 열기", url: "https://eblovekk-blip.github.io/bina/" }]
+    },
+    {
+      id: "fruit-basket-12-25", cat: "todo", emoji: "🍎", date: "12/25 (금) · 12/20~22 예약", status: "결정 대기", targetDate: "2026-12-25", tone: "wait",
+      title: "인사용 과일바구니 — 3곳 중 1곳 고르기",
+      detail: [
+        "12/25 인사용이에요. 후보 3곳 모두 핸들박스 L·M급 125,000원이에요.",
+        "① 프룻플뢰(일산 장항동) 핸들박스 L 125,000원 — 10~13과, 생화+카드 기본, 보자기 크리스탈 +10,000 / 홑 +15,000 / 겹 +20,000, 매일 10:00~19:00",
+        "② 달밍 핸들박스 L 125,000원 — 10~13과, 생화 기본, 메론 추가 +20,000, 파주 운정·월 휴무, 보자기 별도",
+        "③ 달달상자 일산점 프리미엄박스 M 125,000원 — 18~20과·10~12종, 양겹 보자기 +20,000·노리개 +10,000, 킨텍스 GIFC몰 B1, 월~금 10:00~19:00·토 17:00·일 휴무",
+        "한 곳을 정하면 12/25 당일 픽업·예약 가능 여부를 전화로 확인하고, 12/20~22 안에 예약하는 게 안전해요."
+      ]
+    },
+    {
+      id: "seonjaryeong-snowhike-12-26", cat: "schedule", emoji: "🏔️", date: "12/26(토)~27(일) 중", status: "다음주", targetDate: "2026-12-26", tone: "plan",
+      title: "선자령 눈꽃산행",
+      detail: [
+        "옛 대관령휴게소(대관령마을휴게소) 출발 원점회귀, 왕복 4시간 안팎, 경사 완만한 능선길이에요.",
+        "해발 1,157m, 눈꽃·상고대·풍차 풍경으로 유명해요. 대안은 계방산(오대산 자락)이에요.",
+        "페어플레이 주말 셔틀 산행은 앱에서 날짜별 일정을 확인해요."
+      ], 
+      links: [{ label: "코스 정리(에브리트레일) ↗", url: "https://www.everytrail.co.kr/hiking/seonjaryeong" }, { label: "대한민국구석구석 ↗", url: "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=e9926369-3f69-4a48-8080-3c34d03654aa" }]
+    },
+    {
+      id: "user-dad-hyangsarang-12-13", cat: "todo", emoji: "🎁", date: "12/27 (일) 10:00", status: "확인 대기", targetDate: "2026-12-27", tone: "wait",
+      title: "아빠 고향사랑기부제",
+      detail: [
+        "아버지 명의로 고향사랑기부금 10만 원 결제할 때 알려드리는 알림이에요. 실제 기부·결제 완료는 아니에요."
+      ]
+    },
+    {
+      id: "user-maypure-call-12-28", cat: "todo", emoji: "📞", date: "12/28 (월) 10:30", status: "확인 대기", targetDate: "2026-12-28", tone: "wait",
+      title: "메이퓨어 (화정점) 점 빼기 상담 계속 알아볼지 다시 물어보기",
+      detail: [
+        "촬영 후 크리스마스 다음 주로 미뤘어요. 알림만이에요. 예약이 아니에요."
+      ]
+    },
+    {
+      id: "year-end-card", cat: "schedule", emoji: "💳", date: "12/28 10:00 알림", status: "2주 후", targetDate: "2026-12-28", tone: "plan",
+      title: "네이버 현대카드·멤버십·삼성월렛 연말 체크",
+      detail: [
+        "12월 네이버 현대카드 실적을 채울지, 네이버플러스 멤버십을 1월 결제일 전에 해지할지를 그때 함께 정리해요.",
+        "12/31에 끝나는 삼성월렛머니 연말 적립 한도도 같이 봐요 — 약 33만 원을 머니·포인트로 결제하면 신규 6%(최대 2만P)가 붙어 기본 1.5%와 합쳐 7.5%가 돼요.",
+        "12/28 10:00 알림이 등록돼 있어요."
+      ]
+    },
+    {
+      id: "vibe-backup-202612", cat: "todo", emoji: "🎵", date: "12/31 14:00 전", status: "확인 대기", targetDate: "2026-12-31", tone: "wait",
+      title: "네이버 VIBE 12/31 서비스 종료 — 구매 음원·재생목록 백업",
+      detail: [
+        "어제(12/13) 안내 메일이 왔어요. 12/31 14:00 이후 모바일 앱에서 구매한 MP3 다운로드·재생과 앱 재생목록 백업이 막혀요.",
+        "LG유플러스 제휴 혜택도 12/27까지예요.",
+        "VIBE에 구매해 둔 음원이나 플레이리스트가 있으면 12/31 낮 전까지 미리 백업해 두세요."
+      ]
+    },
+    {
+      id: "user-fruit-question-12-13", cat: "todo", emoji: "🍎", date: "12/13 (일) 11:00", status: "확인 대기", targetDate: "2026-12-13", tone: "wait",
+      title: "오빠께 좋아하시는 과일 여쭤보기",
+      detail: [
+        "오빠를 만나면 좋아하시는 과일을 여쭤봤는지 확인하는 알림이에요. 인사용 과일바구니를 고를 때 써요."
+      ]
+    },
+    {
+      id: "date-photo-12-12", cat: "todo", emoji: "📷", date: "12/13 (일) 외출할 때", status: "확인 대기", targetDate: "2026-12-13", tone: "wait",
+      title: "데이트 맛집 사진 4장 이상 찍기",
+      detail: [
+        "노션 '레미 할 일' 항목이에요 — 외출할 때 맛집 사진을 4장 이상 찍어 두는 일이에요.",
+        "메뉴·매장 안쪽·음식이 다 보이게 찍어 두면 나중에 맛집 페이지나 블로그 후기에 그대로 써요.",
+        "12/13(일) 외출에서 찍었는지는 아직 확인되지 않았어요 — 찍으셨다면 체크해 주세요."
+      ]
+    },
+    {
+      id: "naver-msg-restrict-12-12", cat: "todo", emoji: "🔒", date: "12/11 05:42 통보", status: "본인 확인", targetDate: "", tone: "wait",
+      title: "네이버 쪽지 이용제한·아이디 보호 확인",
+      detail: [
+        "12/11 05:42에 네이버가 '쪽지 서비스 이용제한'과 아이디 보호(잠금)를 통보했어요. 사유는 스팸홍보이고, 제한 대상은 12/9 14:08에 보낸 쪽지 한 건이에요.",
+        "12/11 08:01에 비밀번호는 본인 휴대폰 인증으로 바꾸셨고, 15:06에는 해외 로그인 차단이 해제된 상태예요 — 보안설정에서 다시 켜 두는 게 좋아요.",
+        "12/12 15:03에 비밀번호가 한 번 더 변경됐어요(등록된 휴대폰으로 재발급). 본인이 바꾸신 게 맞는지 확인해 주세요 — 아니라면 바로 다시 바꾸고 다른 기기 로그인도 끊어 두는 게 좋아요.",
+        "쪽지·글쓰기 제한이 풀렸는지는 네이버 내정보 > 보안설정에서 직접 확인해야 해요. 카페에 웨딩수다 글을 계속 올리려면 먼저 봐야 해요."
+      ]
+    },
+    {
+      id: "q20261211-214145-dtko", cat: "todo", emoji: "🛍️", date: "12/11 21:41 저장", status: "본인 확인", targetDate: "", tone: "wait",
+      title: "화장품 살거 list",
+      detail: [
+        "공동 보관함에 저장해 둔 화장품 목록이에요(12/11 21:41).",
+        "화장품 살거 list\n[세콜지 · 고보습 장벽 크림]\n✅이솔 파워 리피드 트리플 빌드 크림 (50ml · 23,900원) • 세콜지 고함량·지방산, 튜브형 가성비 겉덮기\n✅디오디너리 나이아신아마이드 10% + 징크 1%\n(그 피부과 의사가 나이아신 쓰길래..)\n✅이지듀 프레좀 RX 탄력크림 (50ml · 특가 19,900원) • EGF+스쿠알란 기름광 코팅용(낮 히터 방어)\nhttps://easydew.co.kr/product/dw-egf-%ED%81%AC%EB%A6%BC-%ED%94%84%EB%A0%88%EC%A2%80/1646/\n✅센텔리안24 마데카크림 액티브 스킨 포뮬러 (50ml · 15,900원~)• 병풀추출물 고함량, 이지듀 대체 가성비 코팅\nhttps://www.musinsa.com/products/2376715\n[세럼 · 앰플 · 토너]\n✅이솔 에이지 슈프림 앰플 (50ml · 18,900원) • 매트릭실 10% 고농도 펩타이드, 주름개선\nhttps://2sol.co.kr/goods/goods_view.php?goodsNo=1809180001\n✅넘버즈인 5번 글루타치온C 흔적 앰플 (30ml · 21,000원)\nhttps://numbuzin.com/product/detail.html?product_no=51\n✅넘버즈인 6번 푹잠 마스크팩 세럼 등 세럼 모음 (50ml · 22,500원)\nhttps://www.numbuzin.com/product/list.html?cate_no=56\n[집 화장품 활용법]\n디오디너리 스쿠알란 • 가벼운 오일, 뻑뻑한 세콜지 크림에 섞발용\n이노랩 호호바 오일 • 스쿠알란보다 묵직한 고보습 오일\n[내 피부 전용]\n• 왜 242 / 131인가요?\n노화·주름이 있는 악건성은 세라마이드(311)만 높이는 것보다 '콜,지' 비율이 높은 2:4:2(노화·건성·미세잔주름) 또는 1:3:1(콜레스테롤 3배 탄력·주름)이 훨씬 잘 맞아요.\n• 은빈님 맞춤 추천 조합\n🤍 가성비 131+장벽 케어: 닥터디퍼런트 세콜지 131 모이스처라이저 + 이솔 파워 리피드 트리플 빌드 + 디오디너리 스쿠알란 2방울을 섞어서 위에 덮어주는 조합!\n🤍 속수분 레이어링 필수: 크림만 바르면 잔주름이 안 펴짐. 에스트라 하이드로 에센스나 이솔 에이지 슈프림 앰플(매트릭실 10%)을 먼저 깔고 덮으시면 훨씬 쫀쫀해짐!\n공동 보관함 · 은빈"
+      ], 
+      links: [{ label: "이지듀 프레좀 RX ↗", url: "https://easydew.co.kr/product/dw-egf-%ED%81%AC%EB%A6%BC-%ED%94%84%EB%A0%88%EC%A1%B0/1646/" }, { label: "센텔리안24 마데카크림 ↗", url: "https://www.musinsa.com/products/2376715" }, { label: "이솔 에이지 슈프림 앰플 ↗", url: "https://2sol.co.kr/goods/goods_view.php?goodsNo=1809180001" }]
+    },
+    {
+      id: "leave-savings-check-12-10", cat: "todo", emoji: "🏖️", date: "12/9 16:00 마감", status: "본인 확인", targetDate: "", tone: "wait",
+      title: "12/24 휴가 — 저축연가 신청·결재 확인",
+      detail: [
+        "12/24(목) 휴가는 일반 연가가 아니라 저축연가(또는 초과근무연가전환연가)로 신청해야 해요.",
+        "연가신청·연가저축 마감이 12/9(수) 18:00, 전자결재는 16:00까지였어요. 실제 신청·결재를 마쳤는지는 아직 확인되지 않았어요 — 이미 올렸다면 체크해 주세요.",
+        "취소 가능 시점이나 '마감' 기준이 궁금하면 총무과 서무계(031-828-0125)에 한 번 확인하면 확실해요."
+      ]
+    },
+    {
+      id: "naver-membership-refund-12-10", cat: "todo", emoji: "🛒", date: "12/9 결제 · 다음 결제 2027-01-09", status: "본인 확인", targetDate: "", tone: "wait",
+      title: "네이버 멤버십 4,900원 — 환불·해지 정리",
+      detail: [
+        "네이버 멤버십 4,900원이 12/9에 결제됐고 이용기간은 12/10~2027-01-09예요.",
+        "네이버 현대카드 ED1 전월실적 미달로 무료이용권이 나오지 않아 그대로 유료 결제된 건이에요.",
+        "환불·해지로 정리할지 정해 주세요. 1월 결제일 전에 해지하면 다음 결제는 피할 수 있어요."
+      ]
+    },
+    {
+      id: "user-instinct-app-install-12-11", cat: "todo", emoji: "📱", date: "12/11 (금) · 집에서", status: "확인 대기", targetDate: "", tone: "wait",
+      title: "집에서 인스팅트 앱 설치하기",
+      detail: [
+        "집에서 인스팅트 앱을 설치하고 지금 쓰는 번호로 로그인할 수 있게 알려드려요. 설치 완료는 아니에요."
+      ]
+    },
+    {
+      id: "google-one-storage", cat: "todo", emoji: "💾", date: "이번 주", status: "결정 대기", targetDate: "", tone: "wait",
+      title: "Google One 저장공간 — Google 포토 12.16GB 정리할지",
+      detail: [
+        "용량 경고가 이번이 세 번째예요 — 11/19 0% 남음, 11/27·12/5 “2% 남음” 모두 안 읽음.",
+        "15GB 중 14.51GB를 쓰고 있고, 대부분이 Google 포토 12.16GB예요(드라이브 2.14GB · Gmail 0.15GB).",
+        "포토의 큰 영상·중복 사진을 정리하거나, 월 2,400원 100GB 플랜으로 올리는 두 가지 중 하나를 정하면 돼요."
+      ]
+    },
+    {
+      id: "hyang-love-give", cat: "todo", emoji: "🎁", date: "이번 주 · 쿠폰 12/18까지", status: "본인 확인", targetDate: "", tone: "wait",
+      title: "고향사랑기부 10만 원 결제 — 웰로 로그인만 정하면 돼요",
+      detail: [
+        "11/17 경북 영주 한돈 삼겹살 1.4kg(10만 원)으로 정하고 giro 납부 화면까지 갔는데 결제는 아직이에요.",
+        "웰로 로그인 방식(카카오·네이버·구글·이메일)만 알려주시면 결제 직전까지 채워둘게요.",
+        "10만 원은 전액 세액공제되고 답례품 3만 원이 붙어요. 등록해 둔 네이버페이 1만 원 쿠폰은 12/18까지예요."
+      ]
+    },
+    {
+      id: "gifticon-mega", cat: "todo", emoji: "☕", date: "이번 주", status: "본인 확인", targetDate: "", tone: "wait",
+      title: "메가커피 아메리카노 유효기간·두 번째 바코드",
+      detail: [
+        "14장을 보관함에 등록했는데, 메가MGC커피 아메리카노 1건은 사진에서 유효기간이 잘려 날짜를 못 넣었어요.",
+        "같은 사진 위쪽에 ‘2개의 선물을 함께 받았어요’가 있어서 두 번째 바코드가 따로 있을 수 있어요.",
+        "실물에서 두 가지만 확인해 주시면 시트에 채워둘게요."
+      ]
+    },
+    {
+      id: "wallet-setup", cat: "todo", emoji: "💳", date: "이번 주", status: "확인 대기", targetDate: "", tone: "wait",
+      title: "삼성월렛머니 주 사용계좌·소득공제 등록, Npay 통장 해지",
+      detail: [
+        "‘연결된 계좌’에서 새 통장이 주 계좌로 체크돼 있는지만 보면 돼요 — 주 계좌면 결제할 때 자동충전이 기본으로 걸려요.",
+        "메뉴의 ‘소득공제’도 등록해두면 연말정산 30% 공제에 들어가요.",
+        "더 쓰지 않을 Npay 통장은 이번 주에 해지해 정리할지 정해 주세요."
+      ]
+    },
+    {
+      id: "hanbok", cat: "todo", emoji: "👘", date: "12월 중", status: "결정 대기", targetDate: "", tone: "wait",
+      title: "종로 실크루트 혼주한복 — 12월 제휴 예약 여부",
+      detail: [
+        "12월까지 제휴 예약하면 평일 10%·주말 5% 할인이 붙어요.",
+        "12/19 제이웨딩 박람회는 스튜디오 촬영일과 겹쳐서 불참으로 정리했어요.",
+        "12월 중 플래너와 방문 예약을 잡을지, 내년에 비제휴로 진행할지 정하면 돼요."
+      ]
+    },
+    {
+      id: "parents-lunar-birthday", cat: "todo", emoji: "🎂", date: "날짜 확인 중", status: "답변 대기", targetDate: "", tone: "wait",
+      title: "부모님 음력 생신 — 양력으로 바꿔 캘린더에 넣기",
+      detail: [
+        "어머니·아버지 음력 생신의 월·일과 윤달 여부만 알려주시면 2026년 양력 날짜로 바꿔 구글 캘린더에 넣을게요.",
+        "구글 캘린더와 폰 연락처에는 부모님 생신 기록이 없어서 먼저 확인이 필요해요."
+      ]
+    },
+    {
+      id: "claim-bnc-240127", cat: "todo", emoji: "🏥", date: "만료 27.01.27", status: "청구 대기", targetDate: "", tone: "wait",
+      title: "실손 미청구 · 24.01.27 비앤씨안과 (예상 12,300원)",
+      detail: [
+        "고양 덕양구 화정로 65-1 우리프라자 · ☎ 031-812-8080 (팩스 031-812-8083)",
+        "진료비 영수증·세부산정내역서·처방전 사본을 떼서 교보생명 앱에서 청구해요.",
+        "나눔약국은 7,800원으로 공제 8천 원 이하라 0원이에요 — 안 가셔도 돼요."
+      ]
+    },
+    {
+      id: "claim-hwajeong-240817", cat: "todo", emoji: "🏥", date: "만료 27.08.17", status: "청구 대기", targetDate: "", tone: "wait",
+      title: "실손 미청구 · 24.08.17 화정서울치과 (예상 8,600원)",
+      detail: [
+        "고양 덕양구 화중로 60 화정빌딩 305호 · ☎ 031-979-2000",
+        "급성 치은구내염(K0500) 18,600원 → 진료비 영수증·세부산정내역서·진료확인서(질병코드 필요 시) 발급.",
+        "25.07.05 진료분과 한 번에 떼세요."
+      ]
+    },
+    {
+      id: "claim-hwajeong-250705", cat: "todo", emoji: "🏥", date: "만료 28.07.05", status: "청구 대기", targetDate: "", tone: "wait",
+      title: "실손 미청구 · 25.07.05 화정서울치과 (예상 9,200원)",
+      detail: [
+        "고양 덕양구 화중로 60 화정빌딩 305호 · ☎ 031-979-2000",
+        "급성 치은구내염(K0500) 19,200원 → 진료비 영수증·세부산정내역서·진료확인서(질병코드 필요 시) 발급.",
+        "24.08.17 진료분과 한 번에 떼세요."
+      ]
+    },
+    {
+      id: "claim-immanuel-240323", cat: "todo", emoji: "🏥", date: "면책 확인", status: "확인 대기", targetDate: "", tone: "wait",
+      title: "실손 미청구 · 24.03.23 임마누엘피부과+윤진약국 (최대 4,600원)",
+      detail: [
+        "희성프라자 4층(☎ 031-973-7711) · 1층 윤진약국(☎ 031-970-3648)",
+        "피부과 11,100원 + 약국 11,500원 (같은 날 안과 6,500원은 0원).",
+        "단, 접촉피부염(L249)은 2·3세대 피부질환 면책으로 0원일 수 있어 확인 후 진행해요. 만료는 27.03.23이에요."
+      ]
+    },
+    {
+      id: "claim-misogain-250322", cat: "todo", emoji: "🏥", date: "면책 확인", status: "확인 대기", targetDate: "", tone: "wait",
+      title: "실손 미청구 · 25.03.22 미소가인피부과 (최대 8,000원)",
+      detail: [
+        "일산 중앙로 1190 서울타워 3층 · ☎ 031-901-7603 (팩스 031-901-7607)",
+        "만성 단순태선(L280) 18,000원 (은빛약국 6,900원은 0원).",
+        "2·3세대 피부질환 면책으로 0원일 수 있어 확인 후 진행해요. 만료는 28.03.22예요."
+      ]
+    }
+  ];
+
+  /* 화면에 그릴 항목. 시트에서 읽은 마지막 목록을 이 기기에 캐시해 두어,
+     새로고침 직후 시트를 읽기 전에도 최신 항목이 그대로 보이게 한다.
+     (지운 항목 pitja.office.dismissed.v1 · 되돌린 항목 pitja.office.restored.v1 과는 별개 키) */
+  var ITEMS_CACHE_KEY = "pitja.office.items.v1";
+
+  function loadItemsCache() {
+    try {
+      var raw = localStorage.getItem(ITEMS_CACHE_KEY);
+      if (!raw) return null;
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr) || !arr.length) return null;
+      var ok = arr.every(function (it) {
+        return it && it.id && it.title && it.cat && Array.isArray(it.detail);
+      });
+      return ok ? arr : null;
+    } catch (e) { return null; }
+  }
+
+  function saveItemsCache(items) {
+    try { localStorage.setItem(ITEMS_CACHE_KEY, JSON.stringify(items)); } catch (e) {}
+  }
+
+  var ITEMS = loadItemsCache() || DEFAULT_ITEMS;
+
+  var state = { query: "" };
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+
+  /* ---------- 사용자가 직접 지운(완료한) 항목 ---------- */
+  // 항목 id + 제목·날짜·상태를 묶은 지문으로 저장한다.
+  // 아침에 새 HTML이 배포되어도 같은 지문이면 다시 뜨지 않고,
+  // 내용이 새로 바뀐 항목은 새 항목으로 보고 다시 보여 준다.
+  var DISMISS_KEY = "pitja.office.dismissed.v1";
+  // 되돌린 항목의 시각. 시트와 맞출 때 "지웠다"와 "되돌렸다" 중 나중 것을 따른다.
+  var RESTORE_KEY = "pitja.office.restored.v1";
+
+  function sigOf(item) {
+    return item.id + "|" + item.title + "|" + item.date + "|" + (item.status || "");
+  }
+
+  function loadDismissed() {
+    try {
+      var raw = localStorage.getItem(DISMISS_KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveDismissed() {
+    try { localStorage.setItem(DISMISS_KEY, JSON.stringify(DISMISSED)); } catch (e) {}
+  }
+
+  function loadRestored() {
+    try {
+      var raw = localStorage.getItem(RESTORE_KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveRestored() {
+    try { localStorage.setItem(RESTORE_KEY, JSON.stringify(RESTORED)); } catch (e) {}
+  }
+
+  var DISMISSED = loadDismissed();
+  var RESTORED = loadRestored();
+  var restoreOpen = false;
+
+  /* 사용자가 달력 아이콘으로 고친 날짜 중 아직 시트에 못 올린 것 (id → status·date·targetDate)
+     연결되기 전에도 화면은 바로 바뀌고, 시트를 읽을 때 이 값으로 다시 덮어써서 되돌아가지 않는다. */
+  var EDITS_KEY = "pitja.office.dateEdits.v1";
+
+  function loadEdits() {
+    try {
+      var raw = localStorage.getItem(EDITS_KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveEdits() {
+    try { localStorage.setItem(EDITS_KEY, JSON.stringify(EDITS)); } catch (e) {}
+  }
+
+  var EDITS = loadEdits();
+
+  function isDismissed(item) {
+    return Object.prototype.hasOwnProperty.call(DISMISSED, sigOf(item));
+  }
+
+
+  /* ---------- 날짜 묶음 · 중복 합치기 ---------- */
+  var TONE_RANK = { today: 0, wait: 1, plan: 2, link: 3 };
+
+  function daysTo(item) {
+    if (item.targetDate) {
+      var t = parseYmd(item.targetDate);
+      if (t) return Math.round((t.getTime() - ymdOf(new Date()).getTime()) / DAY_MS);
+    }
+    var d = String(item.date || "");
+    if (/^오늘/.test(d)) return 0;
+    if (/^내일/.test(d)) return 1;
+    if (/^이번 주/.test(d)) return 5;
+    var md = d.match(/(\d{1,2})\/(\d{1,2})/);   // "12/2" 처럼 날짜만 있는 경우 (이미 지난 날짜는 무시)
+    if (md) {
+      var now = ymdOf(new Date());
+      var dt = new Date(now.getFullYear(), Number(md[1]) - 1, Number(md[2]));
+      var diff = Math.round((dt.getTime() - now.getTime()) / DAY_MS);
+      if (diff >= 0) return diff;
+    }
+    return null;
+  }
+
+  function bucketOf(item) {
+    if (item.status === "매일" || item.status === "바로가기") return "daily";
+    // 날짜 없는 '상시'는 종류에 맞는 묶음으로 (확인·대기 → 답변·확인 대기, 기록 → 다가오는 일정)
+    if (item.date === "상시") return item.cat === "todo" ? "wait" : item.cat === "record" ? "later" : "daily";
+    var d = daysTo(item);
+    if (d !== null) {
+      if (d <= 0) return "today";
+      if (d <= 7) return "week";
+      return "later";
+    }
+    if (item.cat === "todo" && !/12월|다음|주 후|한달/.test(String(item.date || ""))) return "wait";
+    return "later";
+  }
+
+  /* 항목에 적힌 시각을 분 단위로 뽑는다. "10:00" · "10:00쯤" · "오후 3시" · "9시 30분" 모두 읽고,
+     한 항목에 여러 시각이 있으면(예: "08:10 · 18:00 · 19:00") 가장 이른 시각을 쓴다. 없으면 null.
+     날짜(date)는 하루 순서를 정하고, 같은 날 안에서만 시각으로 줄을 세운다. */
+  function minutesOf(item) {
+    var text = [item.date, item.status, item.title].join(" · ");
+    var best = null;
+    function take(h, m) {
+      h = Number(h); m = Number(m == null ? 0 : m);
+      if (!(h >= 0 && h <= 23 && m >= 0 && m <= 59)) return;
+      var v = h * 60 + m;
+      if (best === null || v < best) best = v;
+    }
+    var t;
+    var reColon = /(\d{1,2}):(\d{2})/g;           // 10:00 · 10:00쯤 · 17:50
+    while ((t = reColon.exec(text))) take(t[1], t[2]);
+    var reKo = /(오전|오후)?\s*(\d{1,2})시(?!간)(?:\s*(\d{1,2})분)?/g;   // 오후 3시 · 9시 30분
+    while ((t = reKo.exec(text))) {
+      var h = Number(t[2]);
+      var m = t[3] ? Number(t[3]) : 0;
+      if (t[1] === "오후" && h < 12) h += 12;
+      if (t[1] === "오전" && h === 12) h = 0;
+      take(h, m);
+    }
+    return best;
+  }
+
+  /* 정렬 순서: ① 날짜(빠른 날 → 먼 날) ② 오늘 강조 항목 ③ 시각이 있는 항목을 이른 시각 순
+     ④ 같은 시각이면 기존 급한 순(tone) ⑤ 제목. 시각이 없는 항목은 같은 날 안에서 맨 뒤로 모인다. */
+  function sortKey(item) {
+    var d = daysTo(item);
+    var t = minutesOf(item);
+    var rank = TONE_RANK[toneOf(item)];
+    return [
+      d === null ? 999 : d,
+      toneOf(item) === "today" ? 0 : 1,
+      t === null ? 1 : 0,
+      t === null ? 1440 : t,
+      rank === undefined ? 9 : rank,
+      item.title
+    ];
+  }
+
+  function cmpItems(a, b) {
+    var x = sortKey(a), y = sortKey(b);
+    for (var i = 0; i < x.length; i++) {
+      if (x[i] === y[i]) continue;
+      if (typeof x[i] === "number" && typeof y[i] === "number") return x[i] - y[i];
+      return x[i] < y[i] ? -1 : 1;
+    }
+    return 0;
+  }
+
+  // 화면용 목록: 지운 항목은 빼고, 같은 종류(실손 미청구 N건)는 카드 하나로 합친다
+  function viewItems() {
+    var live = ITEMS.filter(function (i) { return !isDismissed(i); });
+    var claims = live.filter(function (i) { return /^claim-/.test(i.id); });
+    var out = live.filter(function (i) { return !/^claim-/.test(i.id) || claims.length < 2; });
+    if (claims.length >= 2) {
+      var detail = claims.map(function (c) {
+        return "· " + c.title.replace(/^실손 미청구\s*·\s*/, "") + " — " + c.date;
+      });
+      claims.forEach(function (c) { (c.detail || []).forEach(function (l) { detail.push(l); }); });
+      out.push({
+        id: "claim-group", cat: "todo", tone: "wait", emoji: "🧾",
+        title: "실손 미청구 " + claims.length + "건 — 청구·확인 대기",
+        status: "청구 대기", date: "건별 만료·면책 확인",
+        detail: detail, links: [], members: claims
+      });
+    }
+    return out.sort(cmpItems);
+  }
+
+  function visibleItems(cat) {
+    return viewItems().filter(function (i) {
+      return cat ? i.cat === cat : true;
+    });
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function countOf(cat) {
+    return visibleItems(cat).length;
+  }
+
+  /* ---------- 기한 지난 ----------
+     target_date가 오늘보다 앞선 항목. 날짜만 있어서 그날 23:59까지로 보고,
+     오늘 날짜 항목은 넣지 않는다.
+     지운 항목·완료 표시 항목은 원래부터 빠진다(viewItems).
+     매일 반복하는 루틴은 '기한 지난'에 올리지 않는다 — 하루 지났다고 밀린 일이 아니고,
+     원래 분류(확인·대기)에는 그대로 남는다(2026-12-07 “루틴은빼”). */
+
+  /* 매일 루틴 판정. 시트(office_items)에 실제로 적히는 값만 본다.
+     · id가 routine- / routine_ 로 시작
+     · status가 `매일`·`루틴`(매일 반복 알림)
+     · detail(시트 detail 칸)에 '루틴' 표기 — '매일 밤 루틴이에요'처럼 노션 할 일을 옮긴 말
+     · 제목이 매일 하는 습관인 항목(영양제·무릎약·눈찜질·다이어리 쓰기·취침)
+     한 번만 하면 되는 확인·신청(눈썹 탈색법 찾아보기, 출국납부금 환급 신청하기)은
+     루틴 표기가 없어 걸리지 않는다. */
+  var DAILY_ROUTINE_TITLE = /(영양제|무릎\s*약|피부약)\s*(·|,)?\s*먹기|눈\s*찜질|다이어리\s*쓰기|취침/;
+  function isDailyRoutine(item) {
+    if (/^routine[-_]/i.test(String(item.id || ""))) return true;
+    if (/매일|루틴/.test(String(item.status || ""))) return true;
+    var detail = Array.isArray(item.detail) ? item.detail.join(" ") : String(item.detail || "");
+    if (/루틴/.test(detail)) return true;
+    return DAILY_ROUTINE_TITLE.test(String(item.title || ""));
+  }
+
+  function overdueDaysOf(item) {
+    if (toneOf(item) === "done" || /완료/.test(String(item.status || ""))) return 0;
+    if (isDailyRoutine(item)) return 0;
+    var t = parseYmd(item.targetDate);
+    // target_date가 비어 있는 일정은 날짜 글자(12/5 …)로 보충한다. 매일·바로가기는 제외
+    if (!t && item.cat === "schedule" && !/매일|바로가기/.test(String(item.status || ""))) {
+      var m = /(\d{1,2})\/(\d{1,2})/.exec(String(item.date || ""));
+      if (m) {
+        var now = ymdOf(new Date());
+        t = new Date(now.getFullYear(), Number(m[1]) - 1, Number(m[2]));
+      }
+    }
+    if (!t) return 0;
+    var diff = Math.round((ymdOf(new Date()).getTime() - t.getTime()) / DAY_MS);
+    return diff > 0 ? diff : 0;
+  }
+
+  function overdueItems() {
+    return viewItems()
+      .filter(function (i) { return overdueDaysOf(i) > 0; })
+      .sort(function (a, b) { return overdueDaysOf(b) - overdueDaysOf(a); });   // 오래 지난 것부터
+  }
+
+  /* 한 항목은 한 곳에만 보인다.
+     기한 지난 항목은 '기한 지난'에만 두고, 원래 분류(일정·알림 / 확인·대기 / 경제·기록)에서는 뺀다.
+     매일 루틴은 기한 지난으로 가지 않으므로 원래 분류에 그대로 남는다(2026-12-08 “중복빼”). */
+  function shownInOverdueOnly(item) { return overdueDaysOf(item) > 0; }
+
+  function hasTargetDate(item) { return !!parseYmd(item.targetDate); }
+
+  /* 어느 섹션에 설지 (2026-12-08 “날짜 있는 건 다 일정·알림으로”)
+     · 기한 지난 : target_date가 오늘보다 앞선 미완료 항목 — 분류와 상관없이 여기에만(모든 카테고리)
+     · 일정·알림 : cat이 schedule인 항목 + cat이 todo이면서 target_date가 있는 항목
+     · 확인·대기 : cat이 todo이고 target_date가 비어 있는 항목(실손 청구, 상시 확인·대기)
+     · 경제·기록 : cat이 record인 항목 그대로(기한 지난으로 간 항목은 빠진다) */
+  function sectionOf(item) {
+    if (shownInOverdueOnly(item)) return "overdue";
+    if (item.cat === "schedule") return "schedule";
+    if (item.cat === "todo") return hasTargetDate(item) ? "schedule" : "todo";
+    return item.cat;
+  }
+
+  /* 일정·알림 줄 세우기: target_date가 있는 항목을 날짜 오름차순(오늘 → 먼 날)으로 먼저,
+     날짜 없는 일정 항목은 그 뒤에 원래 순서(시트에 적힌 순서) 그대로 둔다. */
+  function sortSchedule(list) {
+    return list.map(function (item, i) { return { item: item, i: i }; })
+      .sort(function (a, b) {
+        var ta = parseYmd(a.item.targetDate), tb = parseYmd(b.item.targetDate);
+        if (ta && tb && ta.getTime() !== tb.getTime()) return ta.getTime() - tb.getTime();
+        if (ta && !tb) return -1;
+        if (!ta && tb) return 1;
+        return a.i - b.i;   // 같은 날·날짜 없음은 원래 순서 그대로
+      })
+      .map(function (x) { return x.item; });
+  }
+
+  function itemsOfSection(key) {
+    if (key === "overdue") return overdueItems();
+    var list = viewItems().filter(function (i) { return sectionOf(i) === key; });
+    return key === "schedule" ? sortSchedule(list) : list;
+  }
+
+  /* ---------- 접기·펴기 ----------
+     섹션마다 localStorage 키를 하나씩 둔다: pitja.office.fold.<섹션>.v1 ("1" 펼침 · "0" 접힘) */
+  var FOLD_KEY = "pitja.office.fold.";
+  var foldState = {};
+  var foldTouched = {};   // 이번 화면에서 직접 열고 닫은 섹션은 기본값으로 되돌리지 않는다
+
+  function foldKeyOf(key) { return FOLD_KEY + key + ".v1"; }
+
+  function loadFold(key) {
+    try {
+      var v = localStorage.getItem(foldKeyOf(key));
+      return v === null ? null : v === "1";
+    } catch (e) { return null; }
+  }
+
+  function saveFold(key, open) {
+    try { localStorage.setItem(foldKeyOf(key), open ? "1" : "0"); } catch (e) {}
+  }
+
+  /* 이 기기에서 처음 열 때만 기본값을 정한다:
+     기한 지난 항목이 있으면 그것만, 없으면 일정·알림만 펴 두고 나머지는 접는다. */
+  function initFold(hasOverdue) {
+    SECTIONS.forEach(function (s) {
+      var saved = loadFold(s.key);
+      if (saved !== null) { foldState[s.key] = saved; foldTouched[s.key] = 1; return; }
+      if (foldTouched[s.key]) return;   // 이번에 직접 열고 닫았으면 그대로 둔다
+      foldState[s.key] = (s.key === "overdue") ? hasOverdue : (s.key === "schedule" && !hasOverdue);
+    });
+  }
+
+  function sectionEl(key) {
+    return document.querySelector('.group[data-section="' + key + '"]');
+  }
+
+  function setSectionOpen(el, open) {
+    if (!el) return;
+    el.classList.toggle("closed", !open);
+    var head = $(".group-head", el);
+    if (head) head.setAttribute("aria-expanded", String(open));
+  }
+
+  function foldAllLabel() {
+    var btn = $("#foldAll");
+    if (!btn) return;
+    var groups = Array.prototype.filter.call(document.querySelectorAll(".group"), function (g) { return !g.hidden; });
+    var anyClosed = groups.some(function (g) { return g.classList.contains("closed"); });
+    btn.textContent = anyClosed ? "전체 펴기" : "전체 접기";
+  }
+
+  function toggleSection(key) {
+    var el = sectionEl(key);
+    if (!el) return;
+    var open = el.classList.contains("closed");   // 접혀 있었으면 펼친다
+    foldState[key] = open;
+    foldTouched[key] = 1;
+    saveFold(key, open);
+    setSectionOpen(el, open);
+    foldAllLabel();
+  }
+
+  /* 전체 펴기/접기: 하나라도 접혀 있으면 모두 펼친다 */
+  function foldEverySection() {
+    var groups = Array.prototype.filter.call(document.querySelectorAll(".group"), function (g) { return !g.hidden; });
+    if (!groups.length) return;
+    var open = groups.some(function (g) { return g.classList.contains("closed"); });
+    groups.forEach(function (g) {
+      var key = g.getAttribute("data-section");
+      foldState[key] = open;
+      foldTouched[key] = 1;
+      saveFold(key, open);
+      setSectionOpen(g, open);
+    });
+    foldAllLabel();
+  }
+
+  /* ---------- sections ---------- */
+  var ITEM_AT = {};   // 화면요소 id → 항목. 기한 지난 사본은 id 뒤에 __od 를 붙인다
+
+  function renderSections() {
+    var host = $("#sections");
+    host.innerHTML = "";
+    ITEM_AT = {};
+
+    SECTIONS.forEach(function (s) {
+      var list = itemsOfSection(s.key);
+      var group = document.createElement("section");
+      group.className = "group" + (foldState[s.key] === false ? " closed" : "");
+      group.setAttribute("data-section", s.key);
+
+      var head = document.createElement("button");
+      head.className = "group-head";
+      head.type = "button";
+      head.setAttribute("aria-expanded", String(foldState[s.key] !== false));
+      head.setAttribute("aria-controls", "sec-" + s.key);
+      head.innerHTML =
+        '<span class="group-emoji" aria-hidden="true">' + s.emoji + "</span>" +
+        '<span class="group-name">' + s.name + "</span>" +
+        '<span class="group-count">' + list.length + "건</span>" +
+        '<span class="fold-chev" aria-hidden="true">⌄</span>';
+      head.addEventListener("click", function () { toggleSection(s.key); });
+      group.appendChild(head);
+
+      var listEl = document.createElement("div");
+      listEl.className = "list group-list";
+      listEl.id = "sec-" + s.key;
+
+      list.forEach(function (item) {
+        listEl.appendChild(s.key === "overdue"
+          ? renderItem(item, { key: item.id + "__od", overdue: overdueDaysOf(item) })
+          : renderItem(item));
+      });
+
+      group.appendChild(listEl);
+      host.appendChild(group);
+    });
+
+    foldAllLabel();
+  }
+
+  /* 날짜 글자 + 작은 달력 아이콘. 문을 누르면 날짜 피커가 열린다.
+     실손처럼 여러 건을 묶은 카드(members)는 건별 날짜가 달라서 아이콘 없이 글자만 보여 준다. */
+  function dateEditHtml(item) {
+    var label = item.date || "상시";
+    if (item.members) return '<span class="item-date">' + esc(label) + "</span>";
+    return '<button class="date-edit" type="button" data-date-for="' + esc(item.id) + '" ' +
+      'aria-label="' + esc("날짜 바꾸기 · " + label) + '" title="날짜 바꾸기">' +
+      '<span class="item-date">' + esc(label) + "</span>" +
+      '<svg class="cal-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="3.4" y="4.9" width="17.2" height="16" rx="3.4"></rect>' +
+      '<path d="M8.1 2.8v3.7M15.9 2.8v3.7M3.4 10.1h17.2"></path></svg>' +
+      "</button>";
+  }
+
+  function renderItem(item, opts) {
+    opts = opts || {};
+    var domId = opts.key || item.id;   // 기한 지난 사본은 __od 를 붙여 화면 id가 겹치지 않게 한다
+    ITEM_AT[domId] = item;
+
+    var wrap = document.createElement("article");
+    wrap.className = "item";
+    wrap.id = domId;
+    wrap.setAttribute("data-item-id", item.id);
+    wrap.setAttribute("data-cat", item.cat);
+
+    var head = document.createElement("div");
+    head.className = "item-head";
+    head.setAttribute("role", "button");
+    head.setAttribute("tabindex", "0");
+    head.setAttribute("aria-expanded", "false");
+    head.setAttribute("aria-controls", domId + "-detail");
+
+    head.innerHTML =
+      '<div class="item-main">' +
+        '<div class="item-title">' +
+          '<span class="em" aria-hidden="true">' + esc(item.emoji || "•") + "</span>" +
+          '<span class="tx">' + esc(item.title) + "</span>" +
+        "</div>" +
+        '<div class="item-meta">' +
+          '<span class="status-pill s-' + toneOf(item) + '">' + esc(statusOf(item)) + "</span>" +
+          dateEditHtml(item) +
+          (opts.overdue ? '<span class="od-tag">D+' + opts.overdue + " 지남</span>" : "") +
+        "</div>" +
+      "</div>" +
+      '<span class="chev" aria-hidden="true">⌄</span>' +
+      '<button class="tick" type="button" aria-label="완료로 지우기 — 목록에서 숨기기" title="완료 · 지우기">' +
+        '<span class="ring" aria-hidden="true"></span>' +
+      "</button>";
+
+    var detail = document.createElement("div");
+    detail.className = "item-detail";
+    detail.id = domId + "-detail";
+    detail.setAttribute("aria-hidden", "true");
+
+    var inner = '<div class="detail-inner">';
+    item.detail.forEach(function (line) { inner += "<p>" + esc(line) + "</p>"; });
+    if (item.links && item.links.length) {
+      inner += '<div class="links">';
+      item.links.forEach(function (l) {
+        inner += '<a href="' + l.url + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>";
+      });
+      inner += "</div>";
+    }
+    inner += "</div>";
+    detail.innerHTML = inner;
+
+    head.addEventListener("click", function (e) {
+      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit")) return; // 링크·체크·날짜 버튼은 그대로
+      toggle(domId);
+    });
+    head.addEventListener("keydown", function (e) {
+      if (e.target.closest(".tick") || e.target.closest(".date-edit")) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle(domId);
+      }
+    });
+
+    var tickBtn = $(".tick", head);
+    if (tickBtn) {
+      tickBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dismiss(item);
+      });
+    }
+
+    // 날짜 옆 달력 아이콘 — 아코디언과 겹치지 않게 여기서 멈추고 피커를 연다
+    var dateBtn = $(".date-edit", head);
+    if (dateBtn) {
+      dateBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openDateSheet(item);
+      });
+    }
+
+    wrap.appendChild(head);
+    wrap.appendChild(detail);
+    return wrap;
+  }
+
+  function toggle(id, forceOpen) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var open = typeof forceOpen === "boolean" ? forceOpen : !el.classList.contains("open");
+    el.classList.toggle("open", open);
+    var head = $(".item-head", el);
+    head.setAttribute("aria-expanded", String(open));
+    var body = $(".item-detail", el);
+    if (body) {
+      body.setAttribute("aria-hidden", String(!open));
+      body.style.maxHeight = open ? body.scrollHeight + "px" : "";
+    }
+    if (open) {
+      // 다른 열린 항목은 접어서 한 번에 하나만
+      document.querySelectorAll(".item.open").forEach(function (other) {
+        if (other === el) return;
+        other.classList.remove("open");
+        var oh = $(".item-head", other);
+        if (oh) oh.setAttribute("aria-expanded", "false");
+        var ob = $(".item-detail", other);
+        if (ob) {
+          ob.setAttribute("aria-hidden", "true");
+          ob.style.maxHeight = "";
+        }
+      });
+    }
+  }
+
+  /* ---------- search ---------- */
+  function applyView() {
+    var q = state.query.trim().toLowerCase();
+
+    document.querySelectorAll(".group").forEach(function (groupEl) {
+      var visible = 0;
+
+      Array.prototype.forEach.call(groupEl.querySelectorAll(".item"), function (el) {
+        var item = ITEM_AT[el.id];
+        if (!item) return;
+        var hay = (item.title + " " + item.date + " " + statusOf(item) + " " + CAT_LABEL[item.cat] + " " +
+          item.detail.join(" ")).toLowerCase();
+        var show = !q || hay.indexOf(q) !== -1;
+        el.hidden = !show;
+        if (show) visible++;
+      });
+
+      groupEl.hidden = visible === 0;
+      var counter = $(".group-count", groupEl);
+      if (counter) counter.textContent = visible + "건";
+
+      // 검색 중에는 결과가 있는 섹션을 저절로 펼쳐 보여 준다(저장된 접힘 상태는 그대로 둔다)
+      if (q) setSectionOpen(groupEl, visible > 0);
+      else setSectionOpen(groupEl, foldState[groupEl.getAttribute("data-section")] !== false);
+    });
+
+    var seen = {};
+    var any = false;
+    Array.prototype.forEach.call(document.querySelectorAll(".item"), function (el) {
+      if (el.hidden) return;
+      any = true;
+      seen[el.getAttribute("data-item-id")] = 1;   // 기한 지난·원래 분류의 같은 항목은 한 건으로 센다
+    });
+
+    var emptyEl = $("#empty");
+    emptyEl.classList.toggle("on", !any);
+    if (!any) {
+      $("p", emptyEl).textContent = q
+        ? "찾는 항목이 없어요. 다른 낱말로 검색해 보세요."
+        : "여긴 다 정리됐어요. 검색줄 옆 + 로 새 항목을 넣을 수 있어요.";
+    }
+
+    var note = $("#searchNote");
+    if (q) {
+      note.textContent = "‘" + state.query.trim() + "’ 검색 결과 " + Object.keys(seen).length + "건";
+      note.classList.add("on");
+    } else {
+      note.classList.remove("on");
+    }
+
+    foldAllLabel();
+  }
+
+  /* ---------- 지우기 · 되돌리기 ---------- */
+  var toastTimer = null;
+
+  function hideToast() {
+    var el = $("#toast");
+    if (el) el.classList.remove("on");
+    clearTimeout(toastTimer);
+  }
+
+  function showToast(msg, onUndo) {
+    var el = $("#toast");
+    if (!el) return;
+    el.innerHTML = "";
+    var span = document.createElement("span");
+    span.className = "t-msg";
+    span.textContent = msg;
+    el.appendChild(span);
+    if (onUndo) {
+      var b = document.createElement("button");
+      b.className = "t-undo";
+      b.type = "button";
+      b.textContent = "되돌리기";
+      b.addEventListener("click", function () { hideToast(); onUndo(); });
+      el.appendChild(b);
+    }
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 5200);
+  }
+
+  function refreshAll() {
+    renderSections();
+    applyView();
+    renderRestore();
+  }
+
+  function dismiss(item) {
+    var sig = sigOf(item);
+    (item.members || [item]).forEach(function (m) {
+      var ms = sigOf(m);
+      DISMISSED[ms] = {
+        ts: Date.now(), title: m.title, cat: m.cat, date: m.date, status: m.status || ""
+      };
+      delete RESTORED[ms];
+    });
+    saveDismissed();
+    saveRestored();
+    refreshAll();
+    gsQueueSync();
+    showToast("완료 처리했어요 · " + item.title, function () {
+      (item.members || [item]).forEach(function (m) { restoreSig(sigOf(m)); });
+      refreshAll();
+      showToast("다시 올렸어요");
+    });
+  }
+
+  /* 되돌리기: 이 기기에서 지운 표시를 지우고, 되돌린 시각을 남겨 시트에도 같이 반영한다 */
+  function restoreSig(sig) {
+    delete DISMISSED[sig];
+    RESTORED[sig] = Date.now();
+    saveDismissed();
+    saveRestored();
+    gsQueueSync();
+  }
+
+  function renderRestore() {
+    var host = $("#restore");
+    if (!host) return;
+    var recs = Object.keys(DISMISSED).map(function (k) {
+      return { sig: k, rec: DISMISSED[k] || {} };
+    }).sort(function (a, b) { return (b.rec.ts || 0) - (a.rec.ts || 0); });
+
+    if (!recs.length) {
+      restoreOpen = false;
+      host.innerHTML = "";
+      return;
+    }
+
+    var html = '<button class="restore-btn" type="button" aria-expanded="' + restoreOpen + '">' +
+      "완료·삭제한 항목 " + recs.length + '개</button>' +
+      '<div class="restore-list' + (restoreOpen ? " on" : "") + '">';
+    recs.forEach(function (r, i) {
+      html += '<div class="r-row"><span class="r-title">' + esc(r.rec.title || "(제목 없음)") + "</span>" +
+        '<button class="r-back" type="button" data-restore="' + i + '">되돌리기</button></div>';
+    });
+    html += "</div>";
+    host.innerHTML = html;
+
+    var toggleBtn = $(".restore-btn", host);
+    toggleBtn.addEventListener("click", function () {
+      restoreOpen = !restoreOpen;
+      $(".restore-list", host).classList.toggle("on", restoreOpen);
+      toggleBtn.setAttribute("aria-expanded", String(restoreOpen));
+    });
+
+    Array.prototype.forEach.call(host.querySelectorAll("[data-restore]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var r = recs[Number(btn.getAttribute("data-restore"))];
+        if (!r) return;
+        restoreSig(r.sig);
+        restoreOpen = true;
+        refreshAll();
+        showToast("다시 올렸어요 · " + (r.rec.title || ""));
+      });
+    });
+  }
+
+  /* =========================================================
+     Google 시트 동기화 — 가계부 bina와 같은 OAuth·같은 스프레드시트
+       · 로그인 전이나 오프라인일 때도 이 기기의 localStorage로 그대로 동작한다
+       · 로그인되면 office_dismissed 탭과 양방향으로 병합한다:
+         항목마다 지운 시각(dismissed_at)과 되돌린 시각(restored_at)을 남겨,
+         어느 기기·브라우저에서 지우거나 되돌려도 같은 결과가 모든 곳에 적용된다
+  ========================================================= */
+  var DEFAULT_GOOGLE_CLIENT_ID = "77594730795-59gjsnevseiubedp1pecppfn6tegeufl.apps.googleusercontent.com";
+  var DEFAULT_SHEET_ID = "18IFbYx1RO857pWrbkCj55bzyf2vREPz4QOuO_QN84og";
+  var OAUTH_CLIENT_KEY = "household_book_oauth_client_id_v1";
+  var SHEET_ID_KEY = "household_book_sheet_id_v1";
+  var OAUTH_TOKEN_KEY = "household_book_oauth_token_v1";
+  var EVER_CONNECTED_KEY = "household_book_ever_connected_v1";
+  var LOGIN_HINT_KEY = "household_book_oauth_email_v1";
+  var DEFAULT_LOGIN_HINT = "eblovekk@gmail.com";
+  var SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+  var SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets/";
+  var SYNC_TAB = "office_dismissed";
+  var SYNC_HEADER = ["sig", "id", "title", "dismissed_at", "restored_at"];
+
+  /* ---- 항목 목록 시트(office_items) ----
+     다른 AI 비서와 함께 쓰려고 목록을 시트로 옮겼다. 헤더(1행):
+       id | cat | tone | emoji | title | status | date | detail | links | updated_at | target_date
+     · cat  : schedule | todo | record  (다른 AI가 쓰기 쉽게 study는 record로 받아 준다)
+     · tone : today | urgent | plan | progress | wait | check | done | link
+     · detail : 문장 구분은 || 또는 줄바꿈
+     · links  : 라벨|URL 을 || 또는 줄바꿈으로 구분
+     · target_date : YYYY-MM-DD. 있으면 배지가 열어 본 날 기준으로 다시 계산된다(없으면 status 그대로)
+     칸이 모자라거나 순서가 같으면 되고, 비어 있는 칸은 기본값으로 채운다. */
+  var ITEMS_TAB = "office_items";
+  var ITEMS_TAB_RANGE = "A1:K";
+  var ITEMS_HEADER = ["id", "cat", "tone", "emoji", "title", "status", "date", "detail", "links", "updated_at", "target_date"];
+  var ITEM_CATS = { schedule: 1, todo: 1, record: 1 };
+  var ITEM_CAT_ALIAS = { study: "record" };
+  var ITEM_TONES = { today: 1, urgent: 1, plan: 1, progress: 1, wait: 1, check: 1, done: 1, link: 1 };
+  var ITEM_TONE_ALIAS = { soon: "plan", later: "plan", info: "link" };
+  var AUTH_LOCK_MS = 180000;
+  var SILENT_TIMEOUT = 4000;
+
+  var gs = {
+    clientId: "", sheetId: "", token: "", tokenExpiresAt: 0,
+    everConnected: false, loginHint: "",
+    authPendingAt: 0, busy: false, queued: false, online: true,
+    lastError: "", lastSync: 0,
+    tokenClient: null, tokenClientId: "",
+    silentClient: null, silentClientId: "", silentPromise: null, silentLastAt: 0
+  };
+
+  function gsTrim(v) { return String(v == null ? "" : v).trim(); }
+
+  function gsLoadPrefs() {
+    try { gs.clientId = gsTrim(localStorage.getItem(OAUTH_CLIENT_KEY)) || DEFAULT_GOOGLE_CLIENT_ID; }
+    catch (e) { gs.clientId = DEFAULT_GOOGLE_CLIENT_ID; }
+    try { gs.sheetId = gsTrim(localStorage.getItem(SHEET_ID_KEY)) || DEFAULT_SHEET_ID; }
+    catch (e) { gs.sheetId = DEFAULT_SHEET_ID; }
+    try { gs.loginHint = gsTrim(localStorage.getItem(LOGIN_HINT_KEY)) || DEFAULT_LOGIN_HINT; }
+    catch (e) { gs.loginHint = DEFAULT_LOGIN_HINT; }
+    try { gs.everConnected = localStorage.getItem(EVER_CONNECTED_KEY) === "1"; }
+    catch (e) { gs.everConnected = false; }
+    try {
+      var raw = localStorage.getItem(OAUTH_TOKEN_KEY);
+      var tok = raw ? JSON.parse(raw) : null;
+      if (tok && tok.access_token && Number(tok.expiresAt) > Date.now()) {
+        gs.token = String(tok.access_token);
+        gs.tokenExpiresAt = Number(tok.expiresAt);
+        gs.everConnected = true;
+      }
+    } catch (e) { gs.token = ""; gs.tokenExpiresAt = 0; }
+    try { gs.online = !(typeof navigator !== "undefined" && navigator && navigator.onLine === false); }
+    catch (e) { gs.online = true; }
+  }
+
+  function gsHasToken() { return !!(gs.token && gs.tokenExpiresAt > Date.now() + 20000); }
+
+  function gsSaveToken(resp) {
+    gs.token = String(resp.access_token || "");
+    var ttl = Number(resp.expires_in) || 3600;
+    gs.tokenExpiresAt = Date.now() + ttl * 1000;
+    gs.everConnected = true;
+    try { localStorage.setItem(EVER_CONNECTED_KEY, "1"); } catch (e) {}
+    try {
+      localStorage.setItem(OAUTH_TOKEN_KEY, JSON.stringify({
+        access_token: gs.token, expiresAt: gs.tokenExpiresAt, savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function gsClearToken() {
+    gs.token = "";
+    gs.tokenExpiresAt = 0;
+    try { localStorage.removeItem(OAUTH_TOKEN_KEY); } catch (e) {}
+  }
+
+  function gsRequestOpts(extra) {
+    var o = {};
+    if (gs.loginHint) o.login_hint = gs.loginHint;
+    if (extra) for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; }
+    return o;
+  }
+
+  function gsAuthBusy() { return !!(gs.authPendingAt && (Date.now() - gs.authPendingAt) < AUTH_LOCK_MS); }
+  function gsAuthLock(on) { gs.authPendingAt = on ? Date.now() : 0; }
+
+  /* 만료된 토큰을 팝업 없이 한 번 조용히 갱신한다(가계부와 같은 방식) */
+  function gsEnsureToken() {
+    if (gsHasToken()) return Promise.resolve(true);
+    if (!gs.clientId || !gs.sheetId) return Promise.resolve(false);
+    if (gsAuthBusy()) return Promise.resolve(false);
+    if (!gs.everConnected) return Promise.resolve(false);
+    if (gs.silentPromise) return gs.silentPromise;
+    if (gs.silentLastAt && Date.now() - gs.silentLastAt < 15000) return Promise.resolve(false);
+    var g = window.google;
+    if (!(g && g.accounts && g.accounts.oauth2 && g.accounts.oauth2.initTokenClient)) return Promise.resolve(false);
+    gs.silentPromise = new Promise(function (resolve) {
+      var done = false, timer = null;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        if (timer) clearTimeout(timer);
+        gs.silentPromise = null;
+        gs.silentLastAt = Date.now();
+        resolve(!!ok);
+      }
+      timer = setTimeout(function () { finish(false); }, SILENT_TIMEOUT);
+      try {
+        if (!gs.silentClient || gs.silentClientId !== gs.clientId) {
+          gs.silentClient = g.accounts.oauth2.initTokenClient({
+            client_id: gs.clientId,
+            scope: SHEETS_SCOPE,
+            ux_mode: "popup",
+            callback: function (resp) {
+              if (!resp || resp.error || !resp.access_token) { finish(false); return; }
+              gsSaveToken(resp);
+              gs.lastError = "";
+              gsRender();
+              finish(true);
+            },
+            error_callback: function () { finish(false); }
+          });
+          gs.silentClientId = gs.clientId;
+        }
+        gs.silentClient.requestAccessToken(gsRequestOpts({ prompt: "none" }));
+      } catch (e) { finish(false); }
+    });
+    return gs.silentPromise;
+  }
+
+  /* 로그인 버튼: 이 한 번만 누르면 계정 선택 창이 뜨고, 그 뒤로는 조용히 갱신된다 */
+  function gsLogin() {
+    if (!(window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.initTokenClient)) {
+      showToast("구글 로그인을 아직 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요");
+      return false;
+    }
+    if (gsAuthBusy()) { showToast("로그인 창이 이미 열려 있어요 · 그 창에서 계속해 주세요"); return false; }
+    try {
+      if (!gs.tokenClient || gs.tokenClientId !== gs.clientId) {
+        gs.tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: gs.clientId,
+          scope: SHEETS_SCOPE,
+          ux_mode: "popup",
+          callback: gsOnToken,
+          error_callback: gsOnTokenError
+        });
+        gs.tokenClientId = gs.clientId;
+      }
+      gsAuthLock(true);
+      gs.tokenClient.requestAccessToken(gsRequestOpts());
+      return true;
+    } catch (e) {
+      gsAuthLock(false);
+      showToast("구글 로그인 창을 열지 못했어요 · 팝업 차단을 확인해 주세요");
+      return false;
+    }
+  }
+
+  function gsOnToken(resp) {
+    gsAuthLock(false);
+    if (!resp || resp.error || !resp.access_token) { gsOnTokenError(resp); return; }
+    gsSaveToken(resp);
+    gs.lastError = "";
+    gsRender();
+    showToast("구글 계정에 연결했어요 · 시트와 맞추는 중");
+    gsSync({ silent: true }).then(function (ok) {
+      if (ok) showToast("구글 연결됨 · 시트와 맞췄어요");
+    });
+  }
+
+  function gsOnTokenError(resp) {
+    gsAuthLock(false);
+    var code = String((resp && (resp.error || resp.type || resp.message)) || "");
+    var msg = /access_denied/.test(code) ? "권한 승인이 취소됐어요"
+      : /popup_closed/.test(code) ? "로그인 창이 닫혔어요"
+      : /invalid_client/.test(code) ? "클라이언트 ID가 올바르지 않아요"
+      : (code || "로그인하지 못했어요");
+    if (!/취소|닫혔|popup_closed|access_denied/.test(msg + code)) gs.lastError = msg;
+    gsRender();
+    showToast("구글 로그인에 실패했어요 · " + msg);
+  }
+
+  /* ---- Google Sheets API v4 ---- */
+  function gsApiUrl(path) { return SHEETS_API + encodeURIComponent(gs.sheetId) + path; }
+  function gsRange(r) { return encodeURIComponent(r).replace(/%3A/gi, ":").replace(/%21/gi, "!"); }
+
+  function gsApiFetch(url, opts) {
+    opts = opts || {};
+    var headers = { Authorization: "Bearer " + gs.token };
+    if (opts.body) headers["Content-Type"] = "application/json;charset=utf-8";
+    opts.headers = headers;
+    opts.cache = "no-store";
+    return fetch(url, opts).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        if (text) { try { data = JSON.parse(text); } catch (e) {} }
+        if (!res.ok) {
+          var msg = (data && data.error && data.error.message) ? String(data.error.message) : ("HTTP " + res.status);
+          var err = new Error(msg);
+          err.status = res.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function gsErrText(err) {
+    var m = String((err && err.message) ? err.message : err);
+    if (err && err.status === 429) return "잠깐 요청이 많았어요 · 잠시 뒤 다시";
+    if (/Failed to fetch|NetworkError|Load failed|Network error|aborted/i.test(m)) return "시트에 연결하지 못했어요";
+    if (err && err.status === 403) return "이 시트를 쓸 권한이 없어요";
+    if (err && err.status === 404) return "시트를 찾지 못했어요";
+    return m || "알 수 없는 오류";
+  }
+
+  function gsIsMissingTab(err) {
+    var m = String((err && err.message) ? err.message : "");
+    return !!err && (err.status === 400 || err.status === 404) && /Unable to parse range|not found|찾을 수 없/i.test(m);
+  }
+
+  function gsCreateTab() {
+    return gsApiFetch(gsApiUrl(":batchUpdate"), {
+      method: "POST",
+      body: JSON.stringify({ requests: [{ addSheet: { properties: { title: SYNC_TAB, gridProperties: { frozenRowCount: 1 } } } }] })
+    }).catch(function (err) {
+      if (/already exists/i.test(String(err && err.message))) return null;
+      throw err;
+    });
+  }
+
+  function gsReadDismissedOnly() {
+    var url = gsApiUrl("/values/" + gsRange(SYNC_TAB + "!A1:E") +
+      "?majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE");
+    return gsApiFetch(url, { method: "GET" }).then(function (data) {
+      return (data && data.values) || [];
+    });
+  }
+
+  /* 지운 항목(office_dismissed)과 항목 목록(office_items)을 한 번의 batchGet으로 읽는다.
+     항목 시트가 없으면 지운 항목만 읽고 화면 항목은 그대로 둔다. */
+  function gsReadBoth() {
+    var ranges = [SYNC_TAB + "!A1:E", ITEMS_TAB + "!" + ITEMS_TAB_RANGE];
+    var qs = ranges.map(function (r) { return "ranges=" + gsRange(r); }).join("&") +
+      "&majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE";
+    return gsApiFetch(gsApiUrl("/values:batchGet?" + qs), { method: "GET" }).then(function (data) {
+      var out = { dismissed: [], items: null, hasDismissed: false };
+      var blocks = (data && data.valueRanges) || [];
+      blocks.forEach(function (block, idx) {
+        var name = String((block && block.range) || "").split("!")[0].replace(/^'|'$/g, "");
+        var isItems = name ? name === ITEMS_TAB : idx === 1;
+        if (isItems) out.items = (block && block.values) || [];
+        else { out.dismissed = (block && block.values) || []; out.hasDismissed = true; }
+      });
+      return out;
+    }).catch(function (err) {
+      if (!gsIsMissingTab(err)) throw err;
+      return gsReadDismissedOnly().catch(function (err2) {
+        if (gsIsMissingTab(err2)) {
+          return gsCreateTab().then(function () { return gsReadDismissedOnly(); });
+        }
+        throw err2;
+      }).then(function (rows) {
+        return { dismissed: rows, items: null, hasDismissed: true };
+      });
+    });
+  }
+
+  /* ---- office_items 행 → 화면 항목 ---- */
+  function gsPad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function gsSplitList(v) {
+    return gsText(v).split(/\r?\n|\|\|/).map(function (s) { return s.trim(); })
+      .filter(function (s) { return !!s; });
+  }
+
+  function gsParseTarget(v) {
+    var s = gsText(v);
+    if (!s) return "";
+    if (/^\d{1,5}(\.\d+)?$/.test(s)) {
+      var serial = Number(s);
+      if (serial > 20000 && serial < 80000) {   // 시트가 날짜 일련번호로 바꾼 경우
+        var d = new Date(Date.UTC(1899, 11, 30) + Math.round(serial) * 86400000);
+        return d.getUTCFullYear() + "-" + gsPad2(d.getUTCMonth() + 1) + "-" + gsPad2(d.getUTCDate());
+      }
+    }
+    var m = s.match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/);
+    if (m) {
+      var mm = Number(m[2]), dd = Number(m[3]);
+      if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+        return m[1] + "-" + gsPad2(mm) + "-" + gsPad2(dd);
+      }
+    }
+    return "";
+  }
+
+  function gsParseLinks(v) {
+    var out = [];
+    gsSplitList(v).forEach(function (line) {
+      var cut = line.indexOf("|");
+      var label = cut >= 0 ? line.slice(0, cut).trim() : line.trim();
+      var url = cut >= 0 ? line.slice(cut + 1).trim() : "";
+      if (!/^https?:\/\//i.test(url)) return;   // http(s) 주소만 링크로 쓴다
+      out.push({ label: label || url, url: url.replace(/["<>]/g, "") });
+    });
+    return out;
+  }
+
+  function gsParseItems(rows) {
+    // 값은 시트에 적힌 그대로 둔다 — 지운 항목 지문(sig = id|title|date|status)이
+    // 시트의 글자와 정확히 같아야 다른 기기·다른 AI가 만든 지문과 맞는다.
+    // HTML로 넣을 때는 renderItem에서 esc()로 가린다.
+    var out = [], seen = {};
+    (rows || []).forEach(function (row, i) {
+      if (!row || !row.length) return;
+      var id = gsText(row[0]);
+      if (i === 0 && /^id$/i.test(id)) return;              // 헤더 줄
+      var title = gsText(row[4]);
+      if (!id || !title || seen[id]) return;
+      seen[id] = 1;
+      var cat = gsText(row[1]).toLowerCase();
+      cat = ITEM_CAT_ALIAS[cat] || cat;
+      if (!ITEM_CATS[cat]) cat = "todo";
+      var tone = gsText(row[2]).toLowerCase();
+      tone = ITEM_TONE_ALIAS[tone] || tone;
+      if (!ITEM_TONES[tone]) tone = "plan";
+      out.push({
+        id: id,
+        cat: cat,
+        tone: tone,
+        emoji: gsText(row[3]) || "•",
+        title: title,
+        status: gsText(row[5]),
+        date: gsText(row[6]),
+        detail: gsSplitList(row[7]),
+        links: gsParseLinks(row[8]),
+        targetDate: gsParseTarget(row[10]),
+        updatedAt: gsText(row[9])
+      });
+    });
+    return out;
+  }
+
+  /* 시트에서 읽은 항목으로 ITEMS를 바꾼다. 쓸 만한 행이 하나도 없으면 지금 화면을 그대로 둔다. */
+  function applySheetItems(rows) {
+    if (!rows || !rows.length) return false;
+    var parsed = gsParseItems(rows);
+    if (!parsed.length) return false;
+
+    // 시트에 이미 올라간 항목은 대기 목록에서 지운다
+    var onSheet = {};
+    parsed.forEach(function (it) { onSheet[it.id] = 1; });
+    var dropped = false;
+    Object.keys(PENDING).forEach(function (id) {
+      if (onSheet[id]) { delete PENDING[id]; dropped = true; }
+    });
+    if (dropped) savePending();
+
+    // 아직 시트에 못 올린 항목이 화면에서 사라지지 않게 앞에 붙인다
+    var extra = Object.keys(PENDING).map(function (id) { return PENDING[id]; })
+      .filter(function (it) { return it && it.id && it.title && !onSheet[it.id]; });
+    if (extra.length) parsed = extra.concat(parsed);
+
+    // 아직 시트에 못 올린 날짜 수정은 시트 값 위에 다시 덮어써 되돌아가지 않게 한다
+    parsed.forEach(function (it) {
+      var e = EDITS[it.id];
+      if (!e) return;
+      it.status = e.status || "";
+      it.date = e.date || "";
+      it.targetDate = e.targetDate || "";
+      it.updatedAt = e.updatedAt || it.updatedAt;
+    });
+
+    if (JSON.stringify(parsed) === JSON.stringify(ITEMS)) return false;
+    ITEMS = parsed;
+    saveItemsCache(ITEMS);
+    initFold(overdueItems().length > 0);   // 처음 받은 목록에 기한 지난 항목이 있으면 그 섹션을 펴 둔다
+    refreshAll();
+    return true;
+  }
+
+  function gsTs(v) {
+    if (v === null || v === undefined || v === "") return 0;
+    if (typeof v === "number") return v > 1e11 ? Math.round(v) : 0;
+    var t = Date.parse(String(v));
+    return isFinite(t) ? t : 0;
+  }
+  function gsText(v) { return v === null || v === undefined ? "" : String(v).trim(); }
+
+  function gsParseRows(rows) {
+    var map = {}, hasHeader = false;
+    (rows || []).forEach(function (row, i) {
+      if (!row || !row.length) return;
+      var first = gsText(row[0]);
+      if (!first) return;
+      if (i === 0 && first.toLowerCase() === "sig") { hasHeader = true; return; }
+      map[first] = { sig: first, id: gsText(row[1]), title: gsText(row[2]), d: gsTs(row[3]), r: gsTs(row[4]), row: i + 1 };
+    });
+    return { map: map, hasHeader: hasHeader };
+  }
+
+  /* 시트 행과 이 기기 기록을 항목별로 맞춘다(지운 시각·되돌린 시각 중 나중 것을 따름)
+     순수 함수라서 단위 확인(selftest)에 그대로 쓸 수 있다. */
+  function coreReconcile(localD, localR, sheetMap) {
+    localD = localD || {};
+    localR = localR || {};
+    sheetMap = sheetMap || {};
+    var keys = {}, changes = [], nextD = {}, nextR = {}, localChanged = false;
+
+    Object.keys(localD).forEach(function (k) { keys[k] = 1; });
+    Object.keys(localR).forEach(function (k) { keys[k] = 1; });
+    Object.keys(sheetMap).forEach(function (k) { keys[k] = 1; });
+
+    Object.keys(keys).forEach(function (sig) {
+      var rec = localD[sig] || null;
+      var s = sheetMap[sig] || null;
+      var Ld = rec && Number(rec.ts) > 0 ? Number(rec.ts) : 0;
+      var Lr = Number(localR[sig]) || 0;
+      var Sd = s ? s.d : 0;
+      var Sr = s ? s.r : 0;
+      var Md = Math.max(Ld, Sd);
+      var Mr = Math.max(Lr, Sr);
+      var keep = Md > Mr && Md > 0;
+      var title = (rec && rec.title) || (s && s.title) || "";
+      var id = (s && s.id) || String(sig).split("|")[0];
+
+      if (keep) {
+        nextD[sig] = {
+          ts: Md, title: title,
+          cat: (rec && rec.cat) || "", date: (rec && rec.date) || "", status: (rec && rec.status) || ""
+        };
+        if (!rec || Number(rec.ts) !== Md || rec.title !== title) localChanged = true;
+      } else if (Mr > 0) {
+        nextR[sig] = Mr;
+        if (Lr !== Mr || rec) localChanged = true;
+      }
+
+      if (keep) {
+        if (!s || Sd !== Md || Sr !== Mr || s.title !== title) {
+          changes.push({ sig: sig, id: id, title: title, d: Md, r: Mr, row: s ? s.row : 0 });
+        }
+      } else if (Mr > 0 && s && (Sd !== Md || Sr !== Mr)) {
+        changes.push({ sig: sig, id: id, title: title, d: Md, r: Mr, row: s.row });
+      }
+    });
+
+    return { dismissed: nextD, restored: nextR, changes: changes, localChanged: localChanged };
+  }
+
+  function gsMerge(rows) {
+    var parsed = gsParseRows(rows);
+    var res = coreReconcile(DISMISSED, RESTORED, parsed.map);
+    if (res.localChanged) {
+      DISMISSED = res.dismissed;
+      RESTORED = res.restored;
+    }
+    return { changes: res.changes, localChanged: res.localChanged, hasHeader: parsed.hasHeader };
+  }
+
+  function gsIso(ts) { return ts > 0 ? new Date(ts).toISOString() : ""; }
+  function gsRowValues(c) { return [c.sig, c.id, c.title, gsIso(c.d), gsIso(c.r)]; }
+
+  function gsWriteChanges(res) {
+    var changes = res.changes || [];
+    var chain = Promise.resolve();
+    if (!res.hasHeader) {
+      chain = chain.then(function () {
+        return gsApiFetch(gsApiUrl("/values/" + gsRange(SYNC_TAB + "!A1:E1") + "?valueInputOption=RAW"), {
+          method: "PUT",
+          body: JSON.stringify({ values: [SYNC_HEADER] })
+        });
+      });
+    }
+    if (!changes.length) return chain;
+
+    var upd = changes.filter(function (c) { return c.row > 0; });
+    var add = changes.filter(function (c) { return !c.row; });
+
+    if (upd.length) {
+      chain = chain.then(function () {
+        var data = upd.map(function (c) {
+          return { range: SYNC_TAB + "!A" + c.row + ":E" + c.row, values: [gsRowValues(c)] };
+        });
+        return gsApiFetch(gsApiUrl("/values:batchUpdate"), {
+          method: "POST",
+          body: JSON.stringify({ valueInputOption: "RAW", data: data })
+        });
+      });
+    }
+    if (add.length) {
+      chain = chain.then(function () {
+        return gsApiFetch(gsApiUrl("/values/" + gsRange(SYNC_TAB + "!A1") +
+          ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS"), {
+          method: "POST",
+          body: JSON.stringify({ values: add.map(gsRowValues) })
+        });
+      });
+    }
+    return chain;
+  }
+
+  function gsRunSync(attempt) {
+    return gsEnsureToken().then(function (ok) {
+      if (!ok) return { ok: false, needLogin: true };
+      // 연결 전에 화면에만 넣어 둔 항목을 먼저 시트로 올리고, 기다리던 날짜 수정도 같이 올린다
+      return gsFlushPending().then(function () { return gsFlushEdits(); }).then(function () { return gsReadBoth(); }).then(function (data) {
+        // 지운 항목 범위를 실제로 받았을 때만 병합한다(빠졌는데 병합하면 시트에 같은 줄이 또 붙는다)
+        var res = data.hasDismissed ? gsMerge(data.dismissed)
+          : { changes: [], localChanged: false, hasHeader: true };
+        if (res.localChanged) { saveDismissed(); saveRestored(); refreshAll(); }
+        applySheetItems(data.items);
+        return gsWriteChanges(res).then(function () { return { ok: true }; });
+      }).catch(function (err) {
+        if (err && err.status === 401 && attempt < 1) {
+          gsClearToken();
+          return gsRunSync(attempt + 1);
+        }
+        gs.lastError = gsErrText(err);
+        return { ok: false, error: gs.lastError };
+      });
+    });
+  }
+
+  function gsSync(opts) {
+    opts = opts || {};
+    if (!gs.clientId || !gs.sheetId) return Promise.resolve(false);
+    if (gs.busy) { gs.queued = true; return Promise.resolve(false); }
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+      gs.online = false;
+      gsRender();
+      return Promise.resolve(false);
+    }
+    gs.online = true;
+    gs.busy = true;
+    gs.lastError = "";
+    gsRender();
+    return gsRunSync(0).then(function (res) {
+      gs.busy = false;
+      if (res.ok) { gs.lastSync = Date.now(); gs.lastError = ""; }
+      gsRender();
+      if (gs.queued) { gs.queued = false; gsQueueSync(1500); }
+      if (!opts.silent) {
+        if (res.ok) showToast("시트와 맞췄어요");
+        else if (res.needLogin) { gsLogin(); }
+        else showToast("시트 연결 실패 · " + (gs.lastError || "잠시 뒤 다시"));
+      }
+      return !!res.ok;
+    });
+  }
+
+  var syncTimer = null;
+  function gsQueueSync(delay) {
+    if (!gs.clientId || !gs.sheetId) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () { gsSync({ silent: true }); }, typeof delay === "number" ? delay : 900);
+  }
+
+  /* ---- 상태 칩 ---- */
+  function gsStateName() {
+    if (gs.busy) return "busy";
+    if (gs.online === false) return "offline";
+    if (gs.lastError) return "error";
+    if (!gsHasToken()) return gs.everConnected ? "expired" : "connect";
+    return "saved";
+  }
+
+  function gsClock(ts) {
+    var d = new Date(ts);
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function gsRender() {
+    var chip = $("#syncChip");
+    if (!chip) return;
+    var st = gsStateName();
+    var cls = "sync-chip", tx = "";
+
+    if (st === "busy") { cls += " busy"; tx = "시트 맞추는 중…"; }
+    else if (st === "saved") { cls += " on"; tx = "시트 동기화됨"; }
+    else if (st === "connect") { cls += " act"; tx = "구글 연결"; }
+    else if (st === "expired") { cls += " act"; tx = "구글 연결"; }
+    else if (st === "offline") { cls += " warn"; tx = "오프라인 · 이 기기에만"; }
+    else { cls += " warn"; tx = "시트 연결 실패 · 다시"; }
+
+    chip.className = cls;
+    var t = $(".sc-tx", chip);
+    if (t && t.textContent !== tx) t.textContent = tx;
+
+    var tip;
+    if (st === "saved") tip = "Google 시트와 동기화됨" + (gs.lastSync ? " · " + gsClock(gs.lastSync) : "") + " · 누르면 다시 맞춰요";
+    else if (st === "connect") tip = "눌러서 Google 계정 연결 · 지운 항목이 모든 기기에서 같이 지워져요";
+    else if (st === "expired") tip = "연결이 만료됐어요 · 눌러서 다시 연결";
+    else if (st === "offline") tip = "인터넷이 없어 이 기기에만 저장 중이에요";
+    else if (st === "error") tip = "연결 문제 · " + (gs.lastError || "눌러서 다시 시도");
+    else tip = "시트와 맞추는 중";
+    chip.setAttribute("title", tip);
+    chip.setAttribute("aria-label", tx + " — " + tip);
+  }
+
+  function gsChipClick() {
+    if (!gsHasToken()) { gsLogin(); return; }
+    gsSync({ silent: false });
+  }
+
+  function gsBoot() {
+    gsLoadPrefs();
+    gsRender();
+    // 앱을 열 때 토큰이 있으면 그대로, 만료됐으면 팝업 없이 조용히 한 번 갱신한다
+    setTimeout(function () {
+      if (gsHasToken()) { gsSync({ silent: true }); return; }
+      gsEnsureToken().then(function (ok) {
+        if (ok) { gsSync({ silent: true }); return; }
+        gsRender();
+        // 구글 로그인 스크립트가 늦게 도착했을 수 있어 한 번 더
+        setTimeout(function () {
+          if (gsHasToken()) return;
+          gsEnsureToken().then(function (ok2) {
+            if (ok2) gsSync({ silent: true }); else gsRender();
+          });
+        }, 2500);
+      });
+    }, 700);
+  }
+
+
+  /* =========================================================
+     + 추가 — 사용자가 직접 항목을 넣는다
+       · 화면(ITEMS·localStorage)에는 바로 반영하고,
+       · 구글 토큰이 있으면 office_items 탭에 한 행을 append 한다.
+       · 토큰이 없으면 이 기기에만 남겨 두고(pitja.office.pending.v1),
+         다음에 연결됐을 때 gsFlushPending()이 시트로 올린다.
+     ========================================================= */
+  var ADD_CATS = [
+    { key: "todo",     emoji: "📌", status: "확인 필요", tone: "wait" },
+    { key: "schedule", emoji: "📅", status: "예정",      tone: "plan" },
+    { key: "record",   emoji: "📝", status: "기록",      tone: "link" }
+  ];
+  var PENDING_KEY = "pitja.office.pending.v1";
+  var addCat = "todo";
+
+  function loadPending() {
+    try {
+      var raw = localStorage.getItem(PENDING_KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function savePending() {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify(PENDING)); } catch (e) {}
+  }
+
+  var PENDING = loadPending();
+
+  function addMeta(key) {
+    for (var i = 0; i < ADD_CATS.length; i++) if (ADD_CATS[i].key === key) return ADD_CATS[i];
+    return ADD_CATS[0];
+  }
+
+  function todayYmd() {
+    var d = new Date();
+    return d.getFullYear() + "-" + gsPad2(d.getMonth() + 1) + "-" + gsPad2(d.getDate());
+  }
+
+  /* 2026-12-05 → 12월 5일 (금) */
+  function dateLabel(ymd) {
+    var d = parseYmd(ymd);
+    if (!d) return "";
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + "일월화수목금토".charAt(d.getDay()) + ")";
+  }
+
+  /* office_items 헤더 순서 그대로: id,cat,tone,emoji,title,status,date,detail,links,updated_at,target_date */
+  function itemRowValues(it) {
+    return [
+      it.id, it.cat, it.tone, it.emoji, it.title, it.status, it.date,
+      (it.detail || []).join(" || "),
+      (it.links || []).map(function (l) { return l.label + "|" + l.url; }).join(" || "),
+      it.updatedAt || "",
+      it.targetDate || ""
+    ];
+  }
+
+  function gsAppendItems(items) {
+    if (!items || !items.length) return Promise.resolve(null);
+    return gsApiFetch(gsApiUrl("/values/" + gsRange(ITEMS_TAB + "!A1") +
+      ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS"), {
+      method: "POST",
+      body: JSON.stringify({ values: items.map(itemRowValues) })
+    });
+  }
+
+  /* 연결이 안 된 동안 쌓인 항목을 시트로 올린다. 실패한 항목은 남겨 두고 다음에 다시 시도한다. */
+  function gsFlushPending() {
+    var ids = Object.keys(PENDING);
+    if (!ids.length) return Promise.resolve(0);
+    var items = ids.map(function (id) { return PENDING[id]; })
+      .filter(function (it) { return it && it.id && it.title; });
+    if (!items.length) return Promise.resolve(0);
+    return gsAppendItems(items).then(function () {
+      items.forEach(function (it) { delete PENDING[it.id]; });
+      savePending();
+      return items.length;
+    }).catch(function (err) {
+      gs.lastError = gsErrText(err);
+      return 0;
+    });
+  }
+
+  function addNewItem(it) {
+    PENDING[it.id] = it;
+    savePending();
+    ITEMS.unshift(it);
+    saveItemsCache(ITEMS);
+    refreshAll();
+    focusItem(it);
+  }
+
+  /* 섹션이 접혀 있으면 펴고, 그 항목 카드로 스크롤해 펼쳐 둔다.
+     항목이 실제로 서 있는 섹션(sectionOf)을 편다 — 날짜 있는 할 일은 일정·알림,
+     기한 지난 항목은 기한 지난 섹션에 있다. */
+  function focusItem(item) {
+    var secKey = sectionOf(item);
+    var sec = sectionEl(secKey);
+    if (sec && sec.classList.contains("closed")) {
+      foldState[secKey] = true;
+      foldTouched[secKey] = 1;
+      saveFold(secKey, true);
+      setSectionOpen(sec, true);
+      foldAllLabel();
+    }
+    var el = Array.prototype.filter.call(document.querySelectorAll(".item"), function (x) {
+      return x.getAttribute("data-item-id") === item.id;
+    })[0];
+    if (!el) return;
+    var top = el.getBoundingClientRect().top + window.scrollY - 96;
+    try { window.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } catch (e) {}
+    toggle(el.id, true);
+  }
+
+  function saveNewItem(it) {
+    gsEnsureToken().then(function (ok) {
+      if (!ok) {
+        showToast("화면엔 추가했어요 · 구글 연결하면 시트에 저장돼요");
+        return;
+      }
+      gsAppendItems([it]).then(function () {
+        delete PENDING[it.id];
+        savePending();
+        showToast("비서실과 시트에 추가했어요");
+        gsQueueSync(1500);
+      }).catch(function (err) {
+        gs.lastError = gsErrText(err);
+        gsRender();
+        showToast("화면엔 추가했어요 · 시트 저장은 다음 연결 때 다시 시도해요");
+      });
+    });
+  }
+
+  var addEls = null;
+  function addDom() {
+    if (addEls) return addEls;
+    addEls = {
+      bg: $("#addBg"), sheet: $("#addSheet"), title: $("#addTitle"),
+      emoji: $("#addEmoji"), date: $("#addDate"), memo: $("#addMemo")
+    };
+    return addEls;
+  }
+
+  function setAddCat(key) {
+    var meta = addMeta(key);
+    addCat = meta.key;
+    Array.prototype.forEach.call(document.querySelectorAll("#catChips .cat-chip"), function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-cat") === meta.key));
+    });
+    var d = addDom();
+    var cur = String(d.emoji.value || "").trim();
+    var isDefault = !cur || ADD_CATS.some(function (c) { return c.emoji === cur; });
+    if (isDefault) d.emoji.value = meta.emoji;   // 직접 고친 이모지는 건드리지 않는다
+  }
+
+  function openAddSheet() {
+    var d = addDom();
+    if (!d.sheet) return;
+    d.title.value = "";
+    d.memo.value = "";
+    d.date.value = "";
+    d.emoji.value = "";
+    setAddCat("todo");
+    d.bg.classList.add("on");
+    d.sheet.classList.add("on");
+    d.sheet.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { try { d.title.focus(); } catch (e) {} }, 240);
+  }
+
+  function closeAddSheet() {
+    var d = addDom();
+    if (!d.sheet) return;
+    d.sheet.classList.remove("on");
+    d.bg.classList.remove("on");
+    d.sheet.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    try { d.title.blur(); } catch (e) {}
+  }
+
+  function submitAdd(e) {
+    if (e) e.preventDefault();
+    var d = addDom();
+    var title = String(d.title.value || "").trim();
+    if (!title) {
+      showToast("제목을 적어 주세요");
+      try { d.title.focus(); } catch (e2) {}
+      return;
+    }
+    var meta = addMeta(addCat);
+    var ymd = String(d.date.value || "").trim();
+    if (ymd && !parseYmd(ymd)) ymd = "";
+    var detail = String(d.memo.value || "").split(/\r?\n/)
+      .map(function (s) { return s.trim(); })
+      .filter(function (s) { return !!s; });
+    var it = {
+      id: "user-" + Date.now(),
+      cat: meta.key,
+      tone: meta.key === "schedule" ? (ymd && ymd === todayYmd() ? "today" : "plan") : meta.tone,
+      emoji: String(d.emoji.value || "").trim() || meta.emoji,
+      title: title,
+      status: meta.status,
+      date: ymd ? dateLabel(ymd) : "상시",
+      detail: detail,
+      links: [],
+      targetDate: ymd,
+      updatedAt: new Date().toISOString()
+    };
+    closeAddSheet();
+    addNewItem(it);
+    saveNewItem(it);
+  }
+
+  (function bindAdd() {
+    var d = addDom();
+    var btn = $("#addBtn");
+    if (!d.sheet || !btn) return;
+    btn.addEventListener("click", openAddSheet);
+    d.bg.addEventListener("click", closeAddSheet);
+    $("#addCancel").addEventListener("click", closeAddSheet);
+    d.sheet.addEventListener("submit", submitAdd);
+    Array.prototype.forEach.call(document.querySelectorAll("#catChips .cat-chip"), function (b) {
+      b.addEventListener("click", function () { setAddCat(b.getAttribute("data-cat")); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && d.sheet.classList.contains("on")) closeAddSheet();
+    });
+  })();
+
+  /* =========================================================
+     날짜 바꾸기 — 항목 카드의 작은 달력 아이콘
+       · 누르면 바텀시트에서 날짜를 고르거나 비운다(상시).
+       · 화면(ITEMS·localStorage)은 바로 바뀌고 묶음·상대 날짜 배지가 다시 계산된다.
+       · office_items의 그 행 F(status)·G(date)·J(updated_at)·K(target_date)를 고친다.
+         연결 전에는 이 기기에 큐로 남겨 두고(EDITS) 다음 연결 때 올린다.
+     ========================================================= */
+  var editingId = "";
+  var dateEls = null;
+  var dateDirty = false;   // 사용자가 날짜를 직접 고른 뒤에만 저장한다(그냥 열고 누르면 그대로)
+
+  function dateDom() {
+    if (dateEls) return dateEls;
+    dateEls = {
+      bg: $("#dateBg"), sheet: $("#dateSheet"),
+      sub: $("#dateSheetSub"), pick: $("#datePick"), quick: $("#calQuick")
+    };
+    return dateEls;
+  }
+
+  /* 2026-12-05 → 12/5 (금) */
+  function ymdShort(ymd) {
+    var d = parseYmd(ymd);
+    if (!d) return "";
+    return (d.getMonth() + 1) + "/" + d.getDate() + " (" + "일월화수목금토".charAt(d.getDay()) + ")";
+  }
+
+  /* 기존 날짜에 시간이 하나만 적혀 있으면 그 시간(과 바로 뒤 한 단어)은 그대로 따라간다.
+     (예: "오늘 19:30" → "12/5 (금) 19:30", "12/18 09:30 알림" → "12/5 (금) 09:30 알림")
+     여러 개거나 매일 루틴이면 붙이지 않는다. */
+  function timeSuffixOf(item) {
+    if (String(item.status || "") === "매일") return "";
+    var s = String(item.date || "");
+    var m = s.match(/\d{1,2}:\d{2}/g);
+    if (!m || m.length !== 1) return "";
+    var tail = s.slice(s.search(/\d{1,2}:\d{2}/) + m[0].length).trim();
+    if (/\d/.test(tail) || tail.length > 8) tail = "";
+    return " " + m[0] + (tail ? " " + tail : "");
+  }
+
+  function dateFieldsOf(item, ymd) {
+    var keepStatus = item.cat === "todo" && item.status && item.status !== "상시" && item.status !== "매일";
+    var status, date, tone;
+    if (ymd) {
+      date = ymdShort(ymd) + timeSuffixOf(item);
+      status = relLabel(ymd) || (item.cat === "todo" ? item.status : "예정");
+      tone = ymd === todayYmd() ? "today" : (item.tone === "today" ? "plan" : item.tone);
+    } else {
+      date = "상시";
+      status = "상시";
+      tone = item.tone === "today" ? "plan" : item.tone;
+    }
+    if (keepStatus && ymd) status = item.status;   // 대기 계열은 무엇을 기다리는지 그대로
+    return { status: status, date: date, tone: tone, targetDate: ymd };
+  }
+
+  function markQuick() {
+    var d = dateDom();
+    if (!d.quick) return;
+    var v = String(d.pick.value || "");
+    Array.prototype.forEach.call(d.quick.querySelectorAll(".qchip"), function (b) {
+      var off = b.getAttribute("data-off");
+      var hit = off === "none" ? !v : (!!v && quickYmd(off) === v);
+      b.setAttribute("aria-pressed", String(!!hit));
+    });
+  }
+
+  function quickYmd(off) {
+    var d = ymdOf(new Date());
+    d.setDate(d.getDate() + Number(off || 0));
+    return d.getFullYear() + "-" + gsPad2(d.getMonth() + 1) + "-" + gsPad2(d.getDate());
+  }
+
+  function openDateSheet(item) {
+    var d = dateDom();
+    if (!d.sheet || !item) return;
+    editingId = item.id;
+    dateDirty = false;
+    d.sub.textContent = item.title;
+    d.pick.value = item.targetDate || "";
+    markQuick();
+    d.bg.classList.add("on");
+    d.sheet.classList.add("on");
+    d.sheet.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeDateSheet() {
+    var d = dateDom();
+    if (!d.sheet) return;
+    d.sheet.classList.remove("on");
+    d.bg.classList.remove("on");
+    d.sheet.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    editingId = "";
+  }
+
+  function submitDate(e) {
+    if (e) e.preventDefault();
+    var d = dateDom();
+    var v = String(d.pick.value || "").trim();
+    if (v && !parseYmd(v)) v = "";
+    var id = editingId;
+    var item = null;
+    ITEMS.forEach(function (it) { if (it.id === id) item = it; });
+    closeDateSheet();
+    if (!item) return;
+    if (!dateDirty && (item.targetDate || "") === v) { showToast("날짜는 그대로예요"); return; }
+    applyItemDate(item, v);
+  }
+
+  function applyItemDate(item, ymd) {
+    var f = dateFieldsOf(item, ymd);
+    item.status = f.status;
+    item.date = f.date;
+    item.tone = f.tone;
+    item.targetDate = f.targetDate;
+    item.updatedAt = new Date().toISOString();
+    saveItemsCache(ITEMS);
+
+    if (PENDING[item.id]) {
+      // 아직 시트에 못 올린 항목은 대기 항목 자체를 고쳐 두면 연결 때 이 값으로 올라간다
+      PENDING[item.id] = item;
+      savePending();
+    } else {
+      EDITS[item.id] = {
+        status: item.status, date: item.date, targetDate: item.targetDate,
+        updatedAt: item.updatedAt, ts: Date.now()
+      };
+      saveEdits();
+    }
+
+    refreshAll();
+
+    // 섹션·날짜가 바뀌었을 수 있으니 그 항목으로 따라가 펼쳐 둔다
+    focusItem(item);
+
+    showToast(ymd ? "날짜를 " + ymdShort(ymd) + "로 바꿨어요" : "날짜를 비웠어요 · 상시");
+    pushItemDate();
+  }
+
+  /* 고친 날짜를 시트 행에 반영한다. 연결이 안 됐으면 큐에 남겨 두고 다음 연결 때 다시 시도한다. */
+  function pushItemDate() {
+    gsEnsureToken().then(function (ok) {
+      if (!ok) { gsRender(); return; }
+      gsFlushEdits().then(function (n) {
+        if (n > 0) {
+          showToast("시트에도 저장했어요");
+          gsQueueSync(700);
+        }
+      }).catch(function (err) {
+        gs.lastError = gsErrText(err);
+        gsRender();
+      });
+    });
+  }
+
+  /* 기다리는 수정을 시트에 올린다. 시트에 그 id가 없으면 큐에 그대로 둔다. */
+  function gsFlushEdits() {
+    var ids = Object.keys(EDITS);
+    if (!ids.length) return Promise.resolve(0);
+    if (!gsHasToken()) return Promise.resolve(0);
+    var url = gsApiUrl("/values/" + gsRange(ITEMS_TAB + "!" + ITEMS_TAB_RANGE) +
+      "?majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE");
+    return gsApiFetch(url, { method: "GET" }).then(function (data) {
+      var rows = (data && data.values) || [];
+      var at = {};
+      rows.forEach(function (row, i) {
+        var id = gsText(row && row[0]);
+        if (id && !at[id]) at[id] = { row: i + 1, cells: row };
+      });
+      var dataOut = [], done = [];
+      ids.forEach(function (id) {
+        var hit = at[id];
+        if (!hit) return;                          // 이 시트에 없는 항목은 다음 연결 때
+        var e = EDITS[id];
+        var r = hit.row;
+        var curStatus = gsText(hit.cells[5]);
+        var curDate = gsText(hit.cells[6]);
+        var curTarget = gsParseTarget(hit.cells[10]);
+        if (gsText(e.status) !== curStatus) dataOut.push({ range: ITEMS_TAB + "!F" + r, values: [[gsText(e.status)]] });
+        if (gsText(e.date) !== curDate) dataOut.push({ range: ITEMS_TAB + "!G" + r, values: [[gsText(e.date)]] });
+        dataOut.push({ range: ITEMS_TAB + "!J" + r, values: [[gsText(e.updatedAt)]] });
+        if (gsText(e.targetDate) !== curTarget) dataOut.push({ range: ITEMS_TAB + "!K" + r, values: [[gsText(e.targetDate)]] });
+        done.push(id);
+      });
+      if (!dataOut.length) {
+        done.forEach(function (id) { delete EDITS[id]; });
+        if (done.length) saveEdits();
+        return 0;
+      }
+      return gsApiFetch(gsApiUrl("/values:batchUpdate"), {
+        method: "POST",
+        body: JSON.stringify({ valueInputOption: "RAW", data: dataOut })
+      }).then(function () {
+        done.forEach(function (id) { delete EDITS[id]; });
+        saveEdits();
+        return done.length;
+      });
+    });
+  }
+
+  (function bindDate() {
+    var d = dateDom();
+    if (!d.sheet) return;
+    d.bg.addEventListener("click", closeDateSheet);
+    $("#dateCancel").addEventListener("click", closeDateSheet);
+    d.sheet.addEventListener("submit", submitDate);
+    d.pick.addEventListener("input", function () { dateDirty = true; markQuick(); });
+    d.pick.addEventListener("change", function () { dateDirty = true; markQuick(); });
+    Array.prototype.forEach.call(d.quick.querySelectorAll(".qchip"), function (b) {
+      b.addEventListener("click", function () {
+        var off = b.getAttribute("data-off");
+        d.pick.value = off === "none" ? "" : quickYmd(off);
+        dateDirty = true;
+        markQuick();
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && d.sheet.classList.contains("on")) closeDateSheet();
+    });
+  })();
+
+  /* ---------- init ---------- */
+  initFold(overdueItems().length > 0);
+  renderSections();
+  renderRestore();
+  var input = $("#q");
+  var box = $("#searchBox");
+  input.addEventListener("input", function () {
+    state.query = input.value;
+    box.classList.toggle("has-text", input.value.length > 0);
+    applyView();
+  });
+  $("#qClear").addEventListener("click", function () {
+    input.value = "";
+    state.query = "";
+    box.classList.remove("has-text");
+    applyView();
+    input.focus();
+  });
+
+  applyView();
+
+  $("#foldAll").addEventListener("click", foldEverySection);
+
+  /* ---------- 시트 동기화 시작 ---------- */
+  var chip = $("#syncChip");
+  if (chip) chip.addEventListener("click", gsChipClick);
+  window.addEventListener("online", function () { gs.online = true; gsRender(); gsSync({ silent: true }); });
+  window.addEventListener("offline", function () { gs.online = false; gsRender(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible") return;
+    if (gs.lastSync && Date.now() - gs.lastSync < 30000) return;
+    if (gsHasToken()) gsSync({ silent: true });
+    else gsEnsureToken().then(function (ok) { if (ok) gsSync({ silent: true }); });
+  });
+  gsBoot();
+
+  // 확인용 (페이지 동작에는 영향 없음) — 병합 규칙을 그대로 불러 볼 수 있게 둔다
+  window.__pitjaOffice = {
+    reconcile: coreReconcile,
+    parseRows: gsParseRows,
+    parseItems: gsParseItems,
+    applyItems: applySheetItems,
+    sigOf: sigOf,
+    apiUrl: gsApiUrl,
+    range: gsRange,
+    tab: SYNC_TAB,
+    header: SYNC_HEADER,
+    itemsTab: ITEMS_TAB,
+    itemsHeader: ITEMS_HEADER,
+    items: function () { return ITEMS; },
+    defaultItems: function () { return DEFAULT_ITEMS; },
+    dismissed: function () { return DISMISSED; },
+    restored: function () { return RESTORED; },
+    openAdd: openAddSheet,
+    closeAdd: closeAddSheet,
+    openDate: openDateSheet,
+    closeDate: closeDateSheet,
+    setDate: function (id, ymd) {
+      var it = null;
+      ITEMS.forEach(function (x) { if (x.id === id) it = x; });
+      if (it) applyItemDate(it, ymd || "");
+      return it;
+    },
+    dateFields: dateFieldsOf,
+    edits: function () { return EDITS; },
+    rowValues: itemRowValues,
+    appendItems: gsAppendItems,
+    pending: function () { return PENDING; }
+  };
+})();
+</script>
+<script>
+  /* ---------- PWA: 홈 화면에 단독 앱으로 설치되게 하는 최소 서비스워커 ---------- */
+  (function () {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: '/office/' }).catch(function (err) {
+        console.warn('service worker 등록 실패', err);
+      });
+    });
+  })();
+</script>
+</body>
+</html>
+
