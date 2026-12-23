@@ -1451,8 +1451,8 @@
         toggle(domId);
       }
     });
-    // PC: 카드 제목·본문 더블클릭 → 바로 수정 시트
-    head.addEventListener("dblclick", function (e) {
+    // PC: 카드 제목·본문(펼친 상세 글 포함) 더블클릭 → 바로 수정 시트
+    wrap.addEventListener("dblclick", function (e) {
       if (item.members) return;
       if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit") || e.target.closest(".edit-btn")) return;
       e.preventDefault();
