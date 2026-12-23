@@ -257,6 +257,18 @@
   .date-edit:active{background:var(--sky-soft)}
   .date-edit:active .item-date{color:var(--sky-deep)}
   .date-edit:active .cal-ico{color:var(--sky-deep)}
+  /* 항목 바로 수정 — 카드 오른쪽 ✏️ 버튼 · PC 더블클릭 */
+  .item-head{user-select:none;-webkit-user-select:none}
+  .item-head .edit-btn{
+    order:1;flex:0 0 auto;
+    width:40px;height:42px;border-radius:10px;
+    display:grid;place-items:center;
+    color:#AEC0CE;
+    transition:background .15s ease,color .15s ease,transform .12s ease;
+  }
+  .item-head .edit-btn svg{display:block;width:15px;height:15px}
+  .item-head .edit-btn:hover{background:#F2FAFF;color:#38BDF8}
+  .item-head .edit-btn:active{transform:scale(.9);background:var(--sky-soft);color:var(--sky-deep)}
   .status-pill{
     flex:0 0 auto;
     font-size:10.7px;font-weight:800;letter-spacing:-.01em;
@@ -472,6 +484,10 @@
   .btn-ghost{flex:0 0 30%;background:#F2F5F9;color:#61727F}
   .btn-primary{flex:1;background:var(--sky);color:#fff;box-shadow:0 6px 16px rgba(14,165,233,.26)}
   .btn-primary:active,.btn-ghost:active{transform:scale(.985)}
+  /* 항목 수정 시트 — 모바일 터치 영역을 42~44px 이상으로 */
+  #editSheet .cat-chip{min-height:42px;display:flex;align-items:center;justify-content:center}
+  #editSheet input,#editSheet .time-clear{min-height:42px}
+  #editSheet .sheet-actions button{min-height:44px}
 
   /* ---------- 다크 모드 (폰 설정이 다크일 때 자동) ---------- */
   @media (prefers-color-scheme: dark){
@@ -524,6 +540,9 @@
     .date-edit .cal-ico{color:#62737F}
     .date-edit:hover{background:#1F2B36}
     .date-edit:hover .item-date{color:#B4C3CF}
+    .item-head .edit-btn{color:#6C7D8B}
+    .item-head .edit-btn:hover{background:#1F2B36;color:#7CD3FA}
+    .item-head .edit-btn:active{background:#13303F;color:#7CD3FA}
     .s-today,.s-progress{background:#17304F;color:#93BDFF}
     .s-urgent{background:#3C2515;color:#FFA972}
     .s-plan,.s-done{background:#262F38;color:#9DABB7}
@@ -577,8 +596,11 @@
     .group-name{font-size:14.4px}
     .group-head{padding:11px 10px 11px 11px}
     .item-title{font-size:14.2px}
-    .item-head{padding-left:12px;padding-right:6px}
+    .item-head{padding-left:11px;padding-right:4px;gap:3px}
+    .item-meta{gap:5px;padding-left:16px}
     .tick{width:34px;height:34px}
+    .item-head .chev{width:20px}
+    .item-head .edit-btn{width:30px;height:40px}
     .detail-inner{padding-left:36px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -789,6 +811,35 @@
   <div class="sheet-actions">
     <button class="btn-ghost" id="dateCancel" type="button">취소</button>
     <button class="btn-primary" id="dateSubmit" type="submit">저장</button>
+  </div>
+</form>
+
+<div class="sheet-bg" id="editBg"></div>
+<form class="sheet" id="editSheet" aria-hidden="true" aria-labelledby="editSheetTitle" autocomplete="off">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <h2 class="sheet-title" id="editSheetTitle">항목 수정</h2>
+  <p class="sheet-sub" id="editSheetSub"></p>
+  <div class="cat-chips" id="editCatChips" role="group" aria-label="분류">
+    <button class="cat-chip" type="button" data-cat="todo" aria-pressed="false">확인·대기</button>
+    <button class="cat-chip" type="button" data-cat="schedule" aria-pressed="false">일정·알림</button>
+    <button class="cat-chip" type="button" data-cat="record" aria-pressed="false">경제·기록</button>
+  </div>
+  <div class="field-row">
+    <input class="emoji-in" id="editEmoji" type="text" maxlength="4" aria-label="이모지">
+    <input id="editTitle" type="text" maxlength="80" placeholder="제목 (예: 미용실 예약하기)" aria-label="제목">
+  </div>
+  <div class="field-row">
+    <input id="editDate" type="date" aria-label="날짜 (선택 · 비우면 상시)">
+    <input id="editTime" type="time" step="60" aria-label="시간 (선택 · 비우면 시간 없음)">
+    <button class="time-clear" id="editTimeClear" type="button" aria-label="시간 지우기" title="시간 지우기">✕</button>
+  </div>
+  <p class="time-hint">시간은 선택 — 비워 두면 날짜만 보여요</p>
+  <div class="field-row">
+    <textarea id="editMemo" maxlength="600" placeholder="메모 (선택 · 줄바꿈으로 나눠 저장)" aria-label="메모"></textarea>
+  </div>
+  <div class="sheet-actions">
+    <button class="btn-ghost" id="editCancel" type="button">취소</button>
+    <button class="btn-primary" id="editSubmit" type="submit">저장</button>
   </div>
 </form>
 
@@ -1348,7 +1399,7 @@
     head.setAttribute("aria-controls", domId + "-detail");
 
     head.innerHTML =
-      '<div class="item-main">' +
+      '<div class="item-main" title="더블클릭하면 바로 수정">' +
         '<div class="item-title">' +
           '<span class="em" aria-hidden="true">' + esc(item.emoji || "•") + "</span>" +
           '<span class="tx">' + esc(item.title) + "</span>" +
@@ -1359,6 +1410,13 @@
           (opts.overdue ? '<span class="od-tag">D+' + opts.overdue + " 지남</span>" : "") +
         "</div>" +
       "</div>" +
+      (item.members ? "" :
+        '<button class="edit-btn" type="button" data-edit-for="' + esc(item.id) + '" ' +
+        'aria-label="' + esc("항목 수정 · " + item.title) + '" title="수정">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M4 20l4.2-1 10-10a2.2 2.2 0 0 0-3.1-3.1l-10 10L4 20z"></path>' +
+        '<path d="M13.6 7.3l3.1 3.1"></path></svg></button>') +
       '<span class="chev" aria-hidden="true">⌄</span>' +
       '<button class="tick" type="button" aria-label="완료로 지우기 — 목록에서 숨기기" title="완료 · 지우기">' +
         '<span class="ring" aria-hidden="true"></span>' +
@@ -1382,16 +1440,33 @@
     detail.innerHTML = inner;
 
     head.addEventListener("click", function (e) {
-      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit")) return; // 링크·체크·날짜 버튼은 그대로
+      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit") || e.target.closest(".edit-btn")) return; // 링크·체크·날짜·수정 버튼은 그대로
+      if (e.detail >= 2) return;   // 더블클릭은 수정 열기 — 아코디언을 두 번 여닫지 않는다
       toggle(domId);
     });
     head.addEventListener("keydown", function (e) {
-      if (e.target.closest(".tick") || e.target.closest(".date-edit")) return;
+      if (e.target.closest(".tick") || e.target.closest(".date-edit") || e.target.closest(".edit-btn")) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         toggle(domId);
       }
     });
+    // PC: 카드 제목·본문 더블클릭 → 바로 수정 시트
+    head.addEventListener("dblclick", function (e) {
+      if (item.members) return;
+      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit") || e.target.closest(".edit-btn")) return;
+      e.preventDefault();
+      openEditSheet(item);
+    });
+
+    var editBtn = $(".edit-btn", head);
+    if (editBtn) {
+      editBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openEditSheet(item);
+      });
+    }
 
     var tickBtn = $(".tick", head);
     if (tickBtn) {
@@ -1988,13 +2063,18 @@
       .filter(function (it) { return it && it.id && it.title && !onSheet[it.id]; });
     if (extra.length) parsed = extra.concat(parsed);
 
-    // 아직 시트에 못 올린 날짜 수정은 시트 값 위에 다시 덮어써 되돌아가지 않게 한다
+    // 아직 시트에 못 올린 수정은 시트 값 위에 다시 덮어써 되돌아가지 않게 한다
     parsed.forEach(function (it) {
       var e = EDITS[it.id];
       if (!e) return;
-      it.status = e.status || "";
-      it.date = e.date || "";
-      it.targetDate = e.targetDate || "";
+      if (e.status !== undefined) it.status = e.status || "";
+      if (e.date !== undefined) it.date = e.date || "";
+      if (e.targetDate !== undefined) it.targetDate = e.targetDate || "";
+      if (typeof e.title === "string" && e.title) it.title = e.title;
+      if (Array.isArray(e.detail)) it.detail = e.detail.slice();
+      if (typeof e.cat === "string" && ITEM_CATS[e.cat]) it.cat = e.cat;
+      if (typeof e.emoji === "string" && e.emoji) it.emoji = e.emoji;
+      if (typeof e.tone === "string" && e.tone) it.tone = e.tone;
       it.updatedAt = e.updatedAt || it.updatedAt;
     });
 
@@ -2673,8 +2753,10 @@
     }
     // 시트에 막 올라가 동기화가 끝나기 전(PENDING 에 남아 있는 동안)에 고친 날짜·시간도
     // 놓치지 않게 수정 큐에 함께 남긴다. 시트에 이미 같은 값이면 동기화 때 지워진다.
+    var prevEdit = EDITS[item.id] || {};
     EDITS[item.id] = {
-      status: item.status, date: item.date, targetDate: item.targetDate,
+      status: item.status, date: item.date, targetDate: item.targetDate, tone: item.tone,
+      title: prevEdit.title, detail: prevEdit.detail, cat: prevEdit.cat, emoji: prevEdit.emoji,
       updatedAt: item.updatedAt, ts: Date.now()
     };
     saveEdits();
@@ -2729,6 +2811,11 @@
         var curStatus = gsText(hit.cells[5]);
         var curDate = gsText(hit.cells[6]);
         var curTarget = gsParseTarget(hit.cells[10]);
+        if (e.cat !== undefined && gsText(e.cat) !== gsText(hit.cells[1])) dataOut.push({ range: ITEMS_TAB + "!B" + r, values: [[gsText(e.cat)]] });
+        if (e.tone !== undefined && gsText(e.tone) !== gsText(hit.cells[2])) dataOut.push({ range: ITEMS_TAB + "!C" + r, values: [[gsText(e.tone)]] });
+        if (e.emoji !== undefined && gsText(e.emoji) !== gsText(hit.cells[3])) dataOut.push({ range: ITEMS_TAB + "!D" + r, values: [[gsText(e.emoji)]] });
+        if (e.title !== undefined && gsText(e.title) !== gsText(hit.cells[4])) dataOut.push({ range: ITEMS_TAB + "!E" + r, values: [[gsText(e.title)]] });
+        if (e.detail !== undefined && editDetailLines(e.detail).join("\n") !== editDetailLines(hit.cells[7]).join("\n")) dataOut.push({ range: ITEMS_TAB + "!H" + r, values: [[editDetailText(e.detail)]] });
         if (gsText(e.status) !== curStatus) dataOut.push({ range: ITEMS_TAB + "!F" + r, values: [[gsText(e.status)]] });
         if (gsText(e.date) !== curDate) dataOut.push({ range: ITEMS_TAB + "!G" + r, values: [[gsText(e.date)]] });
         dataOut.push({ range: ITEMS_TAB + "!J" + r, values: [[gsText(e.updatedAt)]] });
@@ -2786,6 +2873,187 @@
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && d.sheet.classList.contains("on")) closeDateSheet();
+    });
+  })();
+
+  /* =========================================================
+     항목 바로 수정 — 카드 오른쪽 ✏️ 버튼 · PC 더블클릭          2026-12-23
+       · 제목·메모(detail)·분류(cat)·이모지·날짜·시간을 바텀시트에서 고친다.
+       · 화면(ITEMS·localStorage)은 바로 바뀌고, 아직 시트에 못 올린 새 항목(PENDING)은
+         대기 항목 자체를 고쳐 두며 수정 큐(EDITS)에도 남긴다.
+       · Apps Script office_edit 은 status·date·tone·target_date·updated_at 만 고칠 수 있어서
+         제목·메모·분류·이모지는 같은 id 를 덮어쓰는 office_add(전체 행 upsert)로 보낸다.
+         (그때도 시트의 현재 행에 고친 칸만 얹어 링크·다른 칸은 건드리지 않는다)
+     ========================================================= */
+  var editId = "";
+  var editCat = "todo";
+  var editEls = null;
+
+  function editDom() {
+    if (editEls) return editEls;
+    editEls = {
+      bg: $("#editBg"), sheet: $("#editSheet"), sub: $("#editSheetSub"),
+      emoji: $("#editEmoji"), title: $("#editTitle"),
+      date: $("#editDate"), time: $("#editTime"), timeClear: $("#editTimeClear"),
+      memo: $("#editMemo")
+    };
+    return editEls;
+  }
+
+  function setEditCat(key) {
+    var meta = addMeta(key);
+    editCat = meta.key;
+    Array.prototype.forEach.call(document.querySelectorAll("#editCatChips .cat-chip"), function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-cat") === meta.key));
+    });
+  }
+
+  function openEditSheet(item) {
+    var d = editDom();
+    if (!d.sheet || !item || item.members) return;
+    editId = item.id;
+    setEditCat(item.cat);
+    d.sub.textContent = item.title || "고친 내용은 폰·PC 시트에 바로 저장돼요";
+    d.emoji.value = item.emoji || "";
+    d.title.value = item.title || "";
+    d.date.value = item.targetDate || "";
+    d.time.value = splitTimeSuffix(item).hm || "";
+    d.memo.value = (item.detail || []).join("\n");
+    d.bg.classList.add("on");
+    d.sheet.classList.add("on");
+    d.sheet.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { try { d.title.focus(); } catch (e) {} }, 240);
+  }
+
+  function closeEditSheet() {
+    var d = editDom();
+    editId = "";
+    if (!d.sheet) return;
+    d.sheet.classList.remove("on");
+    d.bg.classList.remove("on");
+    d.sheet.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    try { d.title.blur(); } catch (e) {}
+  }
+
+  function submitEdit(e) {
+    if (e) e.preventDefault();
+    var d = editDom();
+    var title = String(d.title.value || "").trim();
+    if (!title) {
+      showToast("제목을 적어 주세요");
+      try { d.title.focus(); } catch (e2) {}
+      return;
+    }
+    var id = editId;
+    var item = null;
+    ITEMS.forEach(function (it) { if (it.id === id) item = it; });
+    if (!item) { closeEditSheet(); return; }
+    var ymd = String(d.date.value || "").trim();
+    if (ymd && !parseYmd(ymd)) ymd = "";
+    var origTarget = item.targetDate || "";
+    var origHm = splitTimeSuffix(item).hm || "";
+    var hm = normalizeTime(d.time.value);
+    if (hm && !ymd) {
+      if (hm !== origHm) {
+        showToast("시간을 넣으려면 날짜도 골라 주세요");
+        try { d.date.focus(); } catch (e3) {}
+        return;
+      }
+      // target_date 없이 글자로만 적힌 원래 시간("12/9 16:00 마감 지남")은 날짜를 안 골랐으면 그대로 둔다
+    } else if (!ymd) {
+      hm = "";                      // 날짜 없는 상시에는 시각을 붙이지 않는다
+    }
+    if ((ymd !== origTarget || hm !== origHm) && !ymd && !origTarget) {
+      // target_date 없이 글자로만 적힌 날짜("12/9 16:00 마감 지남")는 시간만 따로 고치면 글자가 깨진다
+      showToast("시간을 바꾸려면 날짜를 같이 골라 주세요");
+      try { d.date.focus(); } catch (e4) {}
+      return;
+    }
+    var cat = ITEM_CATS[editCat] ? editCat : item.cat;
+    var emoji = String(d.emoji.value || "").trim() || item.emoji || addMeta(cat).emoji;
+    var lines = String(d.memo.value || "").split(/\r?\n/)
+      .map(function (s) { return s.trim(); })
+      .filter(function (s) { return !!s; });
+    var same = title === (item.title || "") &&
+      cat === (item.cat || "") &&
+      emoji === (item.emoji || "") &&
+      lines.join("\n") === (item.detail || []).join("\n") &&
+      ymd === origTarget &&
+      hm === origHm;
+    if (same) {
+      closeEditSheet();
+      showToast("바뀐 내용이 없어요");
+      return;
+    }
+    closeEditSheet();
+    applyItemEdit(item, { title: title, detail: lines, cat: cat, emoji: emoji, ymd: ymd, hm: hm });
+  }
+
+  function applyItemEdit(item, v) {
+    var curHm = splitTimeSuffix(item).hm || "";
+    var dateChanged = v.ymd !== (item.targetDate || "") || v.hm !== curHm;
+    var catChanged = v.cat !== item.cat;
+
+    item.title = v.title;
+    item.detail = v.detail.slice();
+    item.emoji = v.emoji;
+    item.cat = v.cat;
+
+    if (dateChanged) {
+      // 날짜·시간은 기존 '날짜 바꾸기'와 같은 규칙으로 (date/target_date/status/tone)
+      var f = dateFieldsOf(item, v.ymd, v.hm);
+      item.status = f.status;
+      item.date = f.date;
+      item.tone = f.tone;
+      item.targetDate = f.targetDate;
+    } else if (catChanged) {
+      // 날짜는 그대로 두고 분류만 바꾸면 배지 색(tone)만 기본값으로 맞춘다 — status·date 는 보존
+      if (item.cat === "todo") item.tone = "wait";
+      else if (item.cat === "record") item.tone = "link";
+      else item.tone = (item.targetDate && item.targetDate === todayYmd()) ? "today" : "plan";
+    }
+    item.updatedAt = new Date().toISOString();
+    saveItemsCache(ITEMS);
+
+    if (PENDING[item.id]) {
+      // 아직 시트에 못 올린 새 항목은 대기 항목 자체를 고쳐 연결 때 이 값 그대로 올라가게 한다
+      PENDING[item.id] = item;
+      savePending();
+    }
+    EDITS[item.id] = {
+      status: item.status, date: item.date, targetDate: item.targetDate, tone: item.tone,
+      title: item.title, detail: item.detail.slice(), cat: item.cat, emoji: item.emoji,
+      updatedAt: item.updatedAt, ts: Date.now()
+    };
+    saveEdits();
+
+    refreshAll();
+    focusItem(item);
+    showToast("수정했어요 · " + item.title);
+    pushItemDate();
+  }
+
+  (function bindEdit() {
+    var d = editDom();
+    if (!d.sheet) return;
+    d.bg.addEventListener("click", closeEditSheet);
+    $("#editCancel").addEventListener("click", closeEditSheet);
+    d.sheet.addEventListener("submit", submitEdit);
+    if (d.timeClear) {
+      d.timeClear.addEventListener("click", function () {
+        if (d.time && d.time.value) {
+          d.time.value = "";
+          try { d.time.focus(); } catch (e) {}
+        }
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#editCatChips .cat-chip"), function (b) {
+      b.addEventListener("click", function () { setEditCat(b.getAttribute("data-cat")); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && d.sheet.classList.contains("on")) closeEditSheet();
     });
   })();
 
@@ -2912,27 +3180,84 @@
       .then(function () { return items.length; });
   }
 
-  /* 기다리는 날짜 수정 — 시트에 이미 같은 값이면 큐에서 지우고, 다르면 올린다.
+  /* 수정 큐 한 칸이 시트 행과 다른 칸이 있는지.
+     제목·메모·분류·이모지는 office-v1 의 office_edit 이 못 고치므로,
+     하나라도 다르면 같은 id 를 덮어쓰는 office_add(전체 행 upsert)로 보낸다. */
+  function editDetailText(v) {
+    return Array.isArray(v) ? v.join(" || ") : gsText(v);
+  }
+
+  /* 메모 줄 나열 — 시트가 "||"(옛 행은 띄어쓰기 없이)로 적어 두어도 같은 줄로 본다 */
+  function editDetailLines(v) {
+    var arr = Array.isArray(v) ? v : gsSplitList(v);
+    return arr.map(function (s) { return gsText(s); }).filter(function (s) { return !!s; });
+  }
+
+  function editHasRow(e) {
+    e = e || {};
+    return e.title !== undefined || e.detail !== undefined || e.cat !== undefined || e.emoji !== undefined;
+  }
+
+  function editNeedsRow(e, cells) {
+    cells = cells || [];
+    if (e.title !== undefined && gsText(e.title) !== gsText(cells[4])) return true;
+    if (e.cat !== undefined && gsText(e.cat) !== gsText(cells[1])) return true;
+    if (e.emoji !== undefined && gsText(e.emoji) !== gsText(cells[3])) return true;
+    if (e.detail !== undefined && editDetailLines(e.detail).join("\n") !== editDetailLines(cells[7]).join("\n")) return true;
+    return false;
+  }
+
+  /* 시트의 현재 행(11칸)에 고친 칸만 얹은 전체 행 — 링크(8열)처럼 안 고친 칸은 그대로 둔다 */
+  function editMergedRow(id, cells, e) {
+    var row = (cells || []).slice(0, 11);
+    while (row.length < 11) row.push("");
+    row[0] = id;
+    if (e.cat !== undefined) row[1] = gsText(e.cat);
+    if (e.tone !== undefined) row[2] = gsText(e.tone);
+    if (e.emoji !== undefined) row[3] = gsText(e.emoji);
+    if (e.title !== undefined) row[4] = gsText(e.title);
+    if (e.status !== undefined) row[5] = gsText(e.status);
+    if (e.date !== undefined) row[6] = gsText(e.date);
+    if (e.detail !== undefined && editDetailLines(e.detail).join("\n") !== editDetailLines(row[7]).join("\n")) {
+      row[7] = editDetailText(e.detail);   // 메모가 그대로면 시트에 적힌 원래 글자를 건드리지 않는다
+    }
+    row[9] = gsText(e.updatedAt) || row[9] || "";
+    if (e.targetDate !== undefined) row[10] = gsText(e.targetDate);
+    return row;
+  }
+
+  /* 기다리는 수정 — 시트에 이미 같은 값이면 큐에서 지우고, 다르면 올린다.
+     날짜 계열만 다르면 office_edit, 제목·메모·분류·이모지가 다르면 office_add(전체 행 upsert).
      올린 뒤에도 큐에 남겨 두어, 다음 목록에서 값이 맞으면 그때 지운다. */
   function apiFlushEdits(at) {
     var ids = Object.keys(EDITS);
     if (!ids.length) return Promise.resolve(0);
-    var out = [], cleaned = false;
+    var out = [], rows = [], cleaned = false;
     ids.forEach(function (id) {
       var e = EDITS[id] || {}, hit = at[id];
       if (!hit) return;
-      var same = gsText(e.status) === gsText(hit.cells[5]) &&
-        gsText(e.date) === gsText(hit.cells[6]) &&
-        gsText(e.targetDate) === gsParseTarget(hit.cells[10]);
+      var cells = hit.cells || [];
+      var needRow = editNeedsRow(e, cells);
+      var same = gsText(e.status) === gsText(cells[5]) &&
+        gsText(e.date) === gsText(cells[6]) &&
+        gsText(e.targetDate) === gsParseTarget(cells[10]) && !needRow;
       if (same) { delete EDITS[id]; cleaned = true; return; }
-      out.push({
+      if (needRow) { rows.push(editMergedRow(id, cells, e)); return; }
+      var ent = {
         id: id, status: gsText(e.status), date: gsText(e.date),
         target_date: gsText(e.targetDate), updated_at: gsText(e.updatedAt)
-      });
+      };
+      if (e.tone !== undefined) ent.tone = gsText(e.tone);
+      out.push(ent);
     });
     if (cleaned) saveEdits();
-    if (!out.length) return Promise.resolve(0);
-    return apiPost({ action: "office_edit", entries: out }).then(function () { return out.length; });
+    if (!rows.length && !out.length) return Promise.resolve(0);
+    var chain = Promise.resolve(true);
+    if (rows.length) chain = chain.then(function () { return apiPost({ action: "office_add", items: rows }); });
+    if (out.length) chain = chain.then(function (ok) {
+      return apiPost({ action: "office_edit", entries: out }).then(function (ok2) { return ok && ok2; });
+    });
+    return chain.then(function (ok) { return ok ? (rows.length + out.length) : 0; });
   }
 
   /* 지운 시각·되돌린 시각은 «나중 것»이 이긴다 — 두 기기의 기록을 한 번에 보낸다 */
@@ -2999,17 +3324,38 @@
     if (!apiMode() || !apiHasPin()) return Promise.resolve(false);
     var ids = Object.keys(EDITS);
     if (!ids.length) return Promise.resolve(false);
-    var entries = ids.map(function (id) {
-      var e = EDITS[id] || {};
-      return {
-        id: id, status: gsText(e.status), date: gsText(e.date),
-        target_date: gsText(e.targetDate), updated_at: gsText(e.updatedAt)
-      };
-    });
-    return apiPost({ action: "office_edit", entries: entries }).then(function () {
-      showToast("시트에도 저장했어요");
-      queueSync(900);
-      return true;
+    var anyRow = ids.some(function (id) { return editHasRow(EDITS[id]); });
+    if (!anyRow) {
+      var entries = ids.map(function (id) {
+        var e = EDITS[id] || {};
+        var ent = {
+          id: id, status: gsText(e.status), date: gsText(e.date),
+          target_date: gsText(e.targetDate), updated_at: gsText(e.updatedAt)
+        };
+        if (e.tone !== undefined) ent.tone = gsText(e.tone);
+        return ent;
+      });
+      return apiPost({ action: "office_edit", entries: entries }).then(function (ok) {
+        showToast(ok ? "시트에도 저장했어요" : "화면엔 바꿨어요 · 다음 동기화 때 다시 시도해요");
+        queueSync(900);
+        return ok;
+      });
+    }
+    // 제목·메모·분류·이모지 수정은 시트의 현재 행에 고친 칸만 얹어 전체 행으로 저장(office_add upsert).
+    // 링크 같은 다른 칸을 건드리지 않으려고 방금 읽은 시트 행 위에 덮어쓴다.
+    return apiList().then(function (d) {
+      var at = apiRowsById(d.items || []);
+      return apiFlushEdits(at).then(function (n) {
+        showToast(n > 0 ? "시트에도 저장했어요" : "화면엔 바꿨어요 · 다음 동기화 때 다시 시도해요");
+        queueSync(900);
+        return n > 0;
+      });
+    }).catch(function (err) {
+      api.lastError = String((err && err.message) || err);
+      gsRender();
+      showToast("화면엔 바꿨어요 · 다음 동기화 때 다시 시도해요");
+      queueSync(2500);
+      return false;
     });
   }
 
@@ -3312,6 +3658,8 @@
     closeAdd: closeAddSheet,
     openDate: openDateSheet,
     closeDate: closeDateSheet,
+    openEdit: openEditSheet,
+    closeEdit: closeEditSheet,
     setDate: function (id, ymd, hm) {
       var it = null;
       ITEMS.forEach(function (x) { if (x.id === id) it = x; });
