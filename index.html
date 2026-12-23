@@ -257,18 +257,9 @@
   .date-edit:active{background:var(--sky-soft)}
   .date-edit:active .item-date{color:var(--sky-deep)}
   .date-edit:active .cal-ico{color:var(--sky-deep)}
-  /* 항목 바로 수정 — 카드 오른쪽 ✏️ 버튼 · PC 더블클릭 */
+  /* 항목 바로 수정 — PC 더블클릭 · 모바일 두 번 탭 (버튼 아이콘 없음, 수정은 펼친 상세 하단에만) */
   .item-head{user-select:none;-webkit-user-select:none}
-  .item-head .edit-btn{
-    order:1;flex:0 0 auto;
-    width:40px;height:42px;border-radius:10px;
-    display:grid;place-items:center;
-    color:#AEC0CE;
-    transition:background .15s ease,color .15s ease,transform .12s ease;
-  }
-  .item-head .edit-btn svg{display:block;width:15px;height:15px}
-  .item-head .edit-btn:hover{background:#F2FAFF;color:#38BDF8}
-  .item-head .edit-btn:active{transform:scale(.9);background:var(--sky-soft);color:var(--sky-deep)}
+  .item-head,.item-detail{touch-action:manipulation}
   .status-pill{
     flex:0 0 auto;
     font-size:10.7px;font-weight:800;letter-spacing:-.01em;
@@ -337,6 +328,16 @@
     font-size:11.3px;font-weight:700;text-decoration:none;
   }
   .detail-inner .links a:hover{background:#E0F2FE}
+  /* 펼친 상세 하단의 작은 수정 텍스트 버튼 — 접힌 목록에는 보이지 않는다 */
+  .detail-edit-row{display:flex;justify-content:flex-end;margin-top:10px}
+  .detail-edit{
+    padding:4px 2px;border-radius:6px;
+    font-size:10.8px;font-weight:700;letter-spacing:.02em;
+    color:#AAB9C6;
+    transition:color .15s ease;
+  }
+  .detail-edit:hover{color:var(--sky-deep)}
+  .detail-edit:active{color:var(--sky-deep)}
 
   .empty{
     display:none;
@@ -540,9 +541,8 @@
     .date-edit .cal-ico{color:#62737F}
     .date-edit:hover{background:#1F2B36}
     .date-edit:hover .item-date{color:#B4C3CF}
-    .item-head .edit-btn{color:#6C7D8B}
-    .item-head .edit-btn:hover{background:#1F2B36;color:#7CD3FA}
-    .item-head .edit-btn:active{background:#13303F;color:#7CD3FA}
+    .detail-edit{color:#6F8090}
+    .detail-edit:hover,.detail-edit:active{color:#7CD3FA}
     .s-today,.s-progress{background:#17304F;color:#93BDFF}
     .s-urgent{background:#3C2515;color:#FFA972}
     .s-plan,.s-done{background:#262F38;color:#9DABB7}
@@ -596,12 +596,13 @@
     .group-name{font-size:14.4px}
     .group-head{padding:11px 10px 11px 11px}
     .item-title{font-size:14.2px}
-    .item-head{padding-left:11px;padding-right:4px;gap:3px}
-    .item-meta{gap:5px;padding-left:16px}
+    .item-head{padding-left:12px;padding-right:6px}
     .tick{width:34px;height:34px}
-    .item-head .chev{width:20px}
-    .item-head .edit-btn{width:30px;height:40px}
     .detail-inner{padding-left:36px}
+  }
+  /* 터치 기기: 두 번 탭할 때 본문 글자가 선택되지 않게 (수정 시트에서 복사 가능) */
+  @media (hover:none){
+    .item-detail{user-select:none;-webkit-user-select:none}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none!important}
@@ -1410,13 +1411,6 @@
           (opts.overdue ? '<span class="od-tag">D+' + opts.overdue + " 지남</span>" : "") +
         "</div>" +
       "</div>" +
-      (item.members ? "" :
-        '<button class="edit-btn" type="button" data-edit-for="' + esc(item.id) + '" ' +
-        'aria-label="' + esc("항목 수정 · " + item.title) + '" title="수정">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" ' +
-        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M4 20l4.2-1 10-10a2.2 2.2 0 0 0-3.1-3.1l-10 10L4 20z"></path>' +
-        '<path d="M13.6 7.3l3.1 3.1"></path></svg></button>') +
       '<span class="chev" aria-hidden="true">⌄</span>' +
       '<button class="tick" type="button" aria-label="완료로 지우기 — 목록에서 숨기기" title="완료 · 지우기">' +
         '<span class="ring" aria-hidden="true"></span>' +
@@ -1436,32 +1430,65 @@
       });
       inner += "</div>";
     }
+    if (!item.members) {
+      // 보조 진입: 펼친 상세 하단의 아주 작은 '수정' 글자 버튼 (접힌 목록에는 안 보임)
+      inner += '<div class="detail-edit-row"><button class="detail-edit" type="button" ' +
+        'aria-label="' + esc("항목 수정 · " + item.title) + '">수정</button></div>';
+    }
     inner += "</div>";
     detail.innerHTML = inner;
 
     head.addEventListener("click", function (e) {
-      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit") || e.target.closest(".edit-btn")) return; // 링크·체크·날짜·수정 버튼은 그대로
+      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit")) return; // 링크·체크·날짜 버튼은 그대로
       if (e.detail >= 2) return;   // 더블클릭은 수정 열기 — 아코디언을 두 번 여닫지 않는다
       toggle(domId);
     });
     head.addEventListener("keydown", function (e) {
-      if (e.target.closest(".tick") || e.target.closest(".date-edit") || e.target.closest(".edit-btn")) return;
+      if (e.target.closest(".tick") || e.target.closest(".date-edit")) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         toggle(domId);
       }
     });
+
+    // 수정 직후(두 번 탭으로 연 경우) 터치 브라우저가 뒤따라 보내는 dblclick 은 무시한다
+    var lastTouchEditAt = 0;
+
     // PC: 카드 제목·본문(펼친 상세 글 포함) 더블클릭 → 바로 수정 시트
     wrap.addEventListener("dblclick", function (e) {
       if (item.members) return;
-      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit") || e.target.closest(".edit-btn")) return;
+      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit") || e.target.closest(".chev") || e.target.closest(".detail-edit")) return;
+      if (Date.now() - lastTouchEditAt < 700) return;
       e.preventDefault();
+      toggle(domId, true);
       openEditSheet(item);
     });
 
-    var editBtn = $(".edit-btn", head);
-    if (editBtn) {
-      editBtn.addEventListener("click", function (e) {
+    // 모바일(터치): 카드 제목·본문 두 번 탭(350ms 이내) → 바로 수정 시트
+    var touchAt = 0, lastTapAt = 0, lastTapX = 0, lastTapY = 0;
+    wrap.addEventListener("pointerdown", function (e) {
+      touchAt = e.pointerType === "touch" ? Date.now() : 0;
+    });
+    wrap.addEventListener("click", function (e) {
+      if (item.members) return;
+      if (!touchAt || Date.now() - touchAt > 900) return;   // 마우스·키보드 클릭은 PC 더블클릭·기본 동작에 맡긴다
+      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit") ||
+          e.target.closest(".chev") || e.target.closest(".detail-edit")) return;   // 링크·체크·날짜·화살표·수정 버튼과 충돌 방지
+      var now = Date.now();
+      var dx = e.clientX - lastTapX, dy = e.clientY - lastTapY;
+      if (lastTapAt && now - lastTapAt <= 350 && (dx * dx + dy * dy) <= 900) {
+        lastTapAt = 0;
+        lastTouchEditAt = now;
+        toggle(domId, true);
+        openEditSheet(item);
+        return;
+      }
+      lastTapAt = now; lastTapX = e.clientX; lastTapY = e.clientY;
+    });
+
+    var detailEditBtn = $(".detail-edit", detail);
+    if (detailEditBtn) {
+      detailEditBtn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
         openEditSheet(item);
@@ -2877,7 +2904,7 @@
   })();
 
   /* =========================================================
-     항목 바로 수정 — 카드 오른쪽 ✏️ 버튼 · PC 더블클릭          2026-12-23
+     항목 바로 수정 — PC 더블클릭 · 모바일 두 번 탭 · 펼친 상세의 '수정'      2026-12-23
        · 제목·메모(detail)·분류(cat)·이모지·날짜·시간을 바텀시트에서 고친다.
        · 화면(ITEMS·localStorage)은 바로 바뀌고, 아직 시트에 못 올린 새 항목(PENDING)은
          대기 항목 자체를 고쳐 두며 수정 큐(EDITS)에도 남긴다.
