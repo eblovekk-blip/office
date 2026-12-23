@@ -2670,13 +2670,14 @@
       // 아직 시트에 못 올린 항목은 대기 항목 자체를 고쳐 두면 연결 때 이 값으로 올라간다
       PENDING[item.id] = item;
       savePending();
-    } else {
-      EDITS[item.id] = {
-        status: item.status, date: item.date, targetDate: item.targetDate,
-        updatedAt: item.updatedAt, ts: Date.now()
-      };
-      saveEdits();
     }
+    // 시트에 막 올라가 동기화가 끝나기 전(PENDING 에 남아 있는 동안)에 고친 날짜·시간도
+    // 놓치지 않게 수정 큐에 함께 남긴다. 시트에 이미 같은 값이면 동기화 때 지워진다.
+    EDITS[item.id] = {
+      status: item.status, date: item.date, targetDate: item.targetDate,
+      updatedAt: item.updatedAt, ts: Date.now()
+    };
+    saveEdits();
 
     refreshAll();
 
