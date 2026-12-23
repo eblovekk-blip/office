@@ -126,6 +126,8 @@
   .sync-chip.warn{color:#A86412;background:#FFF6E6}
   .sync-chip.warn .sc-dot{background:#EBA33C}
   .sync-chip.busy .sc-dot{background:#0EA5E9;animation:scPulse 1s ease-in-out infinite}
+  /* 배경 자동 맞춤 중 — 글자는 그대로 두고 점만 살짝 깜빡인다 */
+  .sync-chip.refreshing .sc-dot{background:#0EA5E9;animation:scPulse 1.3s ease-in-out infinite}
   @keyframes scPulse{0%,100%{opacity:1}50%{opacity:.32}}
 
   /* ---------- 전체 펴기/접기 · 검색 ---------- */
@@ -231,7 +233,23 @@
     -webkit-line-clamp:2;
     overflow:hidden;
     overflow-wrap:anywhere;
+    cursor:text;
   }
+  .item-title:hover .tx{text-decoration:underline;text-decoration-color:#D3E2EE;text-underline-offset:3px}
+  /* 제목 한 번 누르면 그 자리에서 바로 고치는 입력칸 (2026-12-24) */
+  .item-title.editing{cursor:default}
+  .item-title.editing:hover .tx{text-decoration:none}
+  .item-title .inline-edit{
+    flex:1 1 auto;min-width:0;width:100%;
+    font:inherit;font-size:14.6px;font-weight:750;letter-spacing:-.035em;line-height:1.36;
+    color:var(--ink);
+    background:#F4FAFF;border:0;border-radius:8px;
+    box-shadow:inset 0 0 0 1.7px #7DD3FC;
+    padding:3px 7px;margin:-3px 0 -3px -7px;
+    outline:none;
+    user-select:text;-webkit-user-select:text;
+  }
+  .item-title .inline-edit:focus{background:#fff;box-shadow:inset 0 0 0 1.8px #38BDF8}
   .item-meta{display:flex;align-items:center;gap:7px;margin-top:6px;padding-left:20px;min-width:0}
   /* 체크(○)는 행 오른쪽 끝, 아코디언 화살표 왼쪽에 나란히 */
   .item-head .tick{order:3;margin-left:-2px}
@@ -537,6 +555,9 @@
     .item + .item{border-top:1px solid var(--line)}
     .item-head:hover{background:#1E2A35}
     .item-title{color:var(--ink)}
+    .item-title:hover .tx{text-decoration-color:#2C4658}
+    .item-title .inline-edit{background:#151C24;box-shadow:inset 0 0 0 1.7px #1E6F97}
+    .item-title .inline-edit:focus{background:#1B242E;box-shadow:inset 0 0 0 1.8px #38BDF8}
     .item-date{color:#8FA0AE}
     .date-edit .cal-ico{color:#62737F}
     .date-edit:hover{background:#1F2B36}
@@ -1095,19 +1116,20 @@
     return best;
   }
 
-  /* 정렬 순서: ① 날짜(빠른 날 → 먼 날) ② 오늘 강조 항목 ③ 시각이 있는 항목을 이른 시각 순
-     ④ 같은 시각이면 기존 급한 순(tone) ⑤ 제목. 시각이 없는 항목은 같은 날 안에서 맨 뒤로 모인다. */
+  /* 정렬 순서: ① 날짜(빠른 날 → 먼 날) ② 시각이 있는 항목을 이른 시각 순 ③ 같은 시각이면 급한 순(tone) ④ 제목.
+     시각이 없는 항목은 같은 날 안에서 맨 뒤로 모인다.
+     '오늘' 강조(tone today)는 시각보다 먼저 보지 않는다 — 12/24 19:00 '호프 보기'가
+     07:00 항목들 위로 올라왔던 문제(2026-12-24 “시간나열이상함”) 때문에 tone 을 시각 뒤로 내렸다. */
   function sortKey(item) {
     var d = daysTo(item);
     var t = minutesOf(item);
     var rank = TONE_RANK[toneOf(item)];
     return [
       d === null ? 999 : d,
-      toneOf(item) === "today" ? 0 : 1,
       t === null ? 1 : 0,
       t === null ? 1440 : t,
       rank === undefined ? 9 : rank,
-      item.title
+      String(item.title || "")
     ];
   }
 
@@ -1222,8 +1244,9 @@
     return item.cat;
   }
 
-  /* 일정·알림 줄 세우기: target_date가 있는 항목을 날짜 오름차순(오늘 → 먼 날)으로 먼저,
-     같은 날이면 시각이 있는 항목을 이른 시각 순으로 앞에 두고 시각 없는 항목은 뒤로 보낸다.
+  /* 일정·알림 줄 세우기: 날짜(target_date) 오름차순(오늘 → 먼 날)으로 먼저,
+     같은 날이면 시각(HH:MM)이 이른 순서대로 — 시각 없는 항목은 같은 날 맨 뒤로 보낸다.
+     '오늘' 강조·배지(tone/status)는 같은 날 안의 시각 순서를 바꾸지 못한다.
      날짜 없는 일정 항목은 그 뒤에 원래 순서(시트에 적힌 순서) 그대로 둔다. */
   function sortSchedule(list) {
     return list.map(function (item, i) { return { item: item, i: i }; })
@@ -1233,7 +1256,11 @@
         if (ta && !tb) return -1;
         if (!ta && tb) return 1;
         if (ta && tb) {
-          var c = cmpItems(a.item, b.item);   // 같은 날: 오늘 강조 → 시각 이른 순 → 시각 없는 항목
+          var ma = minutesOf(a.item), mb = minutesOf(b.item);
+          if (ma !== null && mb !== null && ma !== mb) return ma - mb;   // 이른 시각 먼저
+          if (ma !== null && mb === null) return -1;                      // 시각 있는 항목이 시각 없는 항목보다 앞
+          if (ma === null && mb !== null) return 1;
+          var c = cmpItems(a.item, b.item);   // 같은 시각: 급한 순(tone) → 제목
           if (c) return c;
         }
         return a.i - b.i;   // 날짜 없음·완전히 같은 항목은 원래 순서 그대로
@@ -1327,6 +1354,9 @@
 
   function renderSections() {
     var host = $("#sections");
+    // 펼쳐 둔 항목이 있으면 새로 그린 뒤에도 그대로 펼쳐 둔다(동기화로 목록이 새로 그려질 때 상세가 접히지 않게)
+    var openIds = [];
+    Array.prototype.forEach.call(host.querySelectorAll(".item.open"), function (el) { openIds.push(el.id); });
     host.innerHTML = "";
     ITEM_AT = {};
 
@@ -1363,6 +1393,9 @@
       host.appendChild(group);
     });
 
+    openIds.forEach(function (id) {
+      if (document.getElementById(id)) toggle(id, true);
+    });
     foldAllLabel();
   }
 
@@ -1400,8 +1433,9 @@
     head.setAttribute("aria-controls", domId + "-detail");
 
     head.innerHTML =
-      '<div class="item-main" title="더블클릭하면 바로 수정">' +
-        '<div class="item-title">' +
+      '<div class="item-main">' +
+        '<div class="item-title"' + (item.members ? '' :
+          ' role="button" tabindex="0" title="한 번 눌러 제목 바로 수정" aria-label="' + esc("제목 바로 수정 · " + item.title) + '"') + '>' +
           '<span class="em" aria-hidden="true">' + esc(item.emoji || "•") + "</span>" +
           '<span class="tx">' + esc(item.title) + "</span>" +
         "</div>" +
@@ -1440,50 +1474,25 @@
 
     head.addEventListener("click", function (e) {
       if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit")) return; // 링크·체크·날짜 버튼은 그대로
-      if (e.detail >= 2) return;   // 더블클릭은 수정 열기 — 아코디언을 두 번 여닫지 않는다
+      if (e.target.closest(".inline-edit")) return;                    // 인라인 입력칸 안 클릭은 편집 중
+      if (e.target.closest(".item-title")) {                            // 제목 한 번 누르면 그 자리에서 바로 수정
+        if (item.members) { toggle(domId); return; }                   // 실손 묶음 카드는 제목이 없어 그대로 펼친다
+        e.preventDefault();
+        e.stopPropagation();
+        startInlineTitleEdit(item, domId);
+        return;
+      }
       toggle(domId);
     });
     head.addEventListener("keydown", function (e) {
-      if (e.target.closest(".tick") || e.target.closest(".date-edit")) return;
+      if (e.target.closest(".tick") || e.target.closest(".date-edit") || e.target.closest(".inline-edit")) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
+        if (e.target.closest(".item-title")) {
+          if (!item.members) { startInlineTitleEdit(item, domId); return; }
+        }
         toggle(domId);
       }
-    });
-
-    // 수정 직후(두 번 탭으로 연 경우) 터치 브라우저가 뒤따라 보내는 dblclick 은 무시한다
-    var lastTouchEditAt = 0;
-
-    // PC: 카드 제목·본문(펼친 상세 글 포함) 더블클릭 → 바로 수정 시트
-    wrap.addEventListener("dblclick", function (e) {
-      if (item.members) return;
-      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit") || e.target.closest(".chev") || e.target.closest(".detail-edit")) return;
-      if (Date.now() - lastTouchEditAt < 700) return;
-      e.preventDefault();
-      toggle(domId, true);
-      openEditSheet(item);
-    });
-
-    // 모바일(터치): 카드 제목·본문 두 번 탭(350ms 이내) → 바로 수정 시트
-    var touchAt = 0, lastTapAt = 0, lastTapX = 0, lastTapY = 0;
-    wrap.addEventListener("pointerdown", function (e) {
-      touchAt = e.pointerType === "touch" ? Date.now() : 0;
-    });
-    wrap.addEventListener("click", function (e) {
-      if (item.members) return;
-      if (!touchAt || Date.now() - touchAt > 900) return;   // 마우스·키보드 클릭은 PC 더블클릭·기본 동작에 맡긴다
-      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit") ||
-          e.target.closest(".chev") || e.target.closest(".detail-edit")) return;   // 링크·체크·날짜·화살표·수정 버튼과 충돌 방지
-      var now = Date.now();
-      var dx = e.clientX - lastTapX, dy = e.clientY - lastTapY;
-      if (lastTapAt && now - lastTapAt <= 350 && (dx * dx + dy * dy) <= 900) {
-        lastTapAt = 0;
-        lastTouchEditAt = now;
-        toggle(domId, true);
-        openEditSheet(item);
-        return;
-      }
-      lastTapAt = now; lastTapX = e.clientX; lastTapY = e.clientY;
     });
 
     var detailEditBtn = $(".detail-edit", detail);
@@ -1517,6 +1526,118 @@
     wrap.appendChild(head);
     wrap.appendChild(detail);
     return wrap;
+  }
+
+  /* ---------- 제목 한 번 눌러 그 자리에서 바로 수정 (2026-12-24) ----------
+     · 제목(.item-title)을 한 번 누르면 그 자리에서 입력칸이 열린다 — 창(바텀시트)을 새로 띄우지 않는다.
+     · Enter · 입력칸 밖(blur) → 저장(화면·localStorage 먼저 바꾸고, 시트는 뒤에서 office_add upsert)
+     · Escape → 취소, 빈 제목 → 원래 제목으로 되돌린다.
+     · 날짜·시간·메모·분류는 펼친 상세의 '수정' 버튼(바텀시트)에서 그대로 고친다. */
+  var inlineEdit = null;
+
+  function startInlineTitleEdit(item, domId) {
+    if (!item || item.members) return;
+    if (inlineEdit) commitInlineTitleEdit();        // 다른 항목을 고치는 중이면 먼저 저장한다
+    var wrap = document.getElementById(domId);
+    var titleEl = wrap ? $(".item-title", wrap) : null;
+    var tx = titleEl ? $(".tx", titleEl) : null;
+    if (!titleEl || !tx) return;
+
+    var input = document.createElement("input");
+    input.className = "inline-edit";
+    input.type = "text";
+    input.maxLength = 80;
+    input.value = item.title || "";
+    input.setAttribute("aria-label", "제목 수정");
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("autocapitalize", "off");
+    input.setAttribute("spellcheck", "false");
+    input.setAttribute("enterkeyhint", "done");
+    tx.style.display = "none";
+    titleEl.classList.add("editing");
+    titleEl.appendChild(input);
+    inlineEdit = { itemId: item.id, input: input, tx: tx, titleEl: titleEl };
+
+    input.addEventListener("click", function (e) { e.stopPropagation(); });
+    input.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    input.addEventListener("dblclick", function (e) { e.stopPropagation(); });
+    input.addEventListener("keydown", function (e) {
+      e.stopPropagation();                                  // 카드 열기·닫기 단축키로 새지 않게
+      if (e.isComposing || e.keyCode === 229) return;       // 한글 조합 중 Enter 는 글자 확정만
+      if (e.key === "Enter") { e.preventDefault(); commitInlineTitleEdit(); }
+      else if (e.key === "Escape") { e.preventDefault(); cancelInlineTitleEdit(); }
+    });
+    input.addEventListener("blur", function () {
+      if (inlineEdit && inlineEdit.input === input) commitInlineTitleEdit();   // 입력칸 밖을 누르면 저장
+    });
+
+    try { input.focus(); input.select(); } catch (e) {}
+  }
+
+  function endInlineEdit() {
+    var cur = inlineEdit;
+    inlineEdit = null;
+    if (!cur) return null;
+    try { cur.input.blur(); } catch (e) {}
+    if (cur.tx) cur.tx.style.display = "";
+    if (cur.titleEl) cur.titleEl.classList.remove("editing");
+    if (cur.input && cur.input.parentNode) cur.input.parentNode.removeChild(cur.input);
+    return cur;
+  }
+
+  function cancelInlineTitleEdit() {
+    endInlineEdit();                              // 제목은 그대로 둔다
+    if (refreshDeferred) refreshAll();            // 그동안 미뤄 둔 동기화 반영이 있으면 지금 그린다
+  }
+
+  function commitInlineTitleEdit() {
+    var cur = inlineEdit;
+    if (!cur) return;
+    var val = String(cur.input.value || "").trim();
+    var item = null;
+    ITEMS.forEach(function (it) { if (it.id === cur.itemId) item = it; });
+    endInlineEdit();
+    if (!item || !val || val === item.title) {    // 빈 제목·변화 없음 → 원래 제목 그대로
+      if (refreshDeferred) refreshAll();
+      return;
+    }
+    applyItemEdit(item, {
+      title: val,
+      detail: item.detail,
+      cat: item.cat,
+      emoji: item.emoji,
+      ymd: item.targetDate || "",
+      hm: splitTimeSuffix(item).hm || ""
+    }, { quiet: true });
+  }
+
+  /* ---------- 같은 기기의 다른 탭과 바로 맞추기 (BroadcastChannel) 2026-12-24 ----------
+     한 탭에서 제목·날짜·체크·추가를 바꾸면 다른 탭은 시트를 다시 읽지 않고
+     localStorage 에 저장된 최신 목록을 바로 다시 그린다. */
+  var bc = null;
+  try { if (typeof BroadcastChannel !== "undefined") bc = new BroadcastChannel("pitja-office"); } catch (e) { bc = null; }
+
+  function bcNotify(type) {
+    if (!bc) return;
+    try { bc.postMessage({ type: type || "changed", ts: Date.now() }); } catch (e) {}
+  }
+
+  function reloadLocalState() {
+    var cached = loadItemsCache();
+    if (cached) ITEMS = cached;
+    DISMISSED = loadDismissed();
+    RESTORED = loadRestored();
+    EDITS = loadEdits();
+    PENDING = loadPending();
+    refreshAll();
+  }
+
+  if (bc) {
+    bc.onmessage = function (ev) {
+      var msg = ev && ev.data;
+      if (!msg || !msg.type) return;
+      if (msg.type === "edit" || msg.type === "dismiss" || msg.type === "pending" || msg.type === "items") reloadLocalState();
+    };
   }
 
   function toggle(id, forceOpen) {
@@ -1630,7 +1751,11 @@
     toastTimer = setTimeout(hideToast, 5200);
   }
 
+  var refreshDeferred = false;
+
   function refreshAll() {
+    if (inlineEdit) { refreshDeferred = true; return; }   // 제목을 고치는 중이면 목록을 다시 그리지 않는다
+    refreshDeferred = false;
     renderSections();
     applyView();
     renderRestore();
@@ -1648,6 +1773,7 @@
     saveDismissed();
     saveRestored();
     refreshAll();
+    bcNotify("dismiss");
     apiDismissNow(item);          // 다른 기기에 바로 보이도록
     gsQueueSync();
     showToast("완료 처리했어요 · " + item.title, function () {
@@ -1663,6 +1789,7 @@
     RESTORED[sig] = Date.now();
     saveDismissed();
     saveRestored();
+    bcNotify("dismiss");
     apiRestoreNow(sig);           // 다른 기기에 바로 보이도록
     gsQueueSync();
   }
@@ -2110,6 +2237,7 @@
     saveItemsCache(ITEMS);
     initFold(overdueItems().length > 0);   // 처음 받은 목록에 기한 지난 항목이 있으면 그 섹션을 펴 둔다
     refreshAll();
+    bcNotify("items");
     return true;
   }
 
@@ -2336,7 +2464,7 @@
   function gsChipClick() {
     if (apiMode()) {
       if (!apiHasPin()) { openLock(); return; }
-      syncNow({ silent: false });
+      syncNow({ silent: false, manual: true });   // 직접 누른 맞추기 — '맞추는 중…'으로 보여 준다
       return;
     }
     if (!gsHasToken()) { gsLogin(); return; }
@@ -2454,6 +2582,7 @@
     ITEMS.unshift(it);
     saveItemsCache(ITEMS);
     refreshAll();
+    bcNotify("pending");
     focusItem(it);
   }
 
@@ -2787,6 +2916,7 @@
       updatedAt: item.updatedAt, ts: Date.now()
     };
     saveEdits();
+    bcNotify("edit");
 
     refreshAll();
 
@@ -3018,7 +3148,8 @@
     applyItemEdit(item, { title: title, detail: lines, cat: cat, emoji: emoji, ymd: ymd, hm: hm });
   }
 
-  function applyItemEdit(item, v) {
+  function applyItemEdit(item, v, opts) {
+    opts = opts || {};
     var curHm = splitTimeSuffix(item).hm || "";
     var dateChanged = v.ymd !== (item.targetDate || "") || v.hm !== curHm;
     var catChanged = v.cat !== item.cat;
@@ -3055,10 +3186,11 @@
       updatedAt: item.updatedAt, ts: Date.now()
     };
     saveEdits();
+    bcNotify("edit");
 
     refreshAll();
-    focusItem(item);
-    showToast("수정했어요 · " + item.title);
+    if (!opts.quiet) focusItem(item);        // 제목만 바꿨을 때는 펼침·스크롤 없이 그 자리 그대로
+    showToast((opts.quiet ? "제목을 고쳤어요 · " : "수정했어요 · ") + item.title);
     pushItemDate();
   }
 
@@ -3091,15 +3223,21 @@
          Apps Script 웹앱은 쓰기 응답에 CORS 머리를 주지 않아 브라우저가
          본문을 못 읽는다. 그래서 보내기만 하고 결과는 다음 office_list 로 확인한다.
        · office_list 가 UNKNOWN_ACTION 이면(새 Code.gs 배포 전) 예전 구글 로그인 길로 넘어간다.
-       · 25초마다(화면이 보일 때만) · 화면으로 돌아올 때 · 창에 포커스가 올 때 맞춘다.
+       · 12초마다(화면이 보일 때만) · 화면으로 돌아올 때 · 창에 포커스가 올 때 · 연결이 돌아올 때 맞춘다.
+       · 배경 자동 맞춤은 상태 칩 글자를 바꾸지 않고 점만 살짝 깜빡인다 — 처음 받아 오거나
+         사용자가 직접 눌렀을 때만 '맞추는 중…'을 보여 준다. 요청에는 상한 시간(타임아웃)을 둔다.
   ========================================================= */
   var OFFICE_EXEC = "https://script.google.com/macros/s/AKfycbyHqVt4HJjj7znQ24_ND9laPiLduDIZUo5SjEuorVbbrzJt8vA14F1JM7wUDIocBTh3bA/exec";
   var OFFICE_PIN_KEY = "pitja.office.pin.v1";
-  var POLL_MS = 25000;
+  var LAST_SYNC_KEY = "pitja.office.lastSync.v1";
+  var POLL_MS = 12000;            // 화면이 보일 때만 — 폰·PC 사이 반영을 빠르게
+  var API_LIST_TIMEOUT = 12000;   // office_list JSONP 상한(끝없이 '맞추는 중…'에 머물지 않게)
+  var API_POST_TIMEOUT = 10000;   // 쓰기 POST 상한
 
   var api = {
-    pin: "", busy: false, queued: false, online: true,
-    lastSync: 0, lastError: "", unsupported: false, denied: false
+    pin: "", busy: false, queued: false, online: true, manual: false,
+    lastSync: 0, lastError: "", unsupported: false, denied: false,
+    lastAt: null             // 마지막 office_list 의 행 지도(id → {row, cells}) — 수정을 바로 합쳐 보낼 때 쓴다
   };
 
   function apiLoadPrefs() {
@@ -3107,6 +3245,8 @@
     catch (e) { api.pin = ""; }
     try { api.online = !(typeof navigator !== "undefined" && navigator && navigator.onLine === false); }
     catch (e) { api.online = true; }
+    try { api.lastSync = Number(localStorage.getItem(LAST_SYNC_KEY)) || 0; }
+    catch (e) { api.lastSync = 0; }
   }
 
   function apiHasPin() { return /^\d{4}$/.test(api.pin); }
@@ -3143,7 +3283,7 @@
       var cb = "__ofccb" + Math.random().toString(36).slice(2);
       var s = document.createElement("script");
       var done = false;
-      var t = setTimeout(function () { finish(); reject(new Error("timeout")); }, timeout || 20000);
+      var t = setTimeout(function () { finish(); reject(new Error("timeout")); }, timeout || API_LIST_TIMEOUT);
       function finish() {
         if (done) return;
         done = true;
@@ -3158,22 +3298,33 @@
     });
   }
 
-  /* 쓰기 — 보내는 것까지 하고 결과는 다음 office_list 로 확인한다(위 설명) */
+  /* 쓰기 — 보내는 것까지 하고 결과는 다음 office_list 로 확인한다(위 설명).
+     상한 시간이 지나면 AbortController 로 요청을 끊어 응답 없는 연결에 매달리지 않는다. */
   function apiPost(params) {
     var body = {}, k;
     for (k in params) { if (Object.prototype.hasOwnProperty.call(params, k)) body[k] = params[k]; }
     body.pin = api.pin;
-    return fetch(OFFICE_EXEC, {
+    var opts = {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(body),
       redirect: "follow"
-    }).then(function (r) { return r.text(); }).then(function () { return true; })
-      .catch(function () { return false; });
+    };
+    var timer = null, ctl = null;
+    try {
+      if (typeof AbortController !== "undefined") {
+        ctl = new AbortController();
+        opts.signal = ctl.signal;
+        timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, API_POST_TIMEOUT);
+      }
+    } catch (e) { ctl = null; timer = null; }
+    return fetch(OFFICE_EXEC, opts).then(function (r) { return r.text(); }).then(function () { return true; })
+      .catch(function () { return false; })
+      .then(function (ok) { if (timer) clearTimeout(timer); return ok; });
   }
 
   function apiList() {
-    return apiJsonp({ action: "office_list" }, 20000).then(function (d) {
+    return apiJsonp({ action: "office_list" }, API_LIST_TIMEOUT).then(function (d) {
       if (!d) throw new Error("빈 응답");
       if (d.ok === false) {
         if (d.error === "UNKNOWN_ACTION") api.unsupported = true;
@@ -3309,6 +3460,7 @@
       }
       applySheetItems(d.items);
       var at = apiRowsById(d.items || []);
+      api.lastAt = at;                    // 방금 받은 시트 행 — 바로 고치는 제목 수정을 한 번에 합쳐 보낸다
       return apiFlushPending(at)
         .then(function () { return apiFlushEdits(at); })
         .then(function () { return apiPushChanges(res.changes); });
@@ -3370,8 +3522,19 @@
     }
     // 제목·메모·분류·이모지 수정은 시트의 현재 행에 고친 칸만 얹어 전체 행으로 저장(office_add upsert).
     // 링크 같은 다른 칸을 건드리지 않으려고 방금 읽은 시트 행 위에 덮어쓴다.
+    // 마지막 office_list 로 받아 둔 행이 있으면 그것으로 바로 합쳐 보낸다(왕복 한 번을 줄임).
+    // 보낸 뒤 다음 office_list 에서 시트 값이 다르면 수정 큐(EDITS)가 남아 있어 다시 올린다.
+    if (api.lastAt) {
+      return apiFlushEdits(api.lastAt).then(function (n) {
+        if (n > 0) api.lastAt = null;   // 보낸 뒤에는 다음 office_list 로 새 시트 행을 받는다
+        showToast(n > 0 ? "시트에도 저장했어요" : "화면엔 바꿨어요 · 다음 동기화 때 다시 시도해요");
+        queueSync(900);
+        return n > 0;
+      });
+    }
     return apiList().then(function (d) {
       var at = apiRowsById(d.items || []);
+      api.lastAt = at;
       return apiFlushEdits(at).then(function (n) {
         showToast(n > 0 ? "시트에도 저장했어요" : "화면엔 바꿨어요 · 다음 동기화 때 다시 시도해요");
         queueSync(900);
@@ -3402,18 +3565,22 @@
     }
     api.online = true;
     api.busy = true;
+    api.manual = !!opts.manual;         // 사용자가 직접 누른 맞추기만 '맞추는 중…'으로 보여 준다
     api.lastError = "";
     gsRender();
     return apiRunSync().then(function () {
       api.busy = false;
+      api.manual = false;
       api.lastSync = Date.now();
       api.lastError = "";
+      try { localStorage.setItem(LAST_SYNC_KEY, String(api.lastSync)); } catch (e) {}
       gsRender();
       if (api.queued) { api.queued = false; queueSync(1200); }
       if (!opts.silent) showToast("실시간 동기화됨");
       return true;
     }).catch(function (err) {
       api.busy = false;
+      api.manual = false;
       var m = String((err && err.message) || err);
       if (m === "PIN") {
         api.lastError = "PIN";
@@ -3455,9 +3622,13 @@
   /* ---- 상태 칩 ---- */
   function apiStateName() {
     if (api.unsupported) return "oauth";
-    if (api.busy) return "busy";
     if (api.online === false) return "offline";
     if (!apiHasPin()) return "lock";
+    if (api.busy) {
+      // 처음 받아 오는 중이거나 사용자가 직접 눌렀을 때만 '맞추는 중…' — 배경 자동 맞춤은 글자를 그대로 둔다
+      if (api.manual || (!api.lastSync && !api.lastError)) return "busy";
+      return api.lastError ? "error" : (api.lastSync ? "refreshing" : "ready");
+    }
     if (api.lastError) return "error";
     return api.lastSync ? "saved" : "ready";
   }
@@ -3467,6 +3638,10 @@
     if (!chip) return;
     var st = apiStateName(), cls = "sync-chip", tx = "", tip = "";
     if (st === "busy") { cls += " busy"; tx = "맞추는 중…"; tip = "폰·PC와 맞추는 중이에요"; }
+    else if (st === "refreshing") {
+      cls += " on refreshing"; tx = "실시간 동기화됨";
+      tip = "폰·PC와 새 소식을 맞추는 중이에요" + (api.lastSync ? " · 마지막 " + gsClock(api.lastSync) : "");
+    }
     else if (st === "saved") {
       cls += " on"; tx = "실시간 동기화됨";
       tip = "폰·PC가 같은 시트를 보고 있어요" + (api.lastSync ? " · " + gsClock(api.lastSync) : "") + " · 누르면 바로 맞춰요";
@@ -3610,7 +3785,7 @@
     else lockOn();
     gsRender();
     if (!apiHasPin()) return;          // PIN이 없으면 잠금 화면만 — 개인 일정은 시트에서만 온다
-    setTimeout(function () { syncNow({ silent: true }); }, 120);
+    setTimeout(function () { syncNow({ silent: true }); }, 0);   // 캐시 목록을 먼저 그린 뒤 바로 맞춘다
   }
 
   /* ---------- init ---------- */
@@ -3648,7 +3823,7 @@
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState !== "visible") return;
     if (apiMode()) {
-      if (api.lastSync && Date.now() - api.lastSync < 4000) return;
+      if (api.lastSync && Date.now() - api.lastSync < 1500) return;   // 방금 맞췄으면 건너뛴다
       syncNow({ silent: true });
       return;
     }
@@ -3658,10 +3833,10 @@
   });
   window.addEventListener("focus", function () {
     if (!apiMode() || document.visibilityState === "hidden") return;
-    if (api.lastSync && Date.now() - api.lastSync < 4000) return;
+    if (api.lastSync && Date.now() - api.lastSync < 1500) return;
     syncNow({ silent: true });
   });
-  startPoll();          // 25초마다(화면이 보일 때만)
+  startPoll();          // 12초마다(화면이 보일 때만)
   bootSync();
 
   // 확인용 (페이지 동작에는 영향 없음) — 병합 규칙을 그대로 불러 볼 수 있게 둔다
@@ -3703,6 +3878,8 @@
     api: {
       state: function () { return apiStateName(); },
       mode: function () { return apiMode() ? "api" : "oauth"; },
+      busy: function () { return !!api.busy; },
+      sortSchedule: function () { return sortSchedule(viewItems().filter(function (i) { return sectionOf(i) === "schedule"; })); },
       pin: function () { return api.pin; },
       setPin: apiSavePin,
       forgetPin: apiForgetPin,
